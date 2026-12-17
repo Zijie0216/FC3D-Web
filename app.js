@@ -48,78 +48,39 @@ renderOmissions();
 async function refreshOfficial(){
  const status=$("sync-status"),button=$("refresh");
  if(button)button.disabled=true;
- if(status)status.textContent="正在连接历史数据源…";
- const controller=new AbortController();
- const timeout=setTimeout(()=>controller.abort(),15000);
+ if(status)status.textContent="正在读取联网历史数据…";
  try{
-  const url="https://raw.githubusercontent.com/Zijie0216/FC3D-Web/main/draws.json?v="+Date.now();
-  const response=await fetch(url,{signal:controller.signal});
-  if(!response.ok)throw new Error("数据源HTTP "+response.status);
+  const response=await fetch("https://raw.githubusercontent.com/Zijie0216/FC3D-Web/main/draws.json",{cache:"no-store"});
+  if(!response.ok)throw new Error("数据文件请求失败（HTTP "+response.status+"）");
   const payload=await response.json();
-  if(!Array.isArray(payload.draws)||payload.draws.length<100)throw new Error("数据文件不足100期，当前收到"+(payload.draws?.length||0)+"期");
-  const raw=payload.draws;
-  const valid=raw.filter(x=>/^\d{7,8}$/.test(String(x.issue))&&/^\d{3}$/.test(String(x.num))&&(!x.date||/^\d{4}-\d{2}-\d{2}$/.test(String(x.date))));
-  const seen=new Set();for(const x of valid){if(seen.has(String(x.issue)))throw new Error("发现重复期号："+x.issue);seen.add(String(x.issue))}
-  if(valid.length!==raw.length)throw new Error("数据校验失败：存在期号、号码或日期格式错误");
-  if(valid.length<100)throw new Error("有效号码不足100期，当前"+valid.length+"期");
-  draws=valid.map(x=>({issue:String(x.issue),num:String(x.num),date:x.date||"",source:"synced"})).sort((a,b)=>b.issue.localeCompare(a.issue));
-  save();
-  renderDailyPicks();
-  let checkInfo="";try{const sr=await fetch("./sync-status.json?v="+Date.now());if(sr.ok){const st=await sr.json();checkInfo="｜上次成功检查 "+new Date(st.checkedAt).toLocaleString()+"｜预计下次检查 "+new Date(st.nextCheckAt).toLocaleString()}}catch(e){} if(status)status.textContent="已同步："+(payload.source||"历史数据镜像")+"｜"+draws.length+"期｜最新 "+draws[0].issue+" "+draws[0].num+"（开奖日期 "+(draws[0].date||"未知")+"）｜数据生成 "+new Date(payload.updatedAt).toLocaleString()+checkInfo;
+  if(!payload||!Array.isArray(payload.draws))throw new Error("数据文件结构不正确");
+  if(payload.draws.length<100)throw new Error("数据不足100期，收到"+payload.draws.length+"期");
+  const valid=[],seen=new Set();
+  for(const row of payload.draws){
+   const issue=String(row.issue??""),num=String(row.num??""),date=String(row.date??"");
+   if(!/^\\d{7,8}$/.test(issue)||!/^\\d{3}$/.test(num)||(date&&!/^\\d{4}-\\d{2}-\\d{2}$/.test(date)))throw new Error("数据格式异常，期号："+issue);
+   if(seen.has(issue))throw new Error("数据存在重复期号："+issue);
+   seen.add(issue);valid.push({issue,num,date,source:"synced"});
+  }
+  valid.sort((a,b)=>b.issue.localeCompare(a.issue));
+  if(valid.length<100)throw new Error("有效数据不足100期");
+  if(!valid[0]||!valid[0].issue)throw new Error("最新一期数据缺失");
+  draws=valid;save();
+  if(typeof renderDailyPicks==="function")renderDailyPicks();
+  let statusText="同步成功："+(payload.source||"历史数据镜像")+"｜"+draws.length+"期｜最新 "+draws[0].issue+" "+draws[0].num;
+  if(payload.updatedAt)statusText+="｜数据生成 "+new Date(payload.updatedAt).toLocaleString();
+  try{
+   const sr=await fetch("./sync-status.json",{cache:"no-store"});
+   if(sr.ok){const st=await sr.json();if(st.checkedAt)statusText+="｜最近检查 "+new Date(st.checkedAt).toLocaleString()}
+  }catch(statusError){statusText+="｜检查时间暂不可用"}
+  if(status)status.textContent=statusText;
  }catch(error){
-  const reason=error.name==="AbortError"?"连接超时（15秒）":error.message;
-  if(status)status.textContent="同步失败："+reason+"；当前本机缓存 "+draws.length+" 期。请稍后重试。";
- }finally{
-  clearTimeout(timeout);
-  if(button)button.disabled=false;
- }
+  const reason=error&&error.message?error.message:String(error);
+  if(status)status.textContent="同步失败："+reason+"；本机保留 "+draws.length+" 期缓存。请稍后重试。";
+ }finally{if(button)button.disabled=false}
 }
 if($("refresh"))$("refresh").onclick=refreshOfficial;
 refreshOfficial();
-renderDailyPicks();
-
-function runShrink(){
- const raw=$("shrink-dan").value.trim();
- if(raw&&!/^[0-9]{1,3}$/.test(raw)){alert("胆码请输入1至3个数字，或留空");return}
- const dan=[...new Set(raw.split("").map(Number))];
- if(dan.length!==raw.length){alert("胆码不能重复");return}
- const min=Number($("shrink-min").value),max=Number($("shrink-max").value);
- if(min>max){$("shrink-result").textContent="最小跨度不能大于最大跨度。";return}
- const result=[];
- for(let n=0;n<1000;n++){
-  const s=String(n).padStart(3,"0"),d=s.split("").map(Number);
-  if(!dan.every(x=>d.includes(x)))continue;
-  const span=Math.max(...d)-Math.min(...d);
-  if(span<min||span>max)continue;
-  result.push({s,span});
- }
- const groups={};result.forEach(x=>(groups[x.span]??=[]).push(x.s));
- $("shrink-result").innerHTML="<p>胆码：<b>"+(dan.length?dan.join("、"):"不限")+"</b>　跨度："+min+"–"+max+"</p><div class='metric-row'><div class='metric'><b>"+result.length+"</b><small>缩水后直选组合</small></div><div class='metric'><b>"+(1000-result.length)+"</b><small>排除组合</small></div><div class='metric'><b>"+(result.length/10).toFixed(1)+"%</b><small>剩余比例</small></div></div>"+Object.keys(groups).sort((a,b)=>a-b).map(k=>"<h3>跨度 "+k+"（"+groups[k].length+"组）</h3><div class='result-chips'>"+groups[k].map(s=>"<span>"+s+"</span>").join("")+"</div>").join("")+"<p class='hint'>已完整列出符合条件的组合。缩水只减少组合数量；每一注直选的理论概率不因筛选而改变。</p>";
-}
-$("run-shrink")?.addEventListener("click",runShrink);
-
-function renderDailyPicks(){
- const box=$("daily-result"),meta=$("daily-meta"),dateEl=$("daily-date");
- if(!box||!meta)return;
- const now=new Date(),day=now.getFullYear()+"-"+String(now.getMonth()+1).padStart(2,"0")+"-"+String(now.getDate()).padStart(2,"0");
- if(dateEl)dateEl.textContent=day;
- if(draws.length<5){meta.textContent="至少需要5期真实历史数据；当前 "+draws.length+" 期。";box.innerHTML="";return}
- const sample=draws.slice(0,100),pos=[0,1,2].map(k=>counts(sample.map(x=>digits(x.num)[k]))),overall=counts(sample.flatMap(x=>digits(x.num)));
- const maxP=Math.max(1,...pos.flat()),maxO=Math.max(1,...overall),ranked=[];
- for(let n=0;n<1000;n++){
-  const s=String(n).padStart(3,"0"),d=s.split("").map(Number);
-  const p=d.reduce((v,x,k)=>v+pos[k][x]/maxP,0)/3,o=d.reduce((v,x)=>v+overall[x]/maxO,0)/3;
-  ranked.push({s,score:p*.7+o*.3,sum:d.reduce((a,b)=>a+b,0),span:Math.max(...d)-Math.min(...d)});
- }
- ranked.sort((a,b)=>b.score-a.score||a.s.localeCompare(b.s));
- const top=ranked.slice(0,20);
- meta.textContent="基于最新 "+sample.length+" 期｜最新开奖 "+sample[0].issue+" "+sample[0].num+"｜每日生成";
- const singlePct=(100/1000).toFixed(1),groupPct=(top.length/1000*100).toFixed(1);
-  box.innerHTML=top.map((x,i)=>"<div class='dan-card'><small>推荐 "+(i+1)+"</small><b>"+x.s+"</b><span>和值 "+x.sum+" · 跨度 "+x.span+"</span><span class='probability'>单注理论直选概率 "+singlePct+"%</span></div>").join("")+"<div class='probability-summary'><b>"+top.length+"组不同直选号码合计理论概率："+groupPct+"%</b><span>按每期1000种等可能直选结果计算；历史评分不会提高单注真实概率。</span></div>";
- const key="fc3d_daily_picks_v1",old=JSON.parse(localStorage.getItem(key)||"{}");
- if(old.day!==day||old.baseIssue!==sample[0].issue)localStorage.setItem(key,JSON.stringify({day,baseIssue:sample[0].issue,picks:top.map(x=>x.s),generatedAt:now.toISOString()}));
- if(typeof recordDailyPick==="function")recordDailyPick();
-}
 
 // Refresh data automatically while the page is open. The server-side verified
 // workflow checks every 15 minutes; this browser check keeps open screens current.
