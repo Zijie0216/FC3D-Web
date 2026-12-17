@@ -1,47 +1,61 @@
 #!/usr/bin/env python3
-"""Fetch the latest 100 FC3D draws from the Shanghai Welfare Lottery official site."""
-import json, re
+"""Sync the latest 100 FC3D draws from China Welfare Lottery (official)."""
+import json, re, subprocess, tempfile
 from datetime import datetime, timezone, timedelta
-from html.parser import HTMLParser
-from urllib.request import Request, urlopen
+from pathlib import Path
 
-URL = "https://www.swlc.net.cn/lottery/3d.html?limit=100&view=previous"
-class TableParser(HTMLParser):
-    def __init__(self):
-        super().__init__(); self.rows=[]; self.row=None; self.cell=None; self.buf=[]
-    def handle_starttag(self, tag, attrs):
-        if tag == "tr": self.row=[]
-        elif tag in ("td","th") and self.row is not None: self.cell=True; self.buf=[]
-    def handle_data(self, data):
-        if self.cell: self.buf.append(data)
-    def handle_endtag(self, tag):
-        if tag in ("td","th") and self.cell:
-            self.row.append(" ".join("".join(self.buf).split())); self.cell=False
-        elif tag == "tr" and self.row is not None:
-            self.rows.append(self.row); self.row=None
+HOME = "https://www.cwl.gov.cn/ygkj/wqkjgg/fc3d/"
+API = ("https://www.cwl.gov.cn/cwl_admin/front/cwlkj/search/kjxx/findDrawNotice"
+       "?name=3d&issueCount=&issueStart=&issueEnd=&dayStart=&dayEnd="
+       "&pageNo=1&pageSize=100&week=&systemType=PC")
+UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36"
 
-req=Request(URL, headers={"User-Agent":"Mozilla/5.0 (compatible; FC3DHistoryBot/1.0)"})
-with urlopen(req, timeout=30) as resp:
-    html=resp.read().decode("utf-8", errors="replace")
-parser=TableParser(); parser.feed(html)
-found={}
-for row in parser.rows:
-    if len(row) < 3: continue
-    issue=re.search(r"^20\d{5,6}$", row[0])
-    num=re.search(r"^\d{3}$", row[2])
-    date=re.search(r"20\d{2}-\d{2}-\d{2}", row[1])
-    if issue and num:
-        found[issue.group(0)]={"issue":issue.group(0),"num":num.group(0),"date":date.group(0) if date else ""}
-draws=sorted(found.values(), key=lambda x:x["issue"], reverse=True)[:100]
+def curl(url, cookiejar, referer=None):
+    cmd = ["curl", "-fsSL", "--max-redirs", "5", "--connect-timeout", "20",
+           "--max-time", "60", "-A", UA, "-b", cookiejar, "-c", cookiejar,
+           "-H", "Accept: application/json, text/plain, */*"]
+    if referer:
+        cmd += ["-e", referer]
+    cmd += [url]
+    return subprocess.run(cmd, check=True, capture_output=True, text=True).stdout
+
+with tempfile.NamedTemporaryFile() as cookies:
+    # Establish a session first; the official endpoint may return an empty result without cookies.
+    curl(HOME, cookies.name, HOME)
+    raw = curl(API, cookies.name, HOME)
+
+try:
+    data = json.loads(raw)
+except json.JSONDecodeError as exc:
+    raise SystemExit(f"Official China Welfare Lottery endpoint did not return JSON: {exc}")
+
+items = data.get("result") or []
+found = {}
+for item in items:
+    issue = str(item.get("code", "")).strip()
+    raw_num = str(item.get("red", "")).strip()
+    digits = re.findall(r"\d", raw_num)
+    if re.fullmatch(r"20\d{5,6}", issue) and len(digits) == 3:
+        date = re.match(r"(20\d{2}-\d{2}-\d{2})", str(item.get("date", "")))
+        found[issue] = {
+            "issue": issue,
+            "num": "".join(digits),
+            "date": date.group(1) if date else ""
+        }
+
+draws = sorted(found.values(), key=lambda x: x["issue"], reverse=True)[:100]
 if len(draws) < 20:
-    raise SystemExit(f"Official page parse returned only {len(draws)} valid rows; refusing to overwrite verified data.")
-payload={
- "source":"上海市福利彩票发行中心",
- "sourceUrl":URL,
- "updatedAt":datetime.now(timezone(timedelta(hours=8))).isoformat(timespec="seconds"),
- "count":len(draws),
- "draws":draws
+    raise SystemExit(
+        f"Official China Welfare Lottery API returned only {len(draws)} valid rows "
+        f"(state={data.get('state')!r}, message={data.get('message')!r}); refusing to overwrite."
+    )
+
+payload = {
+    "source": "中国福利彩票官网（中国福彩网）",
+    "sourceUrl": API,
+    "updatedAt": datetime.now(timezone(timedelta(hours=8))).isoformat(timespec="seconds"),
+    "count": len(draws),
+    "draws": draws
 }
-with open("draws.json","w",encoding="utf-8") as f:
-    json.dump(payload,f,ensure_ascii=False,indent=2)
-print(f"Saved {len(draws)} official draws; latest {draws[0]['issue']} {draws[0]['num']}")
+Path("draws.json").write_text(json.dumps(payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+print(f"Saved {len(draws)} official China Welfare Lottery draws; latest {draws[0]['issue']} {draws[0]['num']}")
