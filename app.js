@@ -95,7 +95,17 @@ async function refreshOfficial(){
   draws=valid;save();
   if(typeof renderDailyPicks==="function")renderDailyPicks();
   let statusText="同步成功："+(payload.source||"历史数据镜像")+"｜"+draws.length+"期｜最新 "+draws[0].issue+" "+draws[0].num;
-  if(payload.updatedAt)statusText+="｜数据生成 "+String(payload.updatedAt);
+  if(draws[0].date)statusText+="｜开奖日期 "+draws[0].date;
+  if(payload.updatedAt)statusText+="｜数据生成时间 "+String(payload.updatedAt);
+  try{
+   const sr=await fetch("./sync-status.json?ts="+Date.now(),{cache:"no-store"});
+   if(sr.ok){
+    const syncInfo=await sr.json();
+    if(syncInfo.checkedAt)statusText+="｜最近检查 "+String(syncInfo.checkedAt);
+    if(syncInfo.nextCheckAt)statusText+="｜下次计划检查 "+String(syncInfo.nextCheckAt);
+    if(syncInfo.schedule)statusText+="｜"+String(syncInfo.schedule);
+   }
+  }catch(statusError){statusText+="｜检查时间暂不可用"}
   if(status)status.textContent=statusText;
  }catch(error){
   const reason=error&&error.message?error.message:String(error);
