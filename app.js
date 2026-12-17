@@ -1,4 +1,31 @@
 const KEY="fc3d_draws_v1";let draws=JSON.parse(localStorage.getItem(KEY)||"[]");const $=id=>document.getElementById(id);function save(){localStorage.setItem(KEY,JSON.stringify(draws));render();if(typeof renderOmissions==="function")renderOmissions();if(typeof renderAdvanced==="function")renderAdvanced()}function digits(n){return String(n).padStart(3,"0").split("").map(Number)}function counts(a){return Array.from({length:10},(_,d)=>a.filter(x=>x===d).length)}function bars(el,arr){const max=Math.max(1,...arr);el.innerHTML=arr.map((v,i)=>'<div class="barrow"><span>'+i+'</span><div class="bar"><i style="width:'+(v/max*100)+'%"></i></div><strong>'+v+'</strong></div>').join("")}function render(){draws.sort((a,b)=>b.issue.localeCompare(a.issue));$("count").innerHTML=draws.length+' <em>期</em>';$("latest").textContent=draws[0]?'最近一期：'+draws[0].issue+' · '+draws[0].num:'尚未录入开奖数据';const recent=draws.slice(0,30);$("draws").className="draws"+(draws.length?"":" empty");$("draws").innerHTML=draws.slice(0,12).map(x=>'<div class="draw"><small>'+x.issue+'</small><b>'+x.num+'</b></div>').join("")||"暂无数据，请联网更新。";const all=recent.flatMap(x=>digits(x.num));const c=counts(all);if(recent.length){const hot=c.map((v,i)=>({i,v})).sort((a,b)=>b.v-a.v).slice(0,3).map(x=>x.i);const latest=digits(recent[0].num);$("insights").innerHTML='<p>近'+recent.length+'期整体出现较多的数字：<b>'+hot.join("、")+'</b>。</p><p>最近一期和值：<b>'+latest.reduce((a,b)=>a+b,0)+'</b>；跨度：<b>'+ (Math.max(...latest)-Math.min(...latest))+'</b>。</p><p>当前统计样本仅'+recent.length+'期，样本较小时波动较大。</p>'}else $("insights").textContent="录入数据后生成统计摘要。";if(typeof renderDailyPicks==="function"){try{renderDailyPicks()}catch(e){const m=$("daily-meta");if(m)m.textContent="推荐计算失败："+e.message}}} $("clear").onclick=()=>{if(confirm("确定清空本机保存的全部数据？")){draws=[];save()}};$("export").onclick=()=>{const csv="期号,开奖号码\n"+draws.map(x=>x.issue+","+x.num).join("\n");const a=document.createElement("a");a.href=URL.createObjectURL(new Blob(["\ufeff"+csv],{type:"text/csv"}));a.download="福彩3D历史数据.csv";a.click();URL.revokeObjectURL(a.href)};render();
+function renderDailyPicks(){
+ const meta=$("daily-meta"),out=$("daily-result"),dateEl=$("daily-date");
+ if(!meta||!out)return;
+ if(dateEl)dateEl.textContent=new Date().toISOString().slice(0,10);
+ if(draws.length<5){meta.textContent="至少需要5期真实历史数据；当前"+draws.length+"期。";out.innerHTML="";return}
+ const sample=draws.slice(0,Math.min(100,draws.length));
+ const pos=[0,1,2].map(k=>counts(sample.map(x=>digits(x.num)[k])));
+ const overall=counts(sample.flatMap(x=>digits(x.num)));
+ const recent=draws.slice(0,Math.min(30,draws.length));
+ const recentPos=[0,1,2].map(k=>counts(recent.map(x=>digits(x.num)[k])));
+ const maxPos=pos.map(a=>Math.max(1,...a)),maxOverall=Math.max(1,...overall),maxRecent=recentPos.map(a=>Math.max(1,...a));
+ const ranked=[];
+ for(let n=0;n<1000;n++){
+  const s=String(n).padStart(3,"0"),d=s.split("").map(Number);
+  const position=d.reduce((v,x,k)=>v+pos[k][x]/maxPos[k],0)/3;
+  const all=d.reduce((v,x)=>v+overall[x]/maxOverall,0)/3;
+  const short=d.reduce((v,x,k)=>v+recentPos[k][x]/maxRecent[k],0)/3;
+  ranked.push({s,score:position*.5+all*.2+short*.3,sum:d.reduce((a,b)=>a+b,0),span:Math.max(...d)-Math.min(...d)});
+ }
+ ranked.sort((a,b)=>b.score-a.score||a.s.localeCompare(b.s));
+ const picks=ranked.slice(0,20);
+ meta.textContent="基于最近"+sample.length+"期历史数据｜最新开奖 "+draws[0].issue+" "+draws[0].num+"｜每日计算20组";
+ out.innerHTML=picks.map((x,i)=>"<div class='dan-card'><small>推荐 "+(i+1)+"</small><b>"+x.s+"</b><span>和值 "+x.sum+" · 跨度 "+x.span+"</span><span>单注理论直选概率 0.1%</span></div>").join("");
+ const total=$("daily-total-probability");
+ if(total)total.textContent="20组不同直选号码合计理论概率：2.0%";
+ if(typeof saveRecommendation==="function")saveRecommendation(picks);
+}
 function selectedSample(){const n=Number($("sample-size")?.value||100);return draws.slice(0,Math.min(n,200))}
 function renderOmissions(){
  const el=$("omissions");if(!el)return;
@@ -50,7 +77,7 @@ async function refreshOfficial(){
  if(button)button.disabled=true;
  if(status)status.textContent="正在读取联网历史数据…";
  try{
-  const response=await fetch("https://raw.githubusercontent.com/Zijie0216/FC3D-Web/main/draws.json",{cache:"no-store"});
+  const response=await fetch("./draws.json?ts="+Date.now(),{cache:"no-store"});
   if(!response.ok)throw new Error("数据文件请求失败（HTTP "+response.status+"）");
   const payload=await response.json();
   if(!payload||!Array.isArray(payload.draws))throw new Error("数据文件结构不正确");
@@ -68,11 +95,7 @@ async function refreshOfficial(){
   draws=valid;save();
   if(typeof renderDailyPicks==="function")renderDailyPicks();
   let statusText="同步成功："+(payload.source||"历史数据镜像")+"｜"+draws.length+"期｜最新 "+draws[0].issue+" "+draws[0].num;
-  if(payload.updatedAt)statusText+="｜数据生成 "+new Date(payload.updatedAt).toLocaleString();
-  try{
-   const sr=await fetch("./sync-status.json",{cache:"no-store"});
-   if(sr.ok){const st=await sr.json();if(st.checkedAt)statusText+="｜最近检查 "+new Date(st.checkedAt).toLocaleString()}
-  }catch(statusError){statusText+="｜检查时间暂不可用"}
+  if(payload.updatedAt)statusText+="｜数据生成 "+String(payload.updatedAt);
   if(status)status.textContent=statusText;
  }catch(error){
   const reason=error&&error.message?error.message:String(error);
