@@ -56,7 +56,8 @@ function renderAiKill(){
  const remaining=Math.pow(10-killed,3),removedCount=1000-remaining;
  out.innerHTML="<p>样本：近"+sample.length+"期｜最新一期："+draws[0].issue+" "+draws[0].num+"｜每个位置排除 "+killed+" 个数字。</p>"+sections.join("")+"<div class='metric-row'><div class='metric'><b>"+removedCount+"</b><small>理论排除直选组合</small></div><div class='metric'><b>"+remaining+"</b><small>剩余直选组合</small></div></div><p class='hint'>算法按位置历史频次（65%）与近30期频次（35%）排序，低分数字列为排除观察。每个位置排除"+killed+"码会留下"+remaining+"组直选组合。所有直选号码理论上仍等可能；杀号存在误杀风险，不能视为提高中奖率。</p>";
 }
-\nfunction generateDan(){
+
+function generateDan(){
  const raw=$("danma").value.trim();
  if(!/^[0-9]{1,3}$/.test(raw)){alert("请输入1到3个数字胆码，例如 2 或 25 或 258");return}
  const dan=[...new Set(raw.split("").map(Number))];
