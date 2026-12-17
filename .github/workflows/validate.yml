@@ -28,6 +28,20 @@ jobs:
         run: |
           python -m json.tool draws.json > /dev/null
           python -m json.tool sync-status.json > /dev/null
+          python - <<'PY'
+          import json, re
+          from pathlib import Path
+          payload = json.loads(Path("draws.json").read_text(encoding="utf-8"))
+          rows = payload.get("draws")
+          assert isinstance(rows, list) and len(rows) >= 100, "need at least 100 draws"
+          issues = [str(x.get("issue", "")) for x in rows]
+          nums = [str(x.get("num", "")) for x in rows]
+          assert len(issues) == len(set(issues)), "duplicate issue numbers"
+          assert all(re.fullmatch(r"20\\d{5,6}", x) for x in issues), "invalid issue"
+          assert all(re.fullmatch(r"\\d{3}", x) for x in nums), "invalid result"
+          assert issues == sorted(issues, reverse=True), "draws must be newest-first"
+          print("History integrity OK:", len(rows), "draws")
+          PY
       - name: Validate referenced local scripts
         run: |
           python - <<'PY'
@@ -38,5 +52,9 @@ jobs:
           missing = [s for s in scripts if not Path(s.split("?", 1)[0].removeprefix("./")).is_file()]
           if missing:
               raise SystemExit("Missing scripts: " + ", ".join(missing))
-          print("All local scripts exist:", ", ".join(scripts))
+          styles = re.findall(r'<link rel="stylesheet" href="([^"]+)"', html)
+          missing_styles = [s for s in styles if not Path(s.split("?", 1)[0].removeprefix("./")).is_file()]
+          if missing_styles:
+              raise SystemExit("Missing stylesheets: " + ", ".join(missing_styles))
+          print("All local scripts and stylesheets exist")
           PY
