@@ -4,12 +4,12 @@ function renderOmissions(){
  const el=$("omissions");if(!el)return;
  const sample=selectedSample();
  if(!sample.length){el.textContent="暂无开奖数据";return}
- const pos=["百位","十位","个位"].map((name,k)=>{
+ const positionSections=["百位","十位","个位"].map((name,k)=>{
   const arr=sample.map(x=>digits(x.num)[k]);
   const rows=Array.from({length:10},(_,d)=>{const at=arr.indexOf(d);return {d,miss:at<0?sample.length:at}});
   return "<h3>"+name+"遗漏（近"+sample.length+"期）</h3><div class='freq'>"+rows.map(x=>"<div class='digit'><b>"+x.d+"</b><small>"+(x.miss===sample.length?"未出现":x.miss+"期")+"</small></div>").join("")+"</div>";
- }).join("");
- el.innerHTML=pos.join("");
+ });
+ el.innerHTML=positionSections.reduce((html,section)=>html+section,"");
 }
 function generateDan(){
  const raw=$("danma").value.trim();
