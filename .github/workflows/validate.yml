@@ -1,0 +1,42 @@
+name: Validate FC3D Web
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.x"
+      - name: Check JavaScript syntax
+        run: |
+          node --check app.js
+          node --check advanced.js
+          node --check ai-lab.js
+          node --check strategy-lab.js
+      - name: Check Python syntax
+        run: python -m py_compile sync.py
+      - name: Validate JSON data files
+        run: |
+          python -m json.tool draws.json > /dev/null
+          python -m json.tool sync-status.json > /dev/null
+      - name: Validate referenced local scripts
+        run: |
+          python - <<'PY'
+          import re
+          from pathlib import Path
+          html = Path("index.html").read_text(encoding="utf-8")
+          scripts = re.findall(r'<script src="([^"]+)"', html)
+          missing = [s for s in scripts if not Path(s.split("?", 1)[0].removeprefix("./")).is_file()]
+          if missing:
+              raise SystemExit("Missing scripts: " + ", ".join(missing))
+          print("All local scripts exist:", ", ".join(scripts))
+          PY
