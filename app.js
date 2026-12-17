@@ -87,9 +87,10 @@ function generateDan(){
  if(typeof saveRecommendation==="function")saveRecommendation(top);
 }
 
-if($("generate"))$("generate").onclick=generateDan;\nif($("run-ai-kill"))$("run-ai-kill").onclick=renderAiKill;
+if($("generate"))$("generate").onclick=generateDan;
+if($("run-ai-kill"))$("run-ai-kill").onclick=renderAiKill;
 ["sample-size","sum-min","sum-max","span-min","span-max"].forEach(id=>{if($(id))$(id).onchange=()=>{renderOmissions();renderAiKill();if($("danma")?.value)generateDan()}});
-renderOmissions();
+renderOmissions();renderAiKill();
 
 async function refreshOfficial(){
  const status=$("sync-status"),button=$("refresh");
