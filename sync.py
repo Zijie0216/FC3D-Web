@@ -86,5 +86,17 @@ payload = {
     "count": 100,
     "draws": ordered[:100],
 }
-Path("draws.json").write_text(json.dumps(payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+Path("draws.json").write_text(json.dumps(payload, ensure_ascii=False, indent=2) + "\\n", encoding="utf-8")
+checked_at = datetime.now(timezone(timedelta(hours=8)))
+next_check = (checked_at.replace(second=0, microsecond=0) + timedelta(minutes=15 - checked_at.minute % 15))
+status_payload = {
+    "checkedAt": checked_at.isoformat(timespec="seconds"),
+    "nextCheckAt": next_check.isoformat(timespec="seconds"),
+    "latestIssue": ordered[0]["issue"],
+    "latestDrawDate": ordered[0]["date"],
+    "latestNumber": ordered[0]["num"],
+    "count": 100,
+    "schedule": "每15分钟检查一次；GitHub Actions启动可能有延迟",
+}
+Path("sync-status.json").write_text(json.dumps(status_payload, ensure_ascii=False, indent=2) + "\\n", encoding="utf-8")
 print(f"Verified {len(checked)} latest draws against independent archive; saved 100. Latest: {ordered[0]['issue']} {ordered[0]['num']} ({ordered[0]['date']}).")
