@@ -36,8 +36,14 @@ for item in items:
 rows.sort(key=lambda x: x["issue"], reverse=True)
 if len(rows) < 100:
     raise SystemExit(f"Only {len(rows)} valid draws; refusing to overwrite current data")
-if rows[0]["issue"] < "2026337":
-    raise SystemExit(f"Source latest issue {rows[0]['issue']} is older than known issue 2026337; refusing downgrade")
+if OUT.exists():
+    try:
+        previous = json.loads(OUT.read_text(encoding="utf-8"))
+        old_latest = max((str(x.get("issue", "")) for x in previous.get("draws", [])), default="")
+        if old_latest and rows[0]["issue"] < old_latest:
+            raise SystemExit(f"Source latest issue {rows[0]['issue']} is older than stored issue {old_latest}; refusing downgrade")
+    except json.JSONDecodeError:
+        raise SystemExit("Existing draws.json is invalid JSON; refusing overwrite")
 
 payload = {
     "source": "公开历史数据镜像（terry2010）",
