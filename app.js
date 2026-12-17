@@ -38,7 +38,25 @@ function renderOmissions(){
  });
  el.innerHTML=positionSections.reduce((html,section)=>html+section,"");
 }
-function generateDan(){
+
+function renderAiKill(){
+ const out=$("ai-kill-result");if(!out)return;
+ const sample=selectedSample(),killed=Math.max(1,Math.min(3,Number($("kill-count")?.value||2)));
+ if(sample.length<5){out.textContent="至少需要5期真实历史数据；当前"+sample.length+"期。";return}
+ const names=["百位","十位","个位"];
+ const sections=names.map((name,k)=>{
+  const arr=sample.map(x=>digits(x.num)[k]),recent=arr.slice(0,Math.min(30,arr.length));
+  const allFreq=counts(arr),recentFreq=counts(recent);
+  const ranked=Array.from({length:10},(_,d)=>({d,all:allFreq[d],recent:recentFreq[d],last:arr.indexOf(d)}))
+   .map(x=>({...x,score:.65*x.all/sample.length+.35*x.recent/recent.length}))
+   .sort((a,b)=>a.score-b.score||b.last-a.last||a.d-b.d);
+  const removed=ranked.slice(0,killed),keep=ranked.slice(killed).sort((a,b)=>b.score-a.score);
+  return "<div class='ai-group'><h4>"+name+"排除观察："+removed.map(x=>x.d).join("、")+"</h4><p class='hint'>候选依据：近"+sample.length+"期出现 "+removed.map(x=>x.d+"("+x.all+"次)").join("、")+"；近30期："+removed.map(x=>x.d+"("+x.recent+"次)").join("、")+"</p><div class='result-chips'>"+keep.map(x=>"<span>"+x.d+"</span>").join("")+"</div></div>";
+ });
+ const remaining=Math.pow(10-killed,3),removedCount=1000-remaining;
+ out.innerHTML="<p>样本：近"+sample.length+"期｜最新一期："+draws[0].issue+" "+draws[0].num+"｜每个位置排除 "+killed+" 个数字。</p>"+sections.join("")+"<div class='metric-row'><div class='metric'><b>"+removedCount+"</b><small>理论排除直选组合</small></div><div class='metric'><b>"+remaining+"</b><small>剩余直选组合</small></div></div><p class='hint'>算法按位置历史频次（65%）与近30期频次（35%）排序，低分数字列为排除观察。每个位置排除"+killed+"码会留下"+remaining+"组直选组合。所有直选号码理论上仍等可能；杀号存在误杀风险，不能视为提高中奖率。</p>";
+}
+\nfunction generateDan(){
  const raw=$("danma").value.trim();
  if(!/^[0-9]{1,3}$/.test(raw)){alert("请输入1到3个数字胆码，例如 2 或 25 或 258");return}
  const dan=[...new Set(raw.split("").map(Number))];
@@ -68,8 +86,8 @@ function generateDan(){
  if(typeof saveRecommendation==="function")saveRecommendation(top);
 }
 
-if($("generate"))$("generate").onclick=generateDan;
-["sample-size","sum-min","sum-max","span-min","span-max"].forEach(id=>{if($(id))$(id).onchange=()=>{renderOmissions();if($("danma")?.value)generateDan()}});
+if($("generate"))$("generate").onclick=generateDan;\nif($("run-ai-kill"))$("run-ai-kill").onclick=renderAiKill;
+["sample-size","sum-min","sum-max","span-min","span-max"].forEach(id=>{if($(id))$(id).onchange=()=>{renderOmissions();renderAiKill();if($("danma")?.value)generateDan()}});
 renderOmissions();
 
 async function refreshOfficial(){
