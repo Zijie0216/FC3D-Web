@@ -58,7 +58,7 @@ async function refreshOfficial(){
   payload.draws.forEach(x=>{if(/^\d{7,8}$/.test(x.issue)&&/^\d{3}$/.test(x.num))byIssue.set(x.issue,{issue:x.issue,num:x.num,source:"official"})});
   draws=[...byIssue.values()].sort((a,b)=>b.issue.localeCompare(a.issue));
   save();
-  if(status)status.textContent="数据来源："+payload.source+" · 同步"+payload.draws.length+"期 · 更新时间："+new Date(payload.updatedAt).toLocaleString()+" · "+(draws[0]?"最新："+draws[0].issue+"期 "+draws[0].num:"");
+  if(status)status.textContent="数据源："+payload.source+" · 交叉核验："+(payload.verificationSource||"未提供")+"（"+(payload.verification||"未核验")+"） · "+payload.draws.length+"期 · 更新时间："+new Date(payload.updatedAt).toLocaleString()+" · "+(draws[0]?"最新："+draws[0].issue+"期 "+draws[0].num:"");
  }catch(error){if(status)status.textContent="联网同步失败："+error.message+"。保留本机数据，可稍后重试。"}
  finally{if(button)button.disabled=false}
 }
