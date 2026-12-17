@@ -50,11 +50,11 @@ async function refreshOfficial(){
  if(button)button.disabled=true;
  if(status)status.textContent="正在连接开奖历史数据…";
  try{
-  const response=await fetch("./draws.json?build=20261218-2",{cache:"reload"});
+  const response=await fetch("./draws.json?build=20261218-3",{cache:"reload"});
   if(!response.ok)throw new Error("数据文件HTTP "+response.status);
   const payload=await response.json();
   if(!Array.isArray(payload.draws)||payload.draws.length<100)throw new Error("数据文件不足100期，当前收到"+(payload.draws?.length||0)+"期");
-  const valid=payload.draws.filter(x=>/^\\d{7,8}$/.test(String(x.issue))&&/^\\d{3}$/.test(String(x.num)));
+  const valid=payload.draws.filter(x=>/^\d{7,8}$/.test(String(x.issue))&&/^\d{3}$/.test(String(x.num)));
   if(valid.length<100)throw new Error("有效号码不足100期，当前"+valid.length+"期");
   draws=valid.map(x=>({issue:String(x.issue),num:String(x.num),date:x.date||"",source:"synced"})).sort((a,b)=>b.issue.localeCompare(a.issue));
   save();
