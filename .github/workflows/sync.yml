@@ -1,0 +1,31 @@
+name: Sync official FC3D history
+on:
+  schedule:
+    - cron: "35 13 * * *"
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: fc3d-sync
+  cancel-in-progress: false
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.x"
+      - name: Fetch official history
+        run: python sync.py
+      - name: Commit updated history
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add draws.json
+          if git diff --cached --quiet; then
+            echo "No history changes."
+          else
+            git commit -m "Update official FC3D history"
+            git push
+          fi
