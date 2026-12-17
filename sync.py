@@ -1,68 +1,90 @@
 #!/usr/bin/env python3
-"""Sync FC3D history from China Welfare Lottery's official public endpoint."""
-import json, re, subprocess, tempfile
+"""Build verified FC3D history from a public mirror, cross-checked against a second archive.
+
+The official China Welfare Lottery endpoint currently blocks GitHub-hosted runners (HTTP 403).
+This job therefore fails closed unless the independent archive agrees on the newest five draws.
+"""
+import json
+import re
+import urllib.request
 from datetime import datetime, timezone, timedelta
+from html.parser import HTMLParser
 from pathlib import Path
 
-HOME = "https://www.cwl.gov.cn/"
-REFERER = "https://www.cwl.gov.cn/ygkj/wqkjgg/fc3d/"
-API = ("https://www.cwl.gov.cn/cwl_admin/front/cwlkj/search/kjxx/findDrawNotice"
-       "?name=3d&issueCount=&issueStart=&issueEnd=&dayStart=&dayEnd="
-       "&pageNo=1&pageSize=100&week=&systemType=PC")
-UA = ("Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
-      "AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36")
+MIRROR_URL = "https://raw.githubusercontent.com/terry2010/china-lottery-caipiao-data/main/data/sd.json"
+CHECK_URL = "https://www.19981.com/tools/lottery/fc3d/history"
+UA = "Mozilla/5.0 (compatible; FC3DHistorySync/1.0; +https://github.com/Zijie0216/FC3D-Web)"
 
-def curl(url, cookiejar, referer=None):
-    cmd = ["curl", "-sSL", "--http1.1", "--compressed", "--max-redirs", "8",
-           "--retry", "2", "--retry-all-errors", "--connect-timeout", "20",
-           "--max-time", "90", "-A", UA, "-b", cookiejar, "-c", cookiejar,
-           "-H", "Accept: application/json, text/plain, */*",
-           "-H", "Accept-Language: zh-CN,zh;q=0.9,en;q=0.8",
-           "-H", "X-Requested-With: XMLHttpRequest",
-           "-w", "\\n__HTTP_STATUS__%{http_code}"]
-    if referer:
-        cmd += ["-e", referer]
-    cmd += [url]
-    result = subprocess.run(cmd, check=True, capture_output=True, text=True)
-    body, marker, status = result.stdout.rpartition("\\n__HTTP_STATUS__")
-    if not marker or status.strip() != "200":
-        raise RuntimeError(f"China Welfare Lottery returned HTTP {status.strip() or 'unknown'} for {url}")
-    return body
+def get(url):
+    req = urllib.request.Request(url, headers={
+        "User-Agent": UA,
+        "Accept": "application/json,text/html,*/*",
+        "Accept-Language": "zh-CN,zh;q=0.9",
+    })
+    with urllib.request.urlopen(req, timeout=45) as response:
+        if response.status != 200:
+            raise RuntimeError(f"HTTP {response.status}: {url}")
+        return response.read()
 
-with tempfile.NamedTemporaryFile() as cookies:
-    # First establish cookies from the official domain root.
-    curl(HOME, cookies.name)
-    raw = curl(API, cookies.name, REFERER)
+class TextExtractor(HTMLParser):
+    def __init__(self):
+        super().__init__()
+        self.parts = []
+    def handle_data(self, data):
+        if data.strip():
+            self.parts.append(data.strip())
 
-try:
-    data = json.loads(raw)
-except json.JSONDecodeError as exc:
-    raise SystemExit(f"Official endpoint did not return JSON: {exc}; response begins: {raw[:180]!r}")
+# Primary public history mirror (maintained by a separate repository/workflow).
+raw = json.loads(get(MIRROR_URL).decode("utf-8"))
+records = raw.get("data")
+if not isinstance(records, list) or len(records) < 100:
+    raise SystemExit("Primary history mirror returned fewer than 100 records.")
 
-items = data.get("result") or []
-found = {}
-for item in items:
-    issue = str(item.get("code", "")).strip()
-    raw_num = str(item.get("red", "")).strip()
-    digits = re.findall(r"\\d", raw_num)
-    if re.fullmatch(r"20\\d{5,6}", issue) and len(digits) == 3:
-        date = re.match(r"(20\\d{2}-\\d{2}-\\d{2})", str(item.get("date", "")))
-        found[issue] = {"issue": issue, "num": "".join(digits),
-                        "date": date.group(1) if date else ""}
+primary = {}
+for item in records:
+    issue = str(item.get("issue", "")).strip()
+    nums = item.get("numbers")
+    date = str(item.get("date", "")).strip()
+    if re.fullmatch(r"20\\d{5,6}", issue) and isinstance(nums, list) and len(nums) == 3:
+        number = "".join(str(x) for x in nums)
+        if re.fullmatch(r"\\d{3}", number) and re.fullmatch(r"20\\d{2}-\\d{2}-\\d{2}", date):
+            primary[issue] = {"issue": issue, "num": number, "date": date}
 
-draws = sorted(found.values(), key=lambda x: x["issue"], reverse=True)[:100]
-if len(draws) < 20:
-    raise SystemExit(
-        f"Official API returned only {len(draws)} valid rows "
-        f"(state={data.get('state')!r}, message={data.get('message')!r}); refusing to overwrite."
-    )
+ordered = sorted(primary.values(), key=lambda x: x["issue"], reverse=True)
+if len(ordered) < 100:
+    raise SystemExit(f"Only {len(ordered)} valid primary records; refusing to publish.")
 
+# Independent archive cross-check. Do not update if the archive is unavailable or disagrees.
+parser = TextExtractor()
+parser.feed(get(CHECK_URL).decode("utf-8", errors="replace"))
+text = re.sub(r"\\s+", " ", " ".join(parser.parts))
+secondary = {}
+pattern = re.compile(r"(20\\d{5,6})\\s+(20\\d{2}-\\d{2}-\\d{2})\\s*（[^）]*）?\\s+([0-9]\\s+[0-9]\\s+[0-9])")
+for match in pattern.finditer(text):
+    issue, date, spaced_num = match.groups()
+    secondary[issue] = {"date": date, "num": spaced_num.replace(" ", "")}
+
+checked = ordered[:5]
+if len(secondary) < 5:
+    raise SystemExit("Independent archive did not expose five parseable draws; refusing to update.")
+mismatches = []
+for draw in checked:
+    other = secondary.get(draw["issue"])
+    if not other or other["num"] != draw["num"] or other["date"] != draw["date"]:
+        mismatches.append((draw, other))
+if mismatches:
+    raise SystemExit("Independent archive disagrees with primary source on latest draws: " + repr(mismatches))
+
+now = datetime.now(timezone(timedelta(hours=8))).isoformat(timespec="seconds")
 payload = {
-    "source": "中国福利彩票官网（中国福彩网）",
-    "sourceUrl": API,
-    "updatedAt": datetime.now(timezone(timedelta(hours=8))).isoformat(timespec="seconds"),
-    "count": len(draws),
-    "draws": draws
+    "source": "公开历史数据镜像（terry2010）",
+    "sourceUrl": MIRROR_URL,
+    "verificationSource": "帮个忙福彩3D历史开奖档案",
+    "verificationUrl": CHECK_URL,
+    "verification": "最新5期与第二来源一致",
+    "updatedAt": now,
+    "count": 100,
+    "draws": ordered[:100],
 }
 Path("draws.json").write_text(json.dumps(payload, ensure_ascii=False, indent=2) + "\\n", encoding="utf-8")
-print(f"Saved {len(draws)} official draws; latest {draws[0]['issue']} {draws[0]['num']}")
+print(f"Verified {len(checked)} latest draws against independent archive; saved 100. Latest: {ordered[0]['issue']} {ordered[0]['num']} ({ordered[0]['date']}).")
