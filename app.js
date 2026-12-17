@@ -48,18 +48,20 @@ renderOmissions();
 async function refreshOfficial(){
  const status=$("sync-status"),button=$("refresh");
  if(button)button.disabled=true;
- if(status)status.textContent="正在连接福利彩票官方开奖数据…";
+ if(status)status.textContent="正在连接开奖历史数据…";
  try{
-  const response=await fetch("./draws.json?t="+Date.now(),{cache:"no-store"});
-  if(!response.ok)throw new Error("数据文件暂不可用（HTTP "+response.status+"）");
+  const response=await fetch("./draws.json?build=20261218-2",{cache:"reload"});
+  if(!response.ok)throw new Error("数据文件HTTP "+response.status);
   const payload=await response.json();
-  if(!Array.isArray(payload.draws)||payload.draws.length<20)throw new Error("官方数据条数不足，未覆盖本机数据");
-  const byIssue=new Map(draws.map(x=>[x.issue,x]));
-  payload.draws.forEach(x=>{if(/^\d{7,8}$/.test(x.issue)&&/^\d{3}$/.test(x.num))byIssue.set(x.issue,{issue:x.issue,num:x.num,source:"official"})});
-  draws=[...byIssue.values()].sort((a,b)=>b.issue.localeCompare(a.issue));
+  if(!Array.isArray(payload.draws)||payload.draws.length<100)throw new Error("数据文件不足100期，当前收到"+(payload.draws?.length||0)+"期");
+  const valid=payload.draws.filter(x=>/^\\d{7,8}$/.test(String(x.issue))&&/^\\d{3}$/.test(String(x.num)));
+  if(valid.length<100)throw new Error("有效号码不足100期，当前"+valid.length+"期");
+  draws=valid.map(x=>({issue:String(x.issue),num:String(x.num),date:x.date||"",source:"synced"})).sort((a,b)=>b.issue.localeCompare(a.issue));
   save();
-  if(status)status.textContent="数据源："+payload.source+" · 交叉核验："+(payload.verificationSource||"未提供")+"（"+(payload.verification||"未核验")+"） · "+payload.draws.length+"期 · 更新时间："+new Date(payload.updatedAt).toLocaleString()+" · "+(draws[0]?"最新："+draws[0].issue+"期 "+draws[0].num:"");
- }catch(error){if(status)status.textContent="联网同步失败："+error.message+"。保留本机数据，可稍后重试。"}
+  if(status)status.textContent="已同步："+payload.source+"｜"+draws.length+"期｜最新 "+draws[0].issue+" "+draws[0].num+"｜数据更新时间 "+new Date(payload.updatedAt).toLocaleString();
+ }catch(error){
+  if(status)status.textContent="同步失败："+error.message+"；当前显示本机缓存"+draws.length+"期。";
+ }
  finally{if(button)button.disabled=false}
 }
 if($("refresh"))$("refresh").onclick=refreshOfficial;
