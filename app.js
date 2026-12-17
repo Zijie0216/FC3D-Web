@@ -58,7 +58,7 @@ async function refreshOfficial(){
   const valid=[],seen=new Set();
   for(const row of payload.draws){
    const issue=String(row.issue??""),num=String(row.num??""),date=String(row.date??"");
-   if(!/^\\d{7,8}$/.test(issue)||!/^\\d{3}$/.test(num)||(date&&!/^\\d{4}-\\d{2}-\\d{2}$/.test(date)))throw new Error("数据格式异常，期号："+issue);
+   if(!/^\d{7,8}$/.test(issue)||!/^\d{3}$/.test(num)||(date&&!/^\d{4}-\d{2}-\d{2}$/.test(date)))throw new Error("数据格式异常，期号："+issue);
    if(seen.has(issue))throw new Error("数据存在重复期号："+issue);
    seen.add(issue);valid.push({issue,num,date,source:"synced"});
   }
