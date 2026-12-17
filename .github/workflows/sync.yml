@@ -1,5 +1,10 @@
 name: Sync official FC3D history
 on:
+  push:
+    branches: [main]
+    paths:
+      - "sync.py"
+      - ".github/workflows/sync.yml"
   schedule:
     - cron: "35 13 * * *"
   workflow_dispatch:
