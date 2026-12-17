@@ -45,9 +45,9 @@ for item in records:
     issue = str(item.get("issue", "")).strip()
     nums = item.get("numbers")
     date = str(item.get("date", "")).strip()
-    if re.fullmatch(r"20\\d{5,6}", issue) and isinstance(nums, list) and len(nums) == 3:
+    if re.fullmatch(r"20\d{5,6}", issue) and isinstance(nums, list) and len(nums) == 3:
         number = "".join(str(x) for x in nums)
-        if re.fullmatch(r"\\d{3}", number) and re.fullmatch(r"20\\d{2}-\\d{2}-\\d{2}", date):
+        if re.fullmatch(r"\d{3}", number) and re.fullmatch(r"20\d{2}-\d{2}-\d{2}", date):
             primary[issue] = {"issue": issue, "num": number, "date": date}
 
 ordered = sorted(primary.values(), key=lambda x: x["issue"], reverse=True)
@@ -57,9 +57,9 @@ if len(ordered) < 100:
 # Independent archive cross-check. Do not update if the archive is unavailable or disagrees.
 parser = TextExtractor()
 parser.feed(get(CHECK_URL).decode("utf-8", errors="replace"))
-text = re.sub(r"\\s+", " ", " ".join(parser.parts))
+text = re.sub(r"\s+", " ", " ".join(parser.parts))
 secondary = {}
-pattern = re.compile(r"(20\\d{5,6})\\s+(20\\d{2}-\\d{2}-\\d{2})\\s*（[^）]*）?\\s+([0-9]\\s+[0-9]\\s+[0-9])")
+pattern = re.compile(r"(20\d{5,6})\s+(20\d{2}-\d{2}-\d{2})\s*（[^）]*）?\s+([0-9]\s+[0-9]\s+[0-9])")
 for match in pattern.finditer(text):
     issue, date, spaced_num = match.groups()
     secondary[issue] = {"date": date, "num": spaced_num.replace(" ", "")}
@@ -86,5 +86,5 @@ payload = {
     "count": 100,
     "draws": ordered[:100],
 }
-Path("draws.json").write_text(json.dumps(payload, ensure_ascii=False, indent=2) + "\\n", encoding="utf-8")
+Path("draws.json").write_text(json.dumps(payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 print(f"Verified {len(checked)} latest draws against independent archive; saved 100. Latest: {ordered[0]['issue']} {ordered[0]['num']} ({ordered[0]['date']}).")
