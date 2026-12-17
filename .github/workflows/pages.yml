@@ -1,4 +1,5 @@
 name: Deploy FC3D Web to GitHub Pages
+# Retry deployment trigger; no site content changes.
 on:
   push:
     branches: [main]
