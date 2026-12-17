@@ -9,7 +9,7 @@ function renderOmissions(){
   const rows=Array.from({length:10},(_,d)=>{const at=arr.indexOf(d);return {d,miss:at<0?sample.length:at}});
   return "<h3>"+name+"遗漏（近"+sample.length+"期）</h3><div class='freq'>"+rows.map(x=>"<div class='digit'><b>"+x.d+"</b><small>"+(x.miss===sample.length?"未出现":x.miss+"期")+"</small></div>").join("")+"</div>";
  }).join("");
- el.innerHTML=rows=pos;
+ el.innerHTML=pos.join("");
 }
 function generateDan(){
  const raw=$("danma").value.trim();
