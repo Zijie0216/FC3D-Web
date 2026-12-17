@@ -114,4 +114,5 @@ function renderDailyPicks(){
  box.innerHTML=top.map((x,i)=>"<div class='dan-card'><small>推荐 "+(i+1)+"</small><b>"+x.s+"</b><span>和值 "+x.sum+" · 跨度 "+x.span+"</span></div>").join("");
  const key="fc3d_daily_picks_v1",old=JSON.parse(localStorage.getItem(key)||"{}");
  if(old.day!==day||old.baseIssue!==sample[0].issue)localStorage.setItem(key,JSON.stringify({day,baseIssue:sample[0].issue,picks:top.map(x=>x.s),generatedAt:now.toISOString()}));
+ if(typeof recordDailyPick==="function")recordDailyPick();
 }
