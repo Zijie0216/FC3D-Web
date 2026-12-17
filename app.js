@@ -41,7 +41,8 @@ function generateDan(){
 }
 
 if($("generate"))$("generate").onclick=generateDan;
-["sample-size","sum-min","sum-max","span-min","span-max"].forEach(id=>{if($(id))$(id).onchange=()=>{renderOmissions();if($("danma")?.value)generateDan()}});\nrenderOmissions();
+["sample-size","sum-min","sum-max","span-min","span-max"].forEach(id=>{if($(id))$(id).onchange=()=>{renderOmissions();if($("danma")?.value)generateDan()}});
+renderOmissions();
 
 async function refreshOfficial(){
  const status=$("sync-status"),button=$("refresh");
