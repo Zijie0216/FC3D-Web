@@ -1,0 +1,13 @@
+name: Actions Startup Diagnostic
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/actions-smoke-test.yml"
+  workflow_dispatch:
+jobs:
+  smoke-test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Confirm runner started
+        run: echo "GitHub Actions runner started successfully"
