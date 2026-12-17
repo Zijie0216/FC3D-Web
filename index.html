@@ -8,7 +8,7 @@
 </head>
 <body><header><div class="brand">福彩3D <span>走势分析</span></div><div class="sub">数据统计 · 走势观察 · 理性参考</div></header>
 <main>
-<section class="hero"><div><small>当前数据</small><h1 id="count">0 <em>期</em></h1><p id="latest">尚未录入开奖数据</p></div><button id="demo">载入演示数据</button></section>
+<section class="hero"><div><small>当前数据</small><h1 id="count">0 <em>期</em></h1><p id="latest">尚未录入开奖数据</p></div><div><button id="refresh">联网更新</button> <button id="demo">载入演示数据</button></div><p id="sync-status" class="hint">联网数据尚未同步</p></section>
 <section class="panel"><h2>录入开奖号码</h2><div class="entry"><input id="issue" placeholder="期号，如 2026336" inputmode="numeric"><input id="number" placeholder="三位号码，如 258" inputmode="numeric" maxlength="3"><button id="add">保存</button></div><p class="hint">每期输入期号和三位开奖号码；首位为0也请保留。</p></section>
 <section class="panel"><div class="section-head"><h2>近期开奖</h2><button class="ghost" id="export">导出数据</button></div><div id="draws" class="draws empty">暂无数据，请先录入或载入演示数据。</div></section>
 <section class="panel" id="dan-section"><h2>胆码智能推演</h2><p class="hint">输入1–3个不同胆码（0–9），系统根据历史百、十、个位频次及整体频次，对包含全部胆码的直选组合进行排序。</p><div class="entry dan-entry"><input id="danma" inputmode="numeric" maxlength="3" placeholder="输入胆码，例如 25"><button id="generate">生成直选推荐</button></div><div id="dan-result" class="dan-result">录入至少5期真实历史数据后，可生成走势参考组合。</div><p class="hint">排名是历史数据的统计筛选，不代表未来中奖概率；样本不足时请谨慎解读。</p></section><section class="panel"><h2>数字频次（近30期）</h2><div id="freq" class="freq"></div><h2 class="mt">位置冷热（百 / 十 / 个）</h2><div id="positions"></div></section>
