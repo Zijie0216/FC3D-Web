@@ -13,3 +13,13 @@
 @media(max-width:480px){.shrink-controls{grid-template-columns:1fr 1fr}.shrink-controls label:first-child{grid-column:span 2}.shrink-controls button{grid-column:span 2}}
 
 .probability{color:#8fc7ff;font-size:.82rem;font-weight:600}.probability-summary{grid-column:1/-1;display:flex;flex-direction:column;gap:5px;padding:12px 14px;border:1px solid #315477;border-radius:10px;background:#10243a}.probability-summary b{color:#a9d5ff}.probability-summary span{color:var(--muted,#9aa9bd);font-size:.82rem}
+
+.ai-subpanel{margin:14px 0;padding:13px;background:#0d192a;border:1px solid var(--line);border-radius:11px}
+.ai-subpanel h3{font-size:15px;margin:0 0 10px}
+.ai-output{margin-top:12px;line-height:1.7}
+.ai-statline{display:flex;flex-wrap:wrap;gap:7px;margin:8px 0}
+.ai-pill{padding:6px 9px;background:#182b43;border:1px solid #304967;border-radius:8px;font-size:12px}
+.ai-group{margin-top:12px}
+.ai-group h4{font-size:13px;margin:8px 0;color:#b9d8ff}
+.ai-numbers{display:flex;flex-wrap:wrap;gap:7px}
+.ai-numbers span{padding:7px 9px;background:#101f33;border:1px solid var(--line);border-radius:8px;color:#ffd36a;font-weight:700;letter-spacing:1px}
