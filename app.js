@@ -111,7 +111,8 @@ function renderDailyPicks(){
  ranked.sort((a,b)=>b.score-a.score||a.s.localeCompare(b.s));
  const top=ranked.slice(0,10);
  meta.textContent="基于最新 "+sample.length+" 期｜最新开奖 "+sample[0].issue+" "+sample[0].num+"｜每日生成";
- box.innerHTML=top.map((x,i)=>"<div class='dan-card'><small>推荐 "+(i+1)+"</small><b>"+x.s+"</b><span>和值 "+x.sum+" · 跨度 "+x.span+"</span></div>").join("");
+ const singlePct=(100/1000).toFixed(1),groupPct=(top.length/1000*100).toFixed(1);
+  box.innerHTML=top.map((x,i)=>"<div class='dan-card'><small>推荐 "+(i+1)+"</small><b>"+x.s+"</b><span>和值 "+x.sum+" · 跨度 "+x.span+"</span><span class='probability'>单注理论直选概率 "+singlePct+"%</span></div>").join("")+"<div class='probability-summary'><b>"+top.length+"组不同直选号码合计理论概率："+groupPct+"%</b><span>按每期1000种等可能直选结果计算；历史评分不会提高单注真实概率。</span></div>";
  const key="fc3d_daily_picks_v1",old=JSON.parse(localStorage.getItem(key)||"{}");
  if(old.day!==day||old.baseIssue!==sample[0].issue)localStorage.setItem(key,JSON.stringify({day,baseIssue:sample[0].issue,picks:top.map(x=>x.s),generatedAt:now.toISOString()}));
  if(typeof recordDailyPick==="function")recordDailyPick();
