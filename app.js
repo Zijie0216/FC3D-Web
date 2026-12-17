@@ -1,5 +1,5 @@
 const KEY="fc3d_draws_v1";let draws=JSON.parse(localStorage.getItem(KEY)||"[]");const $=id=>document.getElementById(id);function save(){localStorage.setItem(KEY,JSON.stringify(draws));render();if(typeof renderOmissions==="function")renderOmissions();if(typeof renderAdvanced==="function")renderAdvanced()}function digits(n){return String(n).padStart(3,"0").split("").map(Number)}function counts(a){return Array.from({length:10},(_,d)=>a.filter(x=>x===d).length)}function bars(el,arr){const max=Math.max(1,...arr);el.innerHTML=arr.map((v,i)=>'<div class="barrow"><span>'+i+'</span><div class="bar"><i style="width:'+(v/max*100)+'%"></i></div><strong>'+v+'</strong></div>').join("")}function render(){draws.sort((a,b)=>b.issue.localeCompare(a.issue));$("count").innerHTML=draws.length+' <em>期</em>';$("latest").textContent=draws[0]?'最近一期：'+draws[0].issue+' · '+draws[0].num:'尚未录入开奖数据';const recent=draws.slice(0,30);$("draws").className="draws"+(draws.length?"":" empty");$("draws").innerHTML=draws.slice(0,12).map(x=>'<div class="draw"><small>'+x.issue+'</small><b>'+x.num+'</b></div>').join("")||"暂无数据，请联网更新。";const all=recent.flatMap(x=>digits(x.num));const c=counts(all);if(recent.length){const hot=c.map((v,i)=>({i,v})).sort((a,b)=>b.v-a.v).slice(0,3).map(x=>x.i);const latest=digits(recent[0].num);$("insights").innerHTML='<p>近'+recent.length+'期整体出现较多的数字：<b>'+hot.join("、")+'</b>。</p><p>最近一期和值：<b>'+latest.reduce((a,b)=>a+b,0)+'</b>；跨度：<b>'+ (Math.max(...latest)-Math.min(...latest))+'</b>。</p><p>当前统计样本仅'+recent.length+'期，样本较小时波动较大。</p>'}else $("insights").textContent="录入数据后生成统计摘要。";if(typeof renderDailyPicks==="function"){try{renderDailyPicks()}catch(e){const m=$("daily-meta");if(m)m.textContent="推荐计算失败："+e.message}}} $("clear").onclick=()=>{if(confirm("确定清空本机保存的全部数据？")){draws=[];save()}};$("export").onclick=()=>{const csv="期号,开奖号码\n"+draws.map(x=>x.issue+","+x.num).join("\n");const a=document.createElement("a");a.href=URL.createObjectURL(new Blob(["\ufeff"+csv],{type:"text/csv"}));a.download="福彩3D历史数据.csv";a.click();URL.revokeObjectURL(a.href)};render();
-function selectedSample(){const n=Number($("sample-size")?.value||100);return draws.slice(0,Math.min(n,100))}
+function selectedSample(){const n=Number($("sample-size")?.value||100);return draws.slice(0,Math.min(n,200))}
 function renderOmissions(){
  const el=$("omissions");if(!el)return;
  const sample=selectedSample();
@@ -57,7 +57,10 @@ async function refreshOfficial(){
   if(!response.ok)throw new Error("数据源HTTP "+response.status);
   const payload=await response.json();
   if(!Array.isArray(payload.draws)||payload.draws.length<100)throw new Error("数据文件不足100期，当前收到"+(payload.draws?.length||0)+"期");
-  const valid=payload.draws.filter(x=>/^\d{7,8}$/.test(String(x.issue))&&/^\d{3}$/.test(String(x.num)));
+  const raw=payload.draws;
+  const valid=raw.filter(x=>/^\d{7,8}$/.test(String(x.issue))&&/^\d{3}$/.test(String(x.num))&&(!x.date||/^\d{4}-\d{2}-\d{2}$/.test(String(x.date))));
+  const seen=new Set();for(const x of valid){if(seen.has(String(x.issue)))throw new Error("发现重复期号："+x.issue);seen.add(String(x.issue))}
+  if(valid.length!==raw.length)throw new Error("数据校验失败：存在期号、号码或日期格式错误");
   if(valid.length<100)throw new Error("有效号码不足100期，当前"+valid.length+"期");
   draws=valid.map(x=>({issue:String(x.issue),num:String(x.num),date:x.date||"",source:"synced"})).sort((a,b)=>b.issue.localeCompare(a.issue));
   save();
@@ -109,7 +112,7 @@ function renderDailyPicks(){
   ranked.push({s,score:p*.7+o*.3,sum:d.reduce((a,b)=>a+b,0),span:Math.max(...d)-Math.min(...d)});
  }
  ranked.sort((a,b)=>b.score-a.score||a.s.localeCompare(b.s));
- const top=ranked.slice(0,10);
+ const top=ranked.slice(0,20);
  meta.textContent="基于最新 "+sample.length+" 期｜最新开奖 "+sample[0].issue+" "+sample[0].num+"｜每日生成";
  const singlePct=(100/1000).toFixed(1),groupPct=(top.length/1000*100).toFixed(1);
   box.innerHTML=top.map((x,i)=>"<div class='dan-card'><small>推荐 "+(i+1)+"</small><b>"+x.s+"</b><span>和值 "+x.sum+" · 跨度 "+x.span+"</span><span class='probability'>单注理论直选概率 "+singlePct+"%</span></div>").join("")+"<div class='probability-summary'><b>"+top.length+"组不同直选号码合计理论概率："+groupPct+"%</b><span>按每期1000种等可能直选结果计算；历史评分不会提高单注真实概率。</span></div>";
