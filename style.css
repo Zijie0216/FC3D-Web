@@ -11,3 +11,5 @@
 .shrink-controls input,.shrink-controls select{width:100%;min-width:0;background:#0b1525;color:var(--text);border:1px solid var(--line);border-radius:9px;padding:11px;font-size:14px}
 #shrink-result h3{font-size:14px;margin:14px 0 8px}
 @media(max-width:480px){.shrink-controls{grid-template-columns:1fr 1fr}.shrink-controls label:first-child{grid-column:span 2}.shrink-controls button{grid-column:span 2}}
+
+.probability{color:#8fc7ff;font-size:.82rem;font-weight:600}.probability-summary{grid-column:1/-1;display:flex;flex-direction:column;gap:5px;padding:12px 14px;border:1px solid #315477;border-radius:10px;background:#10243a}.probability-summary b{color:#a9d5ff}.probability-summary span{color:var(--muted,#9aa9bd);font-size:.82rem}
