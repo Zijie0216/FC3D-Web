@@ -54,6 +54,16 @@
   picksEl.innerHTML=picks.map((x,i)=>"<div class='dan-card'><small>分散组合 "+(i+1)+"</small><b>"+x.s+"</b><span>和值 "+digs(x.s).reduce((a,b)=>a+b,0)+" · 跨度 "+(Math.max(...digs(x.s))-Math.min(...digs(x.s)))+"</span><span>模型相对评分 "+(x.score*100).toFixed(1)+"（非概率）</span></div>").join("");
   meta.textContent="使用最近"+h.length+"期；位置频次、近30期频次、整体频次与遗漏描述加权；按位置数字覆盖度做组合分散。";
  }
+ function compareRecommendations(){
+  const daily=[...document.querySelectorAll("#daily-result .dan-card b")].map(x=>x.textContent.trim()).filter(x=>/^\\d{3}$/.test(x));
+  const arena=[...document.querySelectorAll("#strategy-picks .dan-card b")].map(x=>x.textContent.trim()).filter(x=>/^\\d{3}$/.test(x));
+  const out=$("recommendation-compare-result");if(!out)return;
+  if(!daily.length||!arena.length){out.textContent="请先等待每日走势推荐和20组分散组合生成。";return;}
+  const set=new Set(daily),common=arena.filter(x=>set.has(x)),onlyDaily=daily.filter(x=>!arena.includes(x)),onlyArena=arena.filter(x=>!set.has(x));
+  const chips=a=>a.length?a.join("、"):"无";
+  out.innerHTML="<div class='metric-row'><div class='metric'><b>"+common.length+"</b><small>重复号码</small></div><div class='metric'><b>"+onlyDaily.length+"</b><small>每日推荐独有</small></div><div class='metric'><b>"+onlyArena.length+"</b><small>分散组合独有</small></div></div><p><b>两边重复：</b>"+chips(common)+"</p><p><b>每日推荐独有：</b>"+chips(onlyDaily)+"</p><p><b>分散组合独有：</b>"+chips(onlyArena)+"</p><p class='hint'>按当前页面显示的号码逐一比对；重复只表示两种模型选中了相同号码，不代表该号码更容易中奖。</p>";
+ }
+ window.renderStrategyComparison=compareRecommendations;
  function backtest(){
   const out=$("strategy-backtest");if(!out)return;
   const data=get();if(data.length<35){out.textContent="建议至少35期数据进行滚动回测；当前"+data.length+"期。";return;}
@@ -68,7 +78,8 @@
   const rate=tested?hit/tested*100:0,baseline=2;
   out.innerHTML="<div class='metric-row'><div class='metric'><b>"+tested+"</b><small>逐期测试数</small></div><div class='metric'><b>"+hit+"</b><small>20组命中期数</small></div><div class='metric'><b>"+rate.toFixed(2)+"%</b><small>实测命中率</small></div><div class='metric'><b>"+baseline.toFixed(2)+"%</b><small>20组随机理论基准</small></div></div><p>随机基准期望命中约 "+randomExpected.toFixed(1)+" 期；本模型前5组命中 "+top5+" 期。</p><p class='hint'>回测按时间顺序，仅用目标期之前数据。样本有限、参数可能过拟合；若未显著优于随机基准，不应称为提高中奖率。</p>";
  }
- $("strategy-run")?.addEventListener("click",render);
+ $("strategy-run")?.addEventListener("click",()=>{render();compareRecommendations()});
+ $("compare-recommendations")?.addEventListener("click",compareRecommendations);
  $("strategy-backtest-run")?.addEventListener("click",backtest);
- render();
+ render();compareRecommendations();
 })();
