@@ -37,8 +37,8 @@ jobs:
           issues = [str(x.get("issue", "")) for x in rows]
           nums = [str(x.get("num", "")) for x in rows]
           assert len(issues) == len(set(issues)), "duplicate issue numbers"
-          assert all(re.fullmatch(r"20\\d{5,6}", x) for x in issues), "invalid issue"
-          assert all(re.fullmatch(r"\\d{3}", x) for x in nums), "invalid result"
+          assert all(re.fullmatch(r"20\d{5,6}", x) for x in issues), "invalid issue"
+          assert all(re.fullmatch(r"\d{3}", x) for x in nums), "invalid result"
           assert issues == sorted(issues, reverse=True), "draws must be newest-first"
           print("History integrity OK:", len(rows), "draws")
           PY
