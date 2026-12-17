@@ -117,3 +117,17 @@ function renderDailyPicks(){
  if(old.day!==day||old.baseIssue!==sample[0].issue)localStorage.setItem(key,JSON.stringify({day,baseIssue:sample[0].issue,picks:top.map(x=>x.s),generatedAt:now.toISOString()}));
  if(typeof recordDailyPick==="function")recordDailyPick();
 }
+
+// Refresh data automatically while the page is open. The server-side verified
+// workflow checks every 15 minutes; this browser check keeps open screens current.
+let lastBrowserSync=0;
+async function refreshIfDue(){
+ const button=$("refresh");
+ if(button?.disabled)return;
+ const now=Date.now();
+ if(now-lastBrowserSync<4*60*1000)return;
+ lastBrowserSync=now;
+ await refreshOfficial();
+}
+setInterval(refreshIfDue,5*60*1000);
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)refreshIfDue()});
