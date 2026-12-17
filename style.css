@@ -25,3 +25,5 @@
 .ai-numbers span{padding:7px 9px;background:#101f33;border:1px solid var(--line);border-radius:8px;color:#ffd36a;font-weight:700;letter-spacing:1px}
 
 .strategy-position{display:grid;gap:8px;margin:10px 0}.strategy-position-row{display:grid;grid-template-columns:55px 1fr 1fr;gap:8px;padding:10px;background:#0b1525;border:1px solid var(--line);border-radius:9px;font-size:12px}.strategy-position-row b{color:#ffd36a}@media(max-width:480px){.strategy-position-row{grid-template-columns:1fr;gap:4px}}
+
+#recommendation-compare{margin-top:14px}#recommendation-compare .section-head h3{font-size:14px;margin:0}#recommendation-compare-result p{font-size:12px;line-height:1.6;overflow-wrap:anywhere}
