@@ -62,7 +62,7 @@ async function refreshOfficial(){
   draws=valid.map(x=>({issue:String(x.issue),num:String(x.num),date:x.date||"",source:"synced"})).sort((a,b)=>b.issue.localeCompare(a.issue));
   save();
   renderDailyPicks();
-  if(status)status.textContent="已同步："+(payload.source||"GitHub历史数据")+"｜"+draws.length+"期｜最新 "+draws[0].issue+" "+draws[0].num+"｜更新时间 "+new Date(payload.updatedAt).toLocaleString();
+  let checkInfo="";try{const sr=await fetch("./sync-status.json?v="+Date.now(),{cache:"no-store"});if(sr.ok){const st=await sr.json();checkInfo="｜上次成功检查 "+new Date(st.checkedAt).toLocaleString()+"｜预计下次检查 "+new Date(st.nextCheckAt).toLocaleString()}}catch(e){} if(status)status.textContent="已同步："+(payload.source||"历史数据镜像")+"｜"+draws.length+"期｜最新 "+draws[0].issue+" "+draws[0].num+"（开奖日期 "+(draws[0].date||"未知")+"）｜数据生成 "+new Date(payload.updatedAt).toLocaleString()+checkInfo;
  }catch(error){
   const reason=error.name==="AbortError"?"连接超时（15秒）":error.message;
   if(status)status.textContent="同步失败："+reason+"；当前本机缓存 "+draws.length+" 期。请稍后重试。";
