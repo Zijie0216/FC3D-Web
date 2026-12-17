@@ -40,7 +40,8 @@ function generateDan(){
  $("dan-result").innerHTML='<div class="dan-meta">胆码：<b>'+dan.join("、")+'</b>　样本：近'+sample.length+'期　筛选后：'+scored.length+'组　和值：'+sumMin+'–'+sumMax+'　跨度：'+spanMin+'–'+spanMax+'</div>'+(top.length?'<div class="dan-grid">'+top.map((x,i)=>'<div class="dan-card"><small>第'+(i+1)+'位</small><b>'+x.s+'</b><span>和值 '+x.sum+' · 跨度 '+x.span+'</span></div>').join("")+'</div>':"<p>当前筛选条件下没有符合的直选组合，请放宽范围。</p>")+'<p class="hint">排序依据：百十个位历史频次70% + 整体数字频次30%。这是历史统计排序，不是中奖概率预测。</p>';
 }
 
-if($("generate"))$("generate").onclick=generateDan;\n["sample-size","sum-min","sum-max","span-min","span-max"].forEach(id=>{if($(id))$(id).onchange=()=>{renderOmissions();if($("danma")?.value)generateDan()}});\nrenderOmissions();
+if($("generate"))$("generate").onclick=generateDan;
+["sample-size","sum-min","sum-max","span-min","span-max"].forEach(id=>{if($(id))$(id).onchange=()=>{renderOmissions();if($("danma")?.value)generateDan()}});\nrenderOmissions();
 
 async function refreshOfficial(){
  const status=$("sync-status"),button=$("refresh");
