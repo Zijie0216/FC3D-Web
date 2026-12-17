@@ -25,7 +25,6 @@ function renderDailyPicks(){
  const total=$("daily-total-probability");
  if(total)total.textContent="20组不同直选号码合计理论概率：2.0%";
  if(typeof saveRecommendation==="function")saveRecommendation(picks);
- if(typeof renderStrategyComparison==="function")renderStrategyComparison();
 }
 function selectedSample(){const n=Number($("sample-size")?.value||100);return draws.slice(0,Math.min(n,200))}
 function renderOmissions(){
