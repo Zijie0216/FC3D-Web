@@ -1,0 +1,29 @@
+name: Refresh 福彩3D history
+on:
+  schedule:
+    - cron: "40 13 * * *"
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: refresh-draws
+  cancel-in-progress: false
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Refresh latest 100 draws
+        run: python scripts/update_draws.py
+      - name: Commit updated data
+        run: |
+          if git diff --quiet -- draws.json; then
+            echo "No data changes."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add draws.json
+          git commit -m "chore: refresh latest 福彩3D draws"
+          git push
