@@ -53,7 +53,6 @@
   const picks=diverse(st);
   picksEl.innerHTML=picks.map((x,i)=>"<div class='dan-card'><small>分散组合 "+(i+1)+"</small><b>"+x.s+"</b><span>和值 "+digs(x.s).reduce((a,b)=>a+b,0)+" · 跨度 "+(Math.max(...digs(x.s))-Math.min(...digs(x.s)))+"</span><span>模型相对评分 "+(x.score*100).toFixed(1)+"（非概率）</span></div>").join("");
   meta.textContent="使用最近"+h.length+"期；位置频次、近30期频次、整体频次与遗漏描述加权；按位置数字覆盖度做组合分散。";
-  if(typeof saveRecommendation==="function")saveRecommendation(picks);
  }
  function backtest(){
   const out=$("strategy-backtest");if(!out)return;
