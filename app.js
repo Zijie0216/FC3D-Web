@@ -61,6 +61,7 @@ async function refreshOfficial(){
   if(valid.length<100)throw new Error("有效号码不足100期，当前"+valid.length+"期");
   draws=valid.map(x=>({issue:String(x.issue),num:String(x.num),date:x.date||"",source:"synced"})).sort((a,b)=>b.issue.localeCompare(a.issue));
   save();
+  renderDailyPicks();
   if(status)status.textContent="已同步："+(payload.source||"GitHub历史数据")+"｜"+draws.length+"期｜最新 "+draws[0].issue+" "+draws[0].num+"｜更新时间 "+new Date(payload.updatedAt).toLocaleString();
  }catch(error){
   const reason=error.name==="AbortError"?"连接超时（15秒）":error.message;
@@ -72,6 +73,7 @@ async function refreshOfficial(){
 }
 if($("refresh"))$("refresh").onclick=refreshOfficial;
 refreshOfficial();
+renderDailyPicks();
 
 function runShrink(){
  const raw=$("shrink-dan").value.trim();
@@ -92,3 +94,24 @@ function runShrink(){
  $("shrink-result").innerHTML="<p>胆码：<b>"+(dan.length?dan.join("、"):"不限")+"</b>　跨度："+min+"–"+max+"</p><div class='metric-row'><div class='metric'><b>"+result.length+"</b><small>缩水后直选组合</small></div><div class='metric'><b>"+(1000-result.length)+"</b><small>排除组合</small></div><div class='metric'><b>"+(result.length/10).toFixed(1)+"%</b><small>剩余比例</small></div></div>"+Object.keys(groups).sort((a,b)=>a-b).map(k=>"<h3>跨度 "+k+"（"+groups[k].length+"组）</h3><div class='result-chips'>"+groups[k].map(s=>"<span>"+s+"</span>").join("")+"</div>").join("")+"<p class='hint'>已完整列出符合条件的组合。缩水只减少组合数量；每一注直选的理论概率不因筛选而改变。</p>";
 }
 $("run-shrink")?.addEventListener("click",runShrink);
+
+function renderDailyPicks(){
+ const box=$("daily-result"),meta=$("daily-meta"),dateEl=$("daily-date");
+ if(!box||!meta)return;
+ const now=new Date(),day=now.getFullYear()+"-"+String(now.getMonth()+1).padStart(2,"0")+"-"+String(now.getDate()).padStart(2,"0");
+ if(dateEl)dateEl.textContent=day;
+ if(draws.length<5){meta.textContent="至少需要5期真实历史数据；当前 "+draws.length+" 期。";box.innerHTML="";return}
+ const sample=draws.slice(0,100),pos=[0,1,2].map(k=>counts(sample.map(x=>digits(x.num)[k]))),overall=counts(sample.flatMap(x=>digits(x.num)));
+ const maxP=Math.max(1,...pos.flat()),maxO=Math.max(1,...overall),ranked=[];
+ for(let n=0;n<1000;n++){
+  const s=String(n).padStart(3,"0"),d=s.split("").map(Number);
+  const p=d.reduce((v,x,k)=>v+pos[k][x]/maxP,0)/3,o=d.reduce((v,x)=>v+overall[x]/maxO,0)/3;
+  ranked.push({s,score:p*.7+o*.3,sum:d.reduce((a,b)=>a+b,0),span:Math.max(...d)-Math.min(...d)});
+ }
+ ranked.sort((a,b)=>b.score-a.score||a.s.localeCompare(b.s));
+ const top=ranked.slice(0,10);
+ meta.textContent="基于最新 "+sample.length+" 期｜最新开奖 "+sample[0].issue+" "+sample[0].num+"｜每日生成";
+ box.innerHTML=top.map((x,i)=>"<div class='dan-card'><small>推荐 "+(i+1)+"</small><b>"+x.s+"</b><span>和值 "+x.sum+" · 跨度 "+x.span+"</span></div>").join("");
+ const key="fc3d_daily_picks_v1",old=JSON.parse(localStorage.getItem(key)||"{}");
+ if(old.day!==day||old.baseIssue!==sample[0].issue)localStorage.setItem(key,JSON.stringify({day,baseIssue:sample[0].issue,picks:top.map(x=>x.s),generatedAt:now.toISOString()}));
+}
