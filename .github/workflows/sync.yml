@@ -27,9 +27,9 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add draws.json
+          git add draws.json sync-status.json
           if git diff --cached --quiet; then
-            echo "No history changes."
+            echo "No history or status changes."
           else
             git commit -m "Update verified FC3D history"
             for attempt in 1 2 3; do
