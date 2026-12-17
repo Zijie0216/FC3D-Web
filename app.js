@@ -48,21 +48,27 @@ renderOmissions();
 async function refreshOfficial(){
  const status=$("sync-status"),button=$("refresh");
  if(button)button.disabled=true;
- if(status)status.textContent="正在连接开奖历史数据…";
+ if(status)status.textContent="正在连接历史数据源…";
+ const controller=new AbortController();
+ const timeout=setTimeout(()=>controller.abort(),15000);
  try{
-  const response=await fetch("./draws.json?build=20261218-3",{cache:"reload"});
-  if(!response.ok)throw new Error("数据文件HTTP "+response.status);
+  const url="https://raw.githubusercontent.com/Zijie0216/FC3D-Web/main/draws.json?v="+Date.now();
+  const response=await fetch(url,{cache:"no-store",signal:controller.signal});
+  if(!response.ok)throw new Error("数据源HTTP "+response.status);
   const payload=await response.json();
   if(!Array.isArray(payload.draws)||payload.draws.length<100)throw new Error("数据文件不足100期，当前收到"+(payload.draws?.length||0)+"期");
-  const valid=payload.draws.filter(x=>/^\d{7,8}$/.test(String(x.issue))&&/^\d{3}$/.test(String(x.num)));
+  const valid=payload.draws.filter(x=>/^\\d{7,8}$/.test(String(x.issue))&&/^\\d{3}$/.test(String(x.num)));
   if(valid.length<100)throw new Error("有效号码不足100期，当前"+valid.length+"期");
   draws=valid.map(x=>({issue:String(x.issue),num:String(x.num),date:x.date||"",source:"synced"})).sort((a,b)=>b.issue.localeCompare(a.issue));
   save();
-  if(status)status.textContent="已同步："+payload.source+"｜"+draws.length+"期｜最新 "+draws[0].issue+" "+draws[0].num+"｜数据更新时间 "+new Date(payload.updatedAt).toLocaleString();
+  if(status)status.textContent="已同步："+(payload.source||"GitHub历史数据")+"｜"+draws.length+"期｜最新 "+draws[0].issue+" "+draws[0].num+"｜更新时间 "+new Date(payload.updatedAt).toLocaleString();
  }catch(error){
-  if(status)status.textContent="同步失败："+error.message+"；当前显示本机缓存"+draws.length+"期。";
+  const reason=error.name==="AbortError"?"连接超时（15秒）":error.message;
+  if(status)status.textContent="同步失败："+reason+"；当前本机缓存 "+draws.length+" 期。请稍后重试。";
+ }finally{
+  clearTimeout(timeout);
+  if(button)button.disabled=false;
  }
- finally{if(button)button.disabled=false}
 }
 if($("refresh"))$("refresh").onclick=refreshOfficial;
 refreshOfficial();
