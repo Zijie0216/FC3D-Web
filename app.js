@@ -57,6 +57,34 @@ function renderAiKill(){
  out.innerHTML="<p>样本：近"+sample.length+"期｜最新一期："+draws[0].issue+" "+draws[0].num+"｜每个位置排除 "+killed+" 个数字。</p>"+sections.join("")+"<div class='metric-row'><div class='metric'><b>"+removedCount+"</b><small>理论排除直选组合</small></div><div class='metric'><b>"+remaining+"</b><small>剩余直选组合</small></div></div><p class='hint'>算法按位置历史频次（65%）与近30期频次（35%）排序，低分数字列为排除观察。每个位置排除"+killed+"码会留下"+remaining+"组直选组合。所有直选号码理论上仍等可能；杀号存在误杀风险，不能视为提高中奖率。</p>";
 }
 
+
+function runAiKillBacktest(){
+ const out=$("ai-kill-backtest-result");if(!out)return;
+ const data=selectedSample(),killed=Math.max(1,Math.min(3,Number($("kill-count")?.value||2)));
+ const windowSize=100,minTrain=30;
+ let trials=0,totalHits=0,positionHits=[0,0,0],positionTrials=[0,0,0];
+ for(let i=0;i+minTrain<data.length;i++){
+  const train=data.slice(i+1,i+1+windowSize);
+  if(train.length<minTrain)continue;
+  const recent=train.slice(0,Math.min(30,train.length));
+  for(let k=0;k<3;k++){
+   const arr=train.map(x=>digits(x.num)[k]),recentArr=recent.map(x=>digits(x.num)[k]);
+   const allFreq=counts(arr),recentFreq=counts(recentArr);
+   const ranked=Array.from({length:10},(_,d)=>({d,score:.65*allFreq[d]/train.length+.35*recentFreq[d]/recentArr.length}))
+    .sort((a,b)=>a.score-b.score||a.d-b.d);
+   const removed=new Set(ranked.slice(0,killed).map(x=>x.d));
+   const actual=digits(data[i].num)[k];
+   positionTrials[k]++;trials++;
+   if(removed.has(actual)){positionHits[k]++;totalHits++}
+  }
+ }
+ if(!trials){out.textContent="可用历史期数不足。至少需要"+(minTrain+1)+"期，建议选择100期以上样本。";return}
+ const names=["百位","十位","个位"];
+ const rows=names.map((n,k)=>"<p>"+n+"：排除命中 "+positionHits[k]+"/"+positionTrials[k]+"（"+(100*positionHits[k]/positionTrials[k]).toFixed(1)+"%）</p>").join("");
+ const rate=100*totalHits/trials,expected=10*killed;
+ out.innerHTML="<p>严格时间顺序回测｜训练窗口最多"+windowSize+"期｜每位置杀号"+killed+"码｜有效位置测试"+trials+"次。</p>"+rows+"<div class='metric-row'><div class='metric'><b>"+rate.toFixed(1)+"%</b><small>历史排除命中率</small></div><div class='metric'><b>"+expected+"%</b><small>随机排除参考值</small></div></div><p class='hint'>命中率表示实际开奖号码落入被排除数字的比例；数值越高，历史上误杀越多。随机排除k码的理论参考值为"+expected+"%。该回测只反映这段历史，不保证未来表现，也不能证明号码可预测。</p>";
+}
+
 function generateDan(){
  const raw=$("danma").value.trim();
  if(!/^[0-9]{1,3}$/.test(raw)){alert("请输入1到3个数字胆码，例如 2 或 25 或 258");return}
@@ -89,6 +117,7 @@ function generateDan(){
 
 if($("generate"))$("generate").onclick=generateDan;
 if($("run-ai-kill"))$("run-ai-kill").onclick=renderAiKill;
+if($("run-ai-kill-backtest"))$("run-ai-kill-backtest").onclick=runAiKillBacktest;
 ["sample-size","sum-min","sum-max","span-min","span-max"].forEach(id=>{if($(id))$(id).onchange=()=>{renderOmissions();renderAiKill();if($("danma")?.value)generateDan()}});
 renderOmissions();renderAiKill();
 
