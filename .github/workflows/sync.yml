@@ -6,7 +6,7 @@ on:
       - "sync.py"
       - ".github/workflows/sync.yml"
   schedule:
-    - cron: "35 13 * * *"
+    - cron: "*/15 * * * *"
   workflow_dispatch:
 permissions:
   contents: write
@@ -21,7 +21,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.x"
-      - name: Fetch official history
+      - name: Fetch and cross-check latest history
         run: python sync.py
       - name: Commit updated history
         run: |
@@ -31,15 +31,14 @@ jobs:
           if git diff --cached --quiet; then
             echo "No history changes."
           else
-            git commit -m "Update official FC3D history"
+            git commit -m "Update verified FC3D history"
             for attempt in 1 2 3; do
               git pull --rebase origin main
               if git push origin HEAD:main; then
                 exit 0
               fi
-              echo "Push attempt $attempt failed; retrying after fetching latest main."
+              echo "Push attempt $attempt failed; retrying."
               sleep 2
             done
-            echo "Unable to push history after 3 attempts."
             exit 1
           fi
