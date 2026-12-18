@@ -1,15 +1,19 @@
 const KEY="fc3d_draws_v1";let draws=[];try{const cached=JSON.parse(localStorage.getItem(KEY)||"[]");if(Array.isArray(cached))draws=cached.filter(x=>x&&/^\d{7,8}$/.test(String(x.issue))&&/^\d{3}$/.test(String(x.num)));}catch(e){console.warn("本机缓存无法解析，等待联网数据恢复",e)}const $=id=>document.getElementById(id);function save(){try{localStorage.setItem(KEY,JSON.stringify(draws))}catch(e){console.warn('本机缓存不可写',e)}render();if(typeof renderOmissions==="function")renderOmissions();if(typeof renderAiKill==="function")renderAiKill();if(typeof renderAdvanced==="function")renderAdvanced()}function digits(n){return String(n).padStart(3,"0").split("").map(Number)}function counts(a){return Array.from({length:10},(_,d)=>a.filter(x=>x===d).length)}function bars(el,arr){const max=Math.max(1,...arr);el.innerHTML=arr.map((v,i)=>'<div class="barrow"><span>'+i+'</span><div class="bar"><i style="width:'+(v/max*100)+'%"></i></div><strong>'+v+'</strong></div>').join("")}function render(){draws.sort((a,b)=>b.issue.localeCompare(a.issue));$("count").innerHTML=draws.length+' <em>期</em>';$("latest").textContent=draws[0]?'最近一期：'+draws[0].issue+' · '+draws[0].num:'尚未录入开奖数据';const recent=draws.slice(0,30);$("draws").className="draws"+(draws.length?"":" empty");$("draws").innerHTML=draws.slice(0,12).map(x=>'<div class="draw"><small>'+x.issue+'</small><b>'+x.num+'</b></div>').join("")||"暂无数据，请联网更新。";const all=recent.flatMap(x=>digits(x.num));const c=counts(all);if(recent.length){const hot=c.map((v,i)=>({i,v})).sort((a,b)=>b.v-a.v).slice(0,3).map(x=>x.i);const latest=digits(recent[0].num);$("insights").innerHTML='<p>近'+recent.length+'期整体出现较多的数字：<b>'+hot.join("、")+'</b>。</p><p>最近一期和值：<b>'+latest.reduce((a,b)=>a+b,0)+'</b>；跨度：<b>'+ (Math.max(...latest)-Math.min(...latest))+'</b>。</p><p>当前统计样本仅'+recent.length+'期，样本较小时波动较大。</p>'}else $("insights").textContent="录入数据后生成统计摘要。";if(typeof renderDailyPicks==="function"){try{renderDailyPicks()}catch(e){const m=$("daily-meta");if(m)m.textContent="推荐计算失败："+e.message}}} $("clear").onclick=()=>{if(confirm("确定清空本机保存的全部数据？")){draws=[];save()}};$("export").onclick=()=>{const csv="期号,开奖号码\n"+draws.map(x=>x.issue+","+x.num).join("\n");const a=document.createElement("a");a.href=URL.createObjectURL(new Blob(["\ufeff"+csv],{type:"text/csv"}));a.download="福彩3D历史数据.csv";a.click();URL.revokeObjectURL(a.href)};render();
 function renderDailyPicks(){
- const meta=$("daily-meta"),out=$("daily-result"),dateEl=$("daily-date");
+ const meta=$("daily-meta"),out=$("daily-result"),dateEl=$("daily-date"),posOut=$("daily-position-result");
  if(!meta||!out)return;
- if(dateEl)dateEl.textContent=new Intl.DateTimeFormat("en-CA").format(new Date());
- if(draws.length<5){meta.textContent="至少需要5期真实历史数据；当前"+draws.length+"期。";out.innerHTML="";return}
+ const today=new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Shanghai"}).format(new Date());
+ if(dateEl)dateEl.textContent=today+" · 每日22:00（北京时间）更新";
+ if(draws.length<5){meta.textContent="至少需要5期真实历史数据；当前"+draws.length+"期。";out.innerHTML="";if(posOut)posOut.innerHTML="";return}
  const sample=draws.slice(0,Math.min(100,draws.length));
  const pos=[0,1,2].map(k=>counts(sample.map(x=>digits(x.num)[k])));
  const overall=counts(sample.flatMap(x=>digits(x.num)));
  const recent=draws.slice(0,Math.min(30,draws.length));
  const recentPos=[0,1,2].map(k=>counts(recent.map(x=>digits(x.num)[k])));
  const maxPos=pos.map(a=>Math.max(1,...a)),maxOverall=Math.max(1,...overall),maxRecent=recentPos.map(a=>Math.max(1,...a));
+ const names=["百位","十位","个位"];
+ const positionPicks=names.map((name,k)=>pos[k].map((v,d)=>({d,score:.65*v/maxPos[k]+.35*recentPos[k][d]/Math.max(1,...recentPos[k]),all:v,recent:recentPos[k][d]})).sort((a,b)=>b.score-a.score||a.d-b.d).slice(0,3));
+ if(posOut)posOut.innerHTML=positionPicks.map((arr,k)=>"<div class='position-pick'><b>"+names[k]+"推荐</b><div class='position-digits'>"+arr.map(x=>"<span>"+x.d+"</span>").join("")+"</div><small>近100期频次 + 近30期频次加权</small></div>").join("");
  const ranked=[];
  for(let n=0;n<1000;n++){
   const s=String(n).padStart(3,"0"),d=s.split("").map(Number);
@@ -20,12 +24,14 @@ function renderDailyPicks(){
  }
  ranked.sort((a,b)=>b.score-a.score||a.s.localeCompare(b.s));
  const picks=ranked.slice(0,20);
- meta.textContent="基于最近"+sample.length+"期历史数据｜最新开奖 "+draws[0].issue+" "+draws[0].num+"｜每日计算20组";
+ const updateLabel=new Intl.DateTimeFormat("zh-CN",{timeZone:"Asia/Shanghai",hour:"2-digit",minute:"2-digit",hour12:false}).format(new Date());
+ meta.textContent="基于最近"+sample.length+"期历史数据｜最新开奖 "+draws[0].issue+" "+draws[0].num+"｜20组综合推荐｜计算时间 "+today+" "+updateLabel+"（北京时间）";
  out.innerHTML=picks.map((x,i)=>"<div class='dan-card'><small>推荐 "+(i+1)+"</small><b>"+x.s+"</b><span>和值 "+x.sum+" · 跨度 "+x.span+"</span><span>单注理论直选概率 0.1%</span></div>").join("");
  const total=$("daily-total-probability");
  if(total)total.textContent="20组不同直选号码合计理论概率：2.0%";
  if(typeof saveRecommendation==="function")saveRecommendation(picks);
 }
+
 function selectedSample(){const n=Number($("sample-size")?.value||100);return draws.slice(0,Math.min(n,200))}
 function renderOmissions(){
  const el=$("omissions");if(!el)return;
@@ -180,3 +186,19 @@ setInterval(refreshIfDue,60*1000);
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)refreshIfDue()});
 
 if("serviceWorker" in navigator && location.protocol==="https:"){window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(e=>console.warn("离线缓存注册失败",e)));}
+
+function scheduleDailyRecommendation(){
+ let lastRun="";
+ const tick=()=>{
+  const parts=new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Shanghai",year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",hour12:false}).formatToParts(new Date());
+  const get=k=>parts.find(p=>p.type===k)?.value||"";
+  const day=get("year")+"-"+get("month")+"-"+get("day");
+  const hour=Number(get("hour")),minute=Number(get("minute"));
+  if(hour>=22&&lastRun!==day){
+   lastRun=day;
+   if(typeof renderDailyPicks==="function")renderDailyPicks();
+  }
+ };
+ tick();setInterval(tick,30000);
+}
+scheduleDailyRecommendation();
