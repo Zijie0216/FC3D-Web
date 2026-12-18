@@ -43,4 +43,4 @@ jobs:
             exit 1
           fi
       - name: Report updated data
-        run: echo "Data committed; the Pages workflow deploys the updated site."
+        run: echo "Data committed; the web client reads the latest JSON directly from the repository."
