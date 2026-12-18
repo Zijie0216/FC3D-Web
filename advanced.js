@@ -7,7 +7,36 @@ function rankBy(h,score){const out=[];for(let n=0;n<1000;n++){const s=String(n).
 function rankCandidates(h){const lists=[rankPosition(h),rankOverall(h),rankRecent(h)];const ranks=lists.map(list=>new Map(list.map((x,i)=>[x.s,i])));return Array.from({length:1000},(_,n)=>String(n).padStart(3,"0")).map(s=>({s,score:ranks.reduce((v,m)=>v+m.get(s),0)})).sort((a,b)=>a.score-b.score||a.s.localeCompare(b.s))}
 function renderAdvanced(){if(typeof draws==="undefined")return;const sample=hist(100),hot=document.getElementById("hot-cold");if(hot)hot.innerHTML=[0,1,2].map(k=>{const f=counts(sample.map(x=>digits(x.num)[k])),o=f.map((v,d)=>({d,v})).sort((a,b)=>b.v-a.v||a.d-b.d);return "<div class='mini-row'><b>"+["百位","十位","个位"][k]+"</b><span>热码 "+o.slice(0,3).map(x=>x.d).join("、")+"</span><span>冷码 "+o.slice(-3).reverse().map(x=>x.d).join("、")+"</span></div>"}).join("");const pairs={};sample.forEach(x=>{const d=digits(x.num);[[d[0],d[1]],[d[1],d[2]]].forEach(p=>pairs[p.join("")]=(pairs[p.join("")]||0)+1)});const pe=document.getElementById("pair-stats");if(pe)pe.innerHTML=Object.entries(pairs).sort((a,b)=>b[1]-a[1]).slice(0,8).map(([p,n])=>"<div class='mini-row'><b>"+p+"</b><span>"+n+"次</span></div>").join("");const bc=document.getElementById("backtest-count");if(bc)bc.textContent="当前历史样本："+draws.length+"期";renderReview();renderModelLab()}
 function renderModelLab(){const el=document.getElementById("model-results");if(!el)return;if(draws.length<5){el.textContent="至少需要5期真实开奖数据。";return}const specs=[["近30期",30],["近50期",50],["近100期",100],["近200期",200]].filter(x=>draws.length>=x[1]);const models=specs.map(([name,n])=>({name,nums:rankCandidates(hist(n)).slice(0,20).map(x=>x.s)}));const consensus=models.length?models[0].nums.filter(s=>models.every(m=>m.nums.includes(s))):[];el.innerHTML=models.map(m=>"<p><b>"+m.name+"综合模型前20：</b>"+m.nums.join("、")+"</p>").join("")+"<p><b>多周期共同入选：</b>"+(consensus.join("、")||"暂无共同号码")+"</p><p class='hint'>模型按历史位置频次、整体频次和近30期频次排名。多模型一致不代表真实中奖概率更高。</p>"}
-function runBacktest(){const out=document.getElementById("backtest-results");if(!out)return;if(draws.length<8){out.textContent="至少需要8期数据，建议尽可能使用完整历史数据。";return}let tested=0,hit20=0,hit10=0;for(let i=draws.length-2;i>=0;i--){const h=draws.slice(i+1,i+201);if(h.length<5)continue;const target=draws[i].num,top=rankCandidates(h).slice(0,20).map(x=>x.s);tested++;if(top.includes(target))hit20++;if(top.slice(0,10).includes(target))hit10++}const pct=x=>tested?(x/tested*100).toFixed(2)+"%":"—";out.innerHTML="<div class='metric-row'><div class='metric'><b>"+tested+"</b><small>滚动测试期数</small></div><div class='metric'><b>"+hit20+"</b><small>前20直选命中</small></div><div class='metric'><b>"+pct(hit20)+"</b><small>前20命中率</small></div><div class='metric'><b>"+pct(hit10)+"</b><small>前10命中率</small></div></div><p>随机选择20组不同直选号码，理论单期命中率为2%，作为比较基准。</p><p class='hint'>回测每期只使用目标期之前的数据；应与随机基准及足够长样本比较，不可把短期波动解释为预测优势。</p>"}
+function runBacktest(){
+ const out=document.getElementById("backtest-results");if(!out)return;
+ const data=draws.slice().sort((a,b)=>b.issue.localeCompare(a.issue));
+ if(data.length<35){out.textContent="至少需要35期历史数据，才能使用至少30期训练样本进行滚动回测；当前"+data.length+"期。";return}
+ const models=[
+  {key:"position",name:"位置频次模型",rank:rankPosition},
+  {key:"overall",name:"整体频次模型",rank:rankOverall},
+  {key:"recent",name:"近30期位置模型",rank:rankRecent},
+  {key:"ensemble",name:"多模型综合",rank:rankCandidates}
+ ];
+ const stats=Object.fromEntries(models.map(m=>[m.key,{top10:0,top20:0}]));
+ let tested=0;
+ // draws is newest-first. For target index i, only indices > i are older and eligible for training.
+ for(let i=data.length-1;i>=0;i--){
+  const train=data.slice(i+1,i+101);
+  if(train.length<30)continue;
+  const actual=data[i].num;
+  for(const m of models){
+   const ranked=m.rank(train);
+   if(ranked.slice(0,10).some(x=>x.s===actual))stats[m.key].top10++;
+   if(ranked.slice(0,20).some(x=>x.s===actual))stats[m.key].top20++;
+  }
+  tested++;
+ }
+ if(!tested){out.textContent="没有足够的历史测试样本。";return}
+ const pct=n=>(100*n/tested).toFixed(2)+"%";
+ const rows=models.map(m=>"<tr><td>"+m.name+"</td><td>"+stats[m.key].top10+"/"+tested+"（"+pct(stats[m.key].top10)+"）</td><td>"+stats[m.key].top20+"/"+tested+"（"+pct(stats[m.key].top20)+"）</td></tr>").join("");
+ out.innerHTML="<p>严格时间顺序滚动回测｜测试期数："+tested+"｜每期训练窗口：目标期之前最多100期（至少30期）。</p><div class='metric-row'><div class='metric'><b>1.00%</b><small>随机10组理论基准</small></div><div class='metric'><b>2.00%</b><small>随机20组理论基准</small></div></div><div style='overflow-x:auto'><table class='review-table'><thead><tr><th>模型</th><th>前10组直选命中</th><th>前20组直选命中</th></tr></thead><tbody>"+rows+"</tbody></table></div><p class='hint'>每个目标期只使用当时之前已经开奖的数据；随机基准是等概率随机选取不同直选号码的理论命中率。模型表现若未在足够长的样本中稳定超过基准，不应称为提高中奖率；短期领先也可能只是随机波动。</p>";
+}
+
 function saveRecommendation(picks){if(!picks?.length||!draws.length)return;const rows=JSON.parse(localStorage.getItem(REVIEW_KEY)||"[]"),base=draws[0].issue;if(rows.some(x=>x.baseIssue===base))return;rows.unshift({baseIssue:base,picks:picks.map(x=>typeof x==="string"?x:x.s),createdAt:new Date().toISOString()});localStorage.setItem(REVIEW_KEY,JSON.stringify(rows.slice(0,200)));renderReview()}
 function recordDailyPick(){const s=JSON.parse(localStorage.getItem("fc3d_daily_picks_v1")||"{}");if(s.picks?.length)saveRecommendation(s.picks)}
 function renderReview(){const el=document.getElementById("review-results");if(!el)return;const rows=JSON.parse(localStorage.getItem(REVIEW_KEY)||"[]");if(!rows.length){el.textContent="每日推荐生成后，从此开始记录，不会补造历史记录。";return}el.innerHTML=rows.slice(0,30).map(r=>{const later=draws.filter(x=>x.issue>r.baseIssue).sort((a,b)=>a.issue.localeCompare(b.issue))[0];return "<div class='review-row'><b>基于 "+r.baseIssue+" 期 · "+new Date(r.createdAt).toLocaleString()+"</b><br>20组："+r.picks.join("、")+"<br>"+(later?"后续 "+later.issue+" 期 "+later.num+" · "+(r.picks.includes(later.num)?"直选命中":"未命中"):"等待下一期开奖")+"</div>"}).join("")}
