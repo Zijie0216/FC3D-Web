@@ -1,9 +1,10 @@
 {
-  "checkedAt": "2026-12-18T23:52:03+08:00",
+  "checkedAt": "2026-12-18T15:53:58.813Z",
   "nextCheckAt": "2026-12-18T23:55:00+08:00",
-  "latestIssue": "2026337",
-  "latestDrawDate": "2026-12-17",
-  "latestNumber": "366",
+  "latestIssue": "2026338",
+  "latestDrawDate": "2026-12-18",
+  "latestNumber": "295",
   "count": 100,
-  "schedule": "每5分钟检查一次；浏览器每1分钟拉取一次；GitHub Actions启动可能有延迟"
+  "schedule": "每5分钟检查一次；浏览器每1分钟拉取一次；GitHub Actions启动可能有延迟",
+  "note": "2026338期295已人工补录并经东方财富网开奖页核验；自动双源同步待上游镜像更新后恢复"
 }
