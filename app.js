@@ -164,18 +164,19 @@ async function refreshOfficial(){
 if($("refresh"))$("refresh").onclick=refreshOfficial;
 refreshOfficial();
 
-// Refresh data automatically while the page is open. The server-side verified
-// workflow checks every 15 minutes; this browser check keeps open screens current.
+// Refresh published draw data every minute while the page is open.
+// The upstream GitHub Actions sync publishes at least every five minutes;
+// this browser poll picks up each published update without a manual reload.
 let lastBrowserSync=0;
 async function refreshIfDue(){
  const button=$("refresh");
  if(button?.disabled)return;
  const now=Date.now();
- if(now-lastBrowserSync<4*60*1000)return;
+ if(now-lastBrowserSync<55*1000)return;
  lastBrowserSync=now;
  await refreshOfficial();
 }
-setInterval(refreshIfDue,5*60*1000);
+setInterval(refreshIfDue,60*1000);
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)refreshIfDue()});
 
 if("serviceWorker" in navigator && location.protocol==="https:"){window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(e=>console.warn("离线缓存注册失败",e)));}
