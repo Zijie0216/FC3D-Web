@@ -14,6 +14,7 @@ from pathlib import Path
 MIRROR_URL = "https://raw.githubusercontent.com/terry2010/china-lottery-caipiao-data/main/data/sd.json"
 CHECK_URL = "https://www.19981.com/tools/lottery/fc3d/history"
 UA = "Mozilla/5.0 (compatible; FC3DHistorySync/1.0; +https://github.com/Zijie0216/FC3D-Web)"
+# GitHub Actions runs this verified source check every five minutes; the web client polls published JSON every minute.
 
 def get(url):
     req = urllib.request.Request(url, headers={
