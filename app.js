@@ -23,12 +23,12 @@ function renderDailyPicks(){
   ranked.push({s,score:position*.5+all*.2+short*.3,sum:d.reduce((a,b)=>a+b,0),span:Math.max(...d)-Math.min(...d)});
  }
  ranked.sort((a,b)=>b.score-a.score||a.s.localeCompare(b.s));
- const picks=ranked.slice(0,20);
+ const picks=ranked.slice(0,10);
  const updateLabel=new Intl.DateTimeFormat("zh-CN",{timeZone:"Asia/Shanghai",hour:"2-digit",minute:"2-digit",hour12:false}).format(new Date());
- meta.textContent="基于最近"+sample.length+"期历史数据｜最新开奖 "+draws[0].issue+" "+draws[0].num+"｜20组综合推荐｜计算时间 "+today+" "+updateLabel+"（北京时间）";
+ meta.textContent="基于最近"+sample.length+"期历史数据｜最新开奖 "+draws[0].issue+" "+draws[0].num+"｜10组综合推荐｜实时计算时间 "+today+" "+updateLabel+"（北京时间）";
  out.innerHTML=picks.map((x,i)=>"<div class='dan-card'><small>推荐 "+(i+1)+"</small><b>"+x.s+"</b><span>和值 "+x.sum+" · 跨度 "+x.span+"</span><span>单注理论直选概率 0.1%</span></div>").join("");
  const total=$("daily-total-probability");
- if(total)total.textContent="20组不同直选号码合计理论概率：2.0%";
+ if(total)total.textContent="10组不同直选号码合计理论概率：1.0%";
  if(typeof saveRecommendation==="function")saveRecommendation(picks);
 }
 
@@ -202,3 +202,5 @@ function scheduleDailyRecommendation(){
  tick();setInterval(tick,30000);
 }
 scheduleDailyRecommendation();
+// Recalculate the ten direct-pick recommendations every minute, even when history has not changed.
+setInterval(()=>{if(typeof renderDailyPicks==="function")renderDailyPicks()},60*1000);
