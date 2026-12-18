@@ -51,9 +51,9 @@ def parse_primary():
         issue = str(item.get("issue", "")).strip()
         nums = item.get("numbers")
         date = str(item.get("date", "")).strip()
-        if re.fullmatch(r"20\\d{5,6}", issue) and isinstance(nums, list) and len(nums) == 3:
+        if re.fullmatch(r"20\d{5,6}", issue) and isinstance(nums, list) and len(nums) == 3:
             number = "".join(str(x) for x in nums)
-            if re.fullmatch(r"\\d{3}", number) and re.fullmatch(r"20\\d{2}-\\d{2}-\\d{2}", date):
+            if re.fullmatch(r"\d{3}", number) and re.fullmatch(r"20\d{2}-\d{2}-\d{2}", date):
                 result[issue] = {"issue": issue, "num": number, "date": date}
     if len(result) < 100:
         raise RuntimeError(f"Only {len(result)} valid primary records.")
@@ -62,12 +62,12 @@ def parse_primary():
 def html_text(url):
     parser = TextExtractor()
     parser.feed(get(url).decode("utf-8", errors="replace"))
-    return re.sub(r"\\s+", " ", " ".join(parser.parts))
+    return re.sub(r"\s+", " ", " ".join(parser.parts))
 
 def parse_archive():
     content = html_text(CHECK_URL)
     result = {}
-    pattern = re.compile(r"(20\\d{5,6})\\s+(20\\d{2}-\\d{2}-\\d{2})\\s*（[^）]*）?\\s+([0-9]\\s+[0-9]\\s+[0-9])")
+    pattern = re.compile(r"(20\d{5,6})\s+(20\d{2}-\d{2}-\d{2})\s*（[^）]*）?\s+([0-9]\s+[0-9]\s+[0-9])")
     for issue, date, spaced_num in pattern.findall(content):
         result[issue] = {"issue": issue, "date": date, "num": spaced_num.replace(" ", "")}
     if len(result) < 5:
@@ -78,11 +78,11 @@ def parse_eastmoney():
     content = html_text(EASTMONEY_URL)
     result = {}
     pattern = re.compile(
-        r"(20\\d{5,6})期?\\s+开奖日期[:：]\\s*(20\\d{2}-\\d{2}-\\d{2}).{0,500}?中奖号码[:：]\\s*([0-9]\\s*[0-9]\\s*[0-9])",
+        r"(20\d{5,6})期?\s+开奖日期[:：]\s*(20\d{2}-\d{2}-\d{2}).{0,500}?中奖号码[:：]\s*([0-9]\s*[0-9]\s*[0-9])",
         re.S,
     )
     for issue, date, number in pattern.findall(content):
-        result[issue] = {"issue": issue, "date": date, "num": re.sub(r"\\s+", "", number)}
+        result[issue] = {"issue": issue, "date": date, "num": re.sub(r"\s+", "", number)}
     if len(result) < 5:
         raise RuntimeError("Eastmoney page exposed fewer than five parseable draws.")
     return result
@@ -130,7 +130,7 @@ payload = {
     "count": 100,
     "draws": ordered[:100],
 }
-Path("draws.json").write_text(json.dumps(payload, ensure_ascii=False, indent=2) + "\\n", encoding="utf-8")
+Path("draws.json").write_text(json.dumps(payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 next_check = now.replace(second=0, microsecond=0) + timedelta(minutes=5 - now.minute % 5)
 status_payload = {
     "checkedAt": now.isoformat(timespec="seconds"),
@@ -143,5 +143,5 @@ status_payload = {
     "schedule": "GitHub Actions每5分钟检查；网页每1分钟拉取；失败自动重试3次",
     "sources": ["terry2010公开历史镜像", "19981独立历史档案", "东方财富网开奖页"],
 }
-Path("sync-status.json").write_text(json.dumps(status_payload, ensure_ascii=False, indent=2) + "\\n", encoding="utf-8")
+Path("sync-status.json").write_text(json.dumps(status_payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 print(f"Verified newest five draws against at least two sources each; saved 100. Latest: {ordered[0]['issue']} {ordered[0]['num']} ({ordered[0]['date']}).")
