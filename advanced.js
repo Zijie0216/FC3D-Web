@@ -37,9 +37,23 @@ function runBacktest(){
  out.innerHTML="<p>严格时间顺序滚动回测｜测试期数："+tested+"｜每期训练窗口：目标期之前最多100期（至少30期）。</p><div class='metric-row'><div class='metric'><b>1.00%</b><small>随机10组理论基准</small></div><div class='metric'><b>2.00%</b><small>随机20组理论基准</small></div></div><div style='overflow-x:auto'><table class='review-table'><thead><tr><th>模型</th><th>前10组直选命中</th><th>前20组直选命中</th></tr></thead><tbody>"+rows+"</tbody></table></div><p class='hint'>每个目标期只使用当时之前已经开奖的数据；随机基准是等概率随机选取不同直选号码的理论命中率。模型表现若未在足够长的样本中稳定超过基准，不应称为提高中奖率；短期领先也可能只是随机波动。</p>";
 }
 
-function saveRecommendation(picks){if(!picks?.length||!draws.length)return;const rows=JSON.parse(localStorage.getItem(REVIEW_KEY)||"[]"),base=draws[0].issue;if(rows.some(x=>x.baseIssue===base))return;rows.unshift({baseIssue:base,picks:picks.map(x=>typeof x==="string"?x:x.s),createdAt:new Date().toISOString()});localStorage.setItem(REVIEW_KEY,JSON.stringify(rows.slice(0,200)));renderReview()}
+function saveRecommendation(picks){
+ if(!picks?.length||!draws.length)return;
+ let rows=[];try{rows=JSON.parse(localStorage.getItem(REVIEW_KEY)||"[]");if(!Array.isArray(rows))rows=[]}catch(e){rows=[]}
+ const base=draws[0].issue;if(rows.some(x=>x.baseIssue===base))return;
+ rows.unshift({baseIssue:base,picks:picks.map(x=>typeof x==="string"?x:x.s),model:"近10/30/100期实时走势综合",createdAt:new Date().toISOString()});
+ localStorage.setItem(REVIEW_KEY,JSON.stringify(rows.slice(0,200)));renderReview();
+}
 function recordDailyPick(){const s=JSON.parse(localStorage.getItem("fc3d_daily_picks_v1")||"{}");if(s.picks?.length)saveRecommendation(s.picks)}
-function renderReview(){const el=document.getElementById("review-results");if(!el)return;const rows=JSON.parse(localStorage.getItem(REVIEW_KEY)||"[]");if(!rows.length){el.textContent="每日推荐生成后，从此开始记录，不会补造历史记录。";return}el.innerHTML=rows.slice(0,30).map(r=>{const later=draws.filter(x=>x.issue>r.baseIssue).sort((a,b)=>a.issue.localeCompare(b.issue))[0];return "<div class='review-row'><b>基于 "+r.baseIssue+" 期 · "+new Date(r.createdAt).toLocaleString()+"</b><br>20组："+r.picks.join("、")+"<br>"+(later?"后续 "+later.issue+" 期 "+later.num+" · "+(r.picks.includes(later.num)?"直选命中":"未命中"):"等待下一期开奖")+"</div>"}).join("")}
+function renderReview(){
+ const el=document.getElementById("review-results");if(!el)return;
+ let rows=[];try{rows=JSON.parse(localStorage.getItem(REVIEW_KEY)||"[]");if(!Array.isArray(rows))rows=[]}catch(e){rows=[]}
+ if(!rows.length){el.textContent="每日推荐生成后，从此开始记录，不会补造历史记录。记录保存在当前设备浏览器中。";return}
+ el.innerHTML="<p class='hint'>已留档 "+rows.length+" 期推荐；每个开奖期号只记录一次，等待后续真实开奖核对。</p>"+rows.slice(0,30).map(r=>{
+  const later=draws.filter(x=>x.issue>r.baseIssue).sort((a,b)=>a.issue.localeCompare(b.issue))[0];
+  return "<div class='review-row'><b>基于 "+r.baseIssue+" 期 · "+new Date(r.createdAt).toLocaleString()+"</b><br>模型："+(r.model||"历史走势推荐")+" · "+r.picks.length+"组："+r.picks.join("、")+"<br>"+(later?"后续 "+later.issue+" 期 "+later.num+" · "+(r.picks.includes(later.num)?"直选命中":"未命中"):"等待下一期开奖")+"</div>";
+ }).join("");
+}
 document.getElementById("run-backtest")?.addEventListener("click",runBacktest);
 document.getElementById("filter-combos")?.addEventListener("click",()=>{const out=document.getElementById("combo-results");if(!out)return;const odd=document.getElementById("odd-filter").value,size=document.getElementById("size-filter").value,result=[];for(let n=0;n<1000;n++){const s=String(n).padStart(3,"0"),d=s.split("").map(Number),o=d.filter(x=>x%2).length,small=d.filter(x=>x<=4).length;if(odd!=="any"&&o!==Number(odd))continue;if(size==="small"&&small<2)continue;if(size==="big"&&small>1)continue;if(size==="equal"&&small!==1)continue;result.push(s)}out.innerHTML="<b>"+result.length+"组</b><div class='result-chips'>"+result.slice(0,60).map(s=>"<span>"+s+"</span>").join("")+"</div><p class='hint'>显示前60组；共符合条件 "+result.length+" 组。筛选不会改变单注概率。</p>"});
 renderAdvanced();if(typeof renderDailyPicks==="function")renderDailyPicks();recordDailyPick();
