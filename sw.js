@@ -1,5 +1,5 @@
 const CACHE_NAME = "fc3d-shell-v2";
-const SHELL = ["./", "./index.html", "./style.css?v=30", "./app.js?v=39", "./advanced.js?v=7", "./ai-lab.js?v=1", "./strategy-lab.js?v=2", "./manifest.webmanifest", "./icon.svg"];
+const SHELL = ["./", "./index.html", "./style.css?v=30", "./app.js?v=40", "./advanced.js?v=7", "./ai-lab.js?v=1", "./strategy-lab.js?v=2", "./manifest.webmanifest", "./icon.svg"];
 self.addEventListener("install", event => {
   event.waitUntil(caches.open(CACHE_NAME).then(cache => cache.addAll(SHELL)).then(() => self.skipWaiting()));
 });
