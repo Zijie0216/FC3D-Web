@@ -1,12 +1,17 @@
 {
-  "source": "公开历史数据镜像（terry2010）",
+  "source": "公开历史数据镜像（terry2010）；最新一期人工补录并经东方财富网交叉核验",
   "sourceUrl": "https://raw.githubusercontent.com/terry2010/china-lottery-caipiao-data/main/data/sd.json",
-  "verificationSource": "帮个忙福彩3D历史开奖档案",
-  "verificationUrl": "https://www.19981.com/tools/lottery/fc3d/history",
-  "verification": "最新5期与第二来源一致",
-  "updatedAt": "2026-12-18T23:52:03+08:00",
+  "verificationSource": "东方财富网福彩3D开奖页面",
+  "verificationUrl": "https://caipiao.eastmoney.com/Result/Category/fc3d?id=2014171&type=fc3d",
+  "verification": "2026338期（2026-12-18）295 已与东方财富网开奖页核对；其余历史记录沿用双源校验",
+  "updatedAt": "2026-12-18T15:53:56.521Z",
   "count": 100,
   "draws": [
+    {
+      "issue": "2026338",
+      "num": "295",
+      "date": "2026-12-18"
+    },
     {
       "issue": "2026337",
       "num": "366",
@@ -501,11 +506,6 @@
       "issue": "2026239",
       "num": "002",
       "date": "2026-09-06"
-    },
-    {
-      "issue": "2026238",
-      "num": "899",
-      "date": "2026-09-05"
     }
   ]
 }
