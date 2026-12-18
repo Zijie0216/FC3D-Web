@@ -16,12 +16,13 @@ concurrency:
 jobs:
   sync:
     runs-on: ubuntu-latest
+    timeout-minutes: 8
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: "3.x"
-      - name: Fetch and cross-check latest history
+      - name: Fetch, merge and cross-check three independent sources
         run: python sync.py
       - name: Commit updated history
         run: |
@@ -29,7 +30,7 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add draws.json sync-status.json
           if git diff --cached --quiet; then
-            echo "No history or status changes."
+            echo "No history changes; verified latest data is already published."
           else
             git commit -m "Update verified FC3D history"
             for attempt in 1 2 3; do
@@ -38,9 +39,14 @@ jobs:
                 exit 0
               fi
               echo "Push attempt $attempt failed; retrying."
-              sleep 2
+              sleep 3
             done
             exit 1
           fi
-      - name: Report updated data
-        run: echo "Data committed; the web client reads the latest JSON directly from the repository."
+      - name: Report verified latest draw
+        run: |
+          python - <<'PY'
+          import json
+          d=json.load(open("draws.json",encoding="utf-8"))["draws"][0]
+          print(f"Published latest verified draw: {d['issue']} {d['num']} ({d['date']})")
+          PY
