@@ -2,36 +2,40 @@ const KEY="fc3d_draws_v1";let draws=[];try{const cached=JSON.parse(localStorage.
 function renderDailyPicks(){
  const meta=$("daily-meta"),out=$("daily-result"),dateEl=$("daily-date"),posOut=$("daily-position-result");
  if(!meta||!out)return;
- const today=new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Shanghai"}).format(new Date());
- if(dateEl)dateEl.textContent=today+" · 每日22:00（北京时间）更新";
- if(draws.length<5){meta.textContent="至少需要5期真实历史数据；当前"+draws.length+"期。";out.innerHTML="";if(posOut)posOut.innerHTML="";return}
+ const now=new Date();
+ const stamp=new Intl.DateTimeFormat("zh-CN",{timeZone:"Asia/Shanghai",hour:"2-digit",minute:"2-digit",second:"2-digit",hour12:false}).format(now);
+ if(dateEl)dateEl.textContent="每分钟刷新走势 · 北京时间 "+stamp;
+ if(draws.length<10){meta.textContent="至少需要10期真实历史数据；当前"+draws.length+"期。";out.innerHTML="";if(posOut)posOut.innerHTML="";return}
  const sample=draws.slice(0,Math.min(100,draws.length));
- const pos=[0,1,2].map(k=>counts(sample.map(x=>digits(x.num)[k])));
- const overall=counts(sample.flatMap(x=>digits(x.num)));
- const recent=draws.slice(0,Math.min(30,draws.length));
- const recentPos=[0,1,2].map(k=>counts(recent.map(x=>digits(x.num)[k])));
- const maxPos=pos.map(a=>Math.max(1,...a)),maxOverall=Math.max(1,...overall),maxRecent=recentPos.map(a=>Math.max(1,...a));
+ const w10=draws.slice(0,Math.min(10,draws.length));
+ const w30=draws.slice(0,Math.min(30,draws.length));
  const names=["百位","十位","个位"];
- const positionPicks=names.map((name,k)=>pos[k].map((v,d)=>({d,score:.65*v/maxPos[k]+.35*recentPos[k][d]/Math.max(1,...recentPos[k]),all:v,recent:recentPos[k][d]})).sort((a,b)=>b.score-a.score||a.d-b.d).slice(0,3));
- if(posOut)posOut.innerHTML=positionPicks.map((arr,k)=>"<div class='position-pick'><b>"+names[k]+"推荐</b><div class='position-digits'>"+arr.map(x=>"<span>"+x.d+"</span>").join("")+"</div><small>近100期频次 + 近30期频次加权</small></div>").join("");
+ const freq=(rows,k)=>counts(rows.map(x=>digits(x.num)[k]));
+ const pos100=[0,1,2].map(k=>freq(sample,k));
+ const pos30=[0,1,2].map(k=>freq(w30,k));
+ const pos10=[0,1,2].map(k=>freq(w10,k));
+ const overall100=counts(sample.flatMap(x=>digits(x.num)));
+ const overall30=counts(w30.flatMap(x=>digits(x.num)));
+ const rate=(arr,d)=>arr[d]/Math.max(1,arr.reduce((a,b)=>a+b,0));
+ const digitScore=(k,d)=>.5*rate(pos10[k],d)+.3*rate(pos30[k],d)+.2*rate(pos100[k],d);
+ const positionPicks=names.map((name,k)=>Array.from({length:10},(_,d)=>({d,score:digitScore(k,d),r10:pos10[k][d],r30:pos30[k][d],r100:pos100[k][d]})).sort((a,b)=>b.score-a.score||a.d-b.d).slice(0,3));
+ if(posOut)posOut.innerHTML=positionPicks.map((arr,k)=>"<div class='position-pick'><b>"+names[k]+"推荐</b><div class='position-digits'>"+arr.map(x=>"<span>"+x.d+"</span>").join("")+"</div><small>近10期50% · 近30期30% · 近100期20%</small></div>").join("");
  const ranked=[];
  for(let n=0;n<1000;n++){
   const s=String(n).padStart(3,"0"),d=s.split("").map(Number);
-  const position=d.reduce((v,x,k)=>v+pos[k][x]/maxPos[k],0)/3;
-  const all=d.reduce((v,x)=>v+overall[x]/maxOverall,0)/3;
-  const short=d.reduce((v,x,k)=>v+recentPos[k][x]/maxRecent[k],0)/3;
-  ranked.push({s,score:position*.5+all*.2+short*.3,sum:d.reduce((a,b)=>a+b,0),span:Math.max(...d)-Math.min(...d)});
+  const position=d.reduce((v,x,k)=>v+digitScore(k,x),0)/3;
+  const overall=.5*rate(overall30,d[0])*.0 + d.reduce((v,x)=>v+(.65*rate(overall30,x)+.35*rate(overall100,x)),0)/3;
+  const trend=d.reduce((v,x,k)=>v+digitScore(k,x),0)/3;
+  ranked.push({s,score:trend*.8+overall*.2,sum:d.reduce((a,b)=>a+b,0),span:Math.max(...d)-Math.min(...d)});
  }
  ranked.sort((a,b)=>b.score-a.score||a.s.localeCompare(b.s));
  const picks=ranked.slice(0,10);
- const updateLabel=new Intl.DateTimeFormat("zh-CN",{timeZone:"Asia/Shanghai",hour:"2-digit",minute:"2-digit",hour12:false}).format(new Date());
- meta.textContent="基于最近"+sample.length+"期历史数据｜最新开奖 "+draws[0].issue+" "+draws[0].num+"｜10组综合推荐｜实时计算时间 "+today+" "+updateLabel+"（北京时间）";
- out.innerHTML=picks.map((x,i)=>"<div class='dan-card'><small>推荐 "+(i+1)+"</small><b>"+x.s+"</b><span>和值 "+x.sum+" · 跨度 "+x.span+"</span><span>单注理论直选概率 0.1%</span></div>").join("");
+ meta.textContent="按近10/30/100期走势动态加权｜样本"+sample.length+"期｜最新开奖 "+draws[0].issue+" "+draws[0].num+"｜10组综合直选｜每分钟重算";
+ out.innerHTML=picks.map((x,i)=>"<div class='dan-card'><small>推荐 "+(i+1)+"</small><b>"+x.s+"</b><span>和值 "+x.sum+" · 跨度 "+x.span+"</span></div>").join("");
  const total=$("daily-total-probability");
- if(total)total.textContent="10组不同直选号码合计理论概率：1.0%";
+ if(total)total.textContent="10组不同直选号码合计理论概率：1.0%（仅理论覆盖率）";
  if(typeof saveRecommendation==="function")saveRecommendation(picks);
 }
-
 function selectedSample(){const n=Number($("sample-size")?.value||100);return draws.slice(0,Math.min(n,200))}
 function renderOmissions(){
  const el=$("omissions");if(!el)return;
@@ -187,20 +191,5 @@ document.addEventListener("visibilitychange",()=>{if(!document.hidden)refreshIfD
 
 if("serviceWorker" in navigator && location.protocol==="https:"){window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(e=>console.warn("离线缓存注册失败",e)));}
 
-function scheduleDailyRecommendation(){
- let lastRun="";
- const tick=()=>{
-  const parts=new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Shanghai",year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",hour12:false}).formatToParts(new Date());
-  const get=k=>parts.find(p=>p.type===k)?.value||"";
-  const day=get("year")+"-"+get("month")+"-"+get("day");
-  const hour=Number(get("hour")),minute=Number(get("minute"));
-  if(hour>=22&&lastRun!==day){
-   lastRun=day;
-   if(typeof renderDailyPicks==="function")renderDailyPicks();
-  }
- };
- tick();setInterval(tick,30000);
-}
-scheduleDailyRecommendation();
 // Recalculate the ten direct-pick recommendations every minute, even when history has not changed.
 setInterval(()=>{if(typeof renderDailyPicks==="function")renderDailyPicks()},60*1000);
