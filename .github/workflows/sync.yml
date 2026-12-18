@@ -33,7 +33,7 @@ jobs:
           else
             git commit -m "Update verified FC3D history"
             for attempt in 1 2 3; do
-              git pull --rebase origin main
+              git pull --rebase -X theirs origin main
               if git push origin HEAD:main; then
                 exit 0
               fi
