@@ -22,7 +22,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.x"
-      - name: Fetch, merge and cross-check three independent sources
+      - name: Fetch, merge and cross-check official CWL plus independent sources
         run: python sync.py
       - name: Commit updated history
         run: |
