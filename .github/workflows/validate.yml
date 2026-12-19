@@ -20,8 +20,9 @@ jobs:
         run: |
           node --check app.js
           node --check advanced.js
-          node --check ai-lab.js
+          node --check smart-dan.js
           node --check strategy-lab.js
+          node --check sw.js
       - name: Check Python syntax
         run: python -m py_compile sync.py
       - name: Validate JSON data files
@@ -41,6 +42,18 @@ jobs:
           assert all(re.fullmatch(r"\d{3}", x) for x in nums), "invalid result"
           assert issues == sorted(issues, reverse=True), "draws must be newest-first"
           print("History integrity OK:", len(rows), "draws")
+          PY
+      - name: Check refresh intervals are configured
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          import re
+          app = Path("app.js").read_text(encoding="utf-8")
+          workflow = Path(".github/workflows/sync.yml").read_text(encoding="utf-8")
+          assert re.search(r"setInterval\\(refreshIfDue,\\s*60\\s*\\*\\s*1000\\)", app), "browser data polling must be 60 seconds"
+          assert re.search(r"setInterval\\(\\(\\)\\s*=>\\s*\\{if\\(typeof renderDailyPicks", app), "daily picks minute recalculation missing"
+          assert re.search(r"cron:\\s*[\"']\\*/5 \\* \\* \\* \\*[\"']", workflow), "backend schedule must remain explicit (GitHub Actions minimum supported schedule is 5 minutes)"
+          print("Refresh configuration OK: browser polling 60s; upstream scheduled sync every 5m.")
           PY
       - name: Validate referenced local scripts
         run: |
