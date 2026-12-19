@@ -1,5 +1,8 @@
 {
   "source": "多源联合历史数据（公开镜像、独立档案、东方财富网）",
+  "zhcwSourceUrl": "https://jc.zhcw.com/port/client_json.php",
+  "zhcwSourceStatus": "unavailable",
+  "zhcwRecordsCount": 0,
   "officialSourceUrl": "https://www.cwl.gov.cn/cwl_admin/front/cwlkj/search/kjxx/findDrawNotice?name=3d&issueCount=&issueStart=&issueEnd=&dayStart=&dayEnd=&pageNo=1&pageSize=100&week=&systemType=PC",
   "officialSourceStatus": "unavailable",
   "officialRecordsCount": 0,
@@ -50,7 +53,7 @@
     }
   ],
   "pendingDraws": [],
-  "updatedAt": "2026-12-19T22:25:27+08:00",
+  "updatedAt": "2026-12-19T22:26:01+08:00",
   "count": 100,
   "draws": [
     {
