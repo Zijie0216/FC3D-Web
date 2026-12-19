@@ -136,7 +136,7 @@ async function refreshOfficial(){
  if(button)button.disabled=true;
  if(status)status.textContent="正在读取联网历史数据…";
  try{
-  const response=await fetch("https://raw.githubusercontent.com/Zijie0216/FC3D-Web/main/draws.json?ts="+Date.now(),{cache:"no-store"});
+  let response;try{response=await fetch("./draws.json?ts="+Date.now(),{cache:"no-store"});if(!response.ok)throw new Error("同域数据请求失败（HTTP "+response.status+"）")}catch(localError){response=await fetch("https://raw.githubusercontent.com/Zijie0216/FC3D-Web/main/draws.json?ts="+Date.now(),{cache:"no-store"})}
   if(!response.ok)throw new Error("数据文件请求失败（HTTP "+response.status+"）");
   const payload=await response.json();
   if(!payload||!Array.isArray(payload.draws))throw new Error("数据文件结构不正确");
@@ -157,7 +157,7 @@ async function refreshOfficial(){
   if(draws[0].date)statusText+="｜开奖日期 "+draws[0].date;
   if(payload.updatedAt)statusText+="｜数据生成时间 "+String(payload.updatedAt);
   try{
-   const sr=await fetch("https://raw.githubusercontent.com/Zijie0216/FC3D-Web/main/sync-status.json?ts="+Date.now(),{cache:"no-store"});
+   let sr;try{sr=await fetch("./sync-status.json?ts="+Date.now(),{cache:"no-store"});if(!sr.ok)throw new Error("同域状态请求失败")}catch(statusLocalError){sr=await fetch("https://raw.githubusercontent.com/Zijie0216/FC3D-Web/main/sync-status.json?ts="+Date.now(),{cache:"no-store"})}
    if(sr.ok){
     const syncInfo=await sr.json();
     if(syncInfo.checkedAt)statusText+="｜最近检查 "+String(syncInfo.checkedAt);
