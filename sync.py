@@ -299,13 +299,11 @@ for draw in ordered[:5]:
 
 now = datetime.now(timezone(timedelta(hours=8)))
 payload = {
-    "source": "多源联合历史数据（" + ("含中彩网接口、" if zhcw else "") + ("含中国福彩网官方接口、" if cwl_official else "") + "公开镜像、独立档案、东方财富网）",
+    "source": "多源联合历史数据（" + ("含中彩网数据接口、" if zhcw else "") + ("含中国福彩网官方接口、" if cwl_official else "") + "公开镜像、独立档案、东方财富网）",
     "zhcwSourceUrl": "https://jc.zhcw.com/port/client_json.php",
     "zhcwSourceStatus": "ok" if zhcw else "unavailable",
     "zhcwRecordsCount": len(zhcw),
     "officialSourceUrl": CWL_API_URL,
-    "zhcwSourceStatus": "ok" if zhcw else "unavailable",
-    "zhcwRecordsCount": len(zhcw),
     "officialSourceStatus": "ok" if cwl_official else "unavailable",
     "officialRecordsCount": len(cwl_official),
     "officialArticleUrl": CWL_ARTICLE_URL,
