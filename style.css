@@ -69,3 +69,15 @@
 /* 五码推荐 */
 .smart-five-picks{margin:8px 0 14px;padding:12px;background:#0d192a;border:1px solid var(--line);border-radius:10px}.smart-five-picks .smart-dan-chips{gap:9px}.smart-five-picks .smart-dan-chip{min-width:38px;height:38px;font-size:19px}.smart-five-picks .hint{margin:9px 0 0;font-size:11px;line-height:1.5}
 @media(max-width:480px){.smart-five-picks{padding:10px}.smart-five-picks .smart-dan-chip{min-width:34px;height:35px}}
+
+/* 和值与跨度走势推荐 */
+.trend-recommend-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.trend-recommend-card{min-width:0;padding:12px;background:#0d192a;border:1px solid var(--line);border-radius:10px}
+.trend-recommend-card h3{font-size:14px;margin:0 0 10px}
+.trend-rank-list{display:grid;gap:7px}
+.trend-rank-row{display:grid;grid-template-columns:20px 1fr auto;align-items:center;gap:6px;padding:8px;background:#0b1525;border:1px solid var(--line);border-radius:8px;font-size:12px}
+.trend-rank-row>b{color:var(--muted)}
+.trend-rank-row>strong{font-size:17px;color:#ffd36a}
+.trend-rank-row>span{color:#c5d9f4}
+.trend-rank-row>em{grid-column:2/4;font-size:10px;font-style:normal;color:var(--muted)}
+@media(max-width:480px){.trend-recommend-grid{grid-template-columns:1fr}.trend-rank-row{grid-template-columns:22px 1fr auto}}
