@@ -92,20 +92,57 @@ archive = parse_archive()
 eastmoney = parse_eastmoney()
 sources = {"primary": primary, "archive": archive, "eastmoney": eastmoney}
 
-# Merge all available history, rejecting any disagreement for the same issue.
-merged = {}
+# Merge available history, but do not let an unconfirmed newest issue block publication.
+by_issue = {}
 for source_name, records in sources.items():
     for issue, draw in records.items():
-        previous = merged.get(issue)
-        if previous and (previous["num"] != draw["num"] or previous["date"] != draw["date"]):
-            raise RuntimeError(f"Source disagreement for {issue}: {previous} vs {draw} ({source_name})")
-        merged[issue] = draw
+        by_issue.setdefault(issue, []).append((source_name, draw))
+
+confirmed = {}
+pending = []
+for issue, entries in by_issue.items():
+    variants = {}
+    for source_name, draw in entries:
+        key = (draw["num"], draw["date"])
+        variants.setdefault(key, []).append(source_name)
+    winners = [(key, names) for key, names in variants.items() if len(names) >= 2]
+    if len(winners) > 1:
+        raise RuntimeError(f"Multiple conflicting majorities for {issue}: {winners}")
+    if winners:
+        (number, date), agreeing = winners[0]
+        confirmed[issue] = {"issue": issue, "num": number, "date": date}
+    else:
+        pending.append({
+            "issue": issue,
+            "candidates": [
+                {"number": draw["num"], "date": draw["date"], "sources": [source_name]}
+                for source_name, draw in entries
+            ],
+        })
+
+if not confirmed:
+    raise RuntimeError("No draws have two-source confirmation; refusing to publish.")
+
+latest_confirmed_issue = max(confirmed)
+# Keep older one-source history for depth, but exclude unconfirmed records newer than
+# the latest confirmed issue so a premature scrape cannot become an official draw.
+merged = {}
+for issue, entries in by_issue.items():
+    if issue > latest_confirmed_issue:
+        continue
+    if issue in confirmed:
+        merged[issue] = confirmed[issue]
+    elif len(entries) == 1:
+        merged[issue] = entries[0][1]
+    else:
+        variants = {(d["num"], d["date"]) for _, d in entries}
+        if len(variants) == 1:
+            merged[issue] = entries[0][1]
 
 ordered = sorted(merged.values(), key=lambda x: x["issue"], reverse=True)
 if len(ordered) < 100:
-    raise RuntimeError(f"Only {len(ordered)} merged records; refusing to publish.")
+    raise RuntimeError(f"Only {len(ordered)} safe merged records; refusing to publish.")
 
-# Require at least two independent sources to agree on each of the newest five issues.
 verified = []
 for draw in ordered[:5]:
     agreeing = [
@@ -115,7 +152,7 @@ for draw in ordered[:5]:
         and records[draw["issue"]]["date"] == draw["date"]
     ]
     if len(agreeing) < 2:
-        raise RuntimeError(f"Latest draw {draw['issue']} is confirmed by fewer than two sources: {agreeing}")
+        raise RuntimeError(f"Published history contains an unverified recent draw {draw['issue']}: {agreeing}")
     verified.append({"issue": draw["issue"], "sources": agreeing})
 
 now = datetime.now(timezone(timedelta(hours=8)))
@@ -125,7 +162,7 @@ payload = {
     "verificationSource": "独立历史档案 + 东方财富网",
     "verificationUrl": EASTMONEY_URL,
     "verification": "最新5期均至少由两个独立来源交叉核验",
-    "verifiedLatest": verified,
+    "verifiedLatest": verified,\n    "pendingDraws": [p for p in pending if p["issue"] > latest_confirmed_issue],
     "updatedAt": now.isoformat(timespec="seconds"),
     "count": 100,
     "draws": ordered[:100],
@@ -135,7 +172,7 @@ next_check = now.replace(second=0, microsecond=0) + timedelta(minutes=5 - now.mi
 status_payload = {
     "checkedAt": now.isoformat(timespec="seconds"),
     "nextCheckAt": next_check.isoformat(timespec="seconds"),
-    "latestIssue": ordered[0]["issue"],
+    "latestIssue": ordered[0]["issue"],\n    "latestConfirmedIssue": latest_confirmed_issue,\n    "pendingIssue": max((p["issue"] for p in pending if p["issue"] > latest_confirmed_issue), default=None),\n    "pendingDraws": [p for p in pending if p["issue"] > latest_confirmed_issue],\n    "status": "waiting_for_confirmation" if any(p["issue"] > latest_confirmed_issue for p in pending) else "ok",
     "latestDrawDate": ordered[0]["date"],
     "latestNumber": ordered[0]["num"],
     "count": 100,
