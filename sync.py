@@ -96,15 +96,18 @@ def parse_cwl_official():
     import subprocess
     import tempfile
 
+    official_ua = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
     with tempfile.NamedTemporaryFile() as cookie_file:
         subprocess.run(
-            ["curl", "-fsSL", "--retry", "2", "--max-redirs", "5", "-A", UA,
-             "-c", cookie_file.name, "-o", "/dev/null", CWL_HOME_URL],
+            ["curl", "-fsSL", "--retry", "2", "--max-redirs", "5", "-A", official_ua,
+             "-H", "Accept-Language: zh-CN,zh;q=0.9", "-c", cookie_file.name,
+             "-o", "/dev/null", CWL_HOME_URL],
             check=True, capture_output=True, text=True, timeout=45,
         )
         response = subprocess.run(
-            ["curl", "-fsSL", "--retry", "2", "--max-redirs", "5", "-A", UA,
-             "-b", cookie_file.name, "-H", "Accept: application/json",
+            ["curl", "-fsSL", "--retry", "2", "--max-redirs", "5", "-A", official_ua,
+             "-b", cookie_file.name, "-H", "Accept: application/json, text/javascript, */*; q=0.01",
+             "-H", "Accept-Language: zh-CN,zh;q=0.9",
              "-H", "X-Requested-With: XMLHttpRequest",
              "-H", f"Referer: {CWL_HOME_URL}", CWL_API_URL],
             check=True, capture_output=True, text=True, timeout=45,
@@ -122,9 +125,9 @@ def parse_cwl_official():
         else:
             number = re.sub(r"[^0-9]", "", str(raw_number))
         raw_date = str(item.get("date", "")).split("(")[0].strip()
-        if (re.fullmatch(r"20\\d{5,6}", issue)
-                and re.fullmatch(r"\\d{3}", number)
-                and re.fullmatch(r"20\\d{2}-\\d{2}-\\d{2}", raw_date)):
+        if (re.fullmatch(r"20\d{5,6}", issue)
+                and re.fullmatch(r"\d{3}", number)
+                and re.fullmatch(r"20\d{2}-\d{2}-\d{2}", raw_date)):
             result[issue] = {"issue": issue, "date": raw_date, "num": number}
     if not result:
         raise RuntimeError("CWL official API returned no valid FC3D draws.")
@@ -207,11 +210,13 @@ for draw in ordered[:5]:
 
 now = datetime.now(timezone(timedelta(hours=8)))
 payload = {
-    "source": "多源联合历史数据（中国福彩网官方接口、公开镜像、独立档案、东方财富网）",
+    "source": "多源联合历史数据（" + ("含中国福彩网官方接口、" if cwl_official else "") + "公开镜像、独立档案、东方财富网）",
     "officialSourceUrl": CWL_API_URL,
+    "officialSourceStatus": "ok" if cwl_official else "unavailable",
+    "officialRecordsCount": len(cwl_official),
     "officialArticleUrl": CWL_ARTICLE_URL,
     "sourceUrl": MIRROR_URL,
-    "verificationSource": "中国福彩网官方接口 + 独立历史档案 + 东方财富网",
+    "verificationSource": ("中国福彩网官方接口 + " if cwl_official else "") + "独立历史档案 + 东方财富网",
     "verificationUrl": EASTMONEY_URL,
     "verification": "最近5期至少由两个独立来源交叉核验；未确认的新期仅标记待核验",
     "verifiedLatest": verified,
@@ -235,7 +240,9 @@ status_payload = {
     "count": 100,
     "verifiedLatestCount": len(verified),
     "schedule": "GitHub Actions每5分钟检查；网页每1分钟拉取；失败自动重试3次",
-    "sources": ["中国福彩网官方开奖接口", "terry2010公开历史镜像", "19981独立历史档案", "东方财富网开奖页"],
+    "sources": (["中国福彩网官方开奖接口"] if cwl_official else []) + ["terry2010公开历史镜像", "19981独立历史档案", "东方财富网开奖页"],
+    "officialSourceStatus": "ok" if cwl_official else "unavailable",
+    "officialRecordsCount": len(cwl_official),
     "officialArticleUrl": CWL_ARTICLE_URL,
     "officialApiUrl": CWL_API_URL,
 }
