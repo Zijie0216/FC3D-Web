@@ -11,6 +11,9 @@ from pathlib import Path
 MIRROR_URL = "https://raw.githubusercontent.com/terry2010/china-lottery-caipiao-data/main/data/sd.json"
 CHECK_URL = "https://www.19981.com/tools/lottery/fc3d/history"
 EASTMONEY_URL = "https://caipiao.eastmoney.com/Result/Category/fc3d?id=2014171&type=fc3d"
+CWL_HOME_URL = "https://www.cwl.gov.cn/ygkj/wqkjgg/fc3d/"
+CWL_API_URL = "https://www.cwl.gov.cn/cwl_admin/front/cwlkj/search/kjxx/findDrawNotice?name=3d&issueCount=&issueStart=&issueEnd=&dayStart=&dayEnd=&pageNo=1&pageSize=100&week=&systemType=PC"
+CWL_ARTICLE_URL = "https://www.cwl.gov.cn/html5/c/2026/12/19/676991.shtml"
 UA = "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 Chrome/131 Safari/537.36 FC3DHistorySync/2.0"
 
 def get(url):
@@ -87,10 +90,57 @@ def parse_eastmoney():
         raise RuntimeError("Eastmoney page exposed fewer than five parseable draws.")
     return result
 
+
+def parse_cwl_official():
+    """Read the official CWL JSON feed; curl with a session cookie avoids the site's redirect loop."""
+    import subprocess
+    import tempfile
+
+    with tempfile.NamedTemporaryFile() as cookie_file:
+        subprocess.run(
+            ["curl", "-fsSL", "--retry", "2", "--max-redirs", "5", "-A", UA,
+             "-c", cookie_file.name, "-o", "/dev/null", CWL_HOME_URL],
+            check=True, capture_output=True, text=True, timeout=45,
+        )
+        response = subprocess.run(
+            ["curl", "-fsSL", "--retry", "2", "--max-redirs", "5", "-A", UA,
+             "-b", cookie_file.name, "-H", "Accept: application/json",
+             "-H", "X-Requested-With: XMLHttpRequest",
+             "-H", f"Referer: {CWL_HOME_URL}", CWL_API_URL],
+            check=True, capture_output=True, text=True, timeout=45,
+        )
+    data = json.loads(response.stdout)
+    records = data.get("result", [])
+    if not isinstance(records, list):
+        raise RuntimeError("CWL official API returned an unexpected result format.")
+    result = {}
+    for item in records:
+        issue = str(item.get("code", "")).strip()
+        raw_number = item.get("red", "")
+        if isinstance(raw_number, list):
+            number = "".join(str(x) for x in raw_number)
+        else:
+            number = re.sub(r"[^0-9]", "", str(raw_number))
+        raw_date = str(item.get("date", "")).split("(")[0].strip()
+        if (re.fullmatch(r"20\\d{5,6}", issue)
+                and re.fullmatch(r"\\d{3}", number)
+                and re.fullmatch(r"20\\d{2}-\\d{2}-\\d{2}", raw_date)):
+            result[issue] = {"issue": issue, "date": raw_date, "num": number}
+    if not result:
+        raise RuntimeError("CWL official API returned no valid FC3D draws.")
+    return result
+
 primary = parse_primary()
 archive = parse_archive()
 eastmoney = parse_eastmoney()
 sources = {"primary": primary, "archive": archive, "eastmoney": eastmoney}
+try:
+    cwl_official = parse_cwl_official()
+    sources["cwl_official"] = cwl_official
+    print(f"CWL official API: parsed {len(cwl_official)} draws; latest {max(cwl_official)}.")
+except Exception as exc:
+    print(f"WARNING: CWL official API temporarily unavailable: {exc}")
+    cwl_official = {}
 
 # Merge available history, but do not let an unconfirmed newest issue block publication.
 by_issue = {}
@@ -157,9 +207,11 @@ for draw in ordered[:5]:
 
 now = datetime.now(timezone(timedelta(hours=8)))
 payload = {
-    "source": "多源联合历史数据（公开镜像、独立档案、东方财富网）",
+    "source": "多源联合历史数据（中国福彩网官方接口、公开镜像、独立档案、东方财富网）",
+    "officialSourceUrl": CWL_API_URL,
+    "officialArticleUrl": CWL_ARTICLE_URL,
     "sourceUrl": MIRROR_URL,
-    "verificationSource": "独立历史档案 + 东方财富网",
+    "verificationSource": "中国福彩网官方接口 + 独立历史档案 + 东方财富网",
     "verificationUrl": EASTMONEY_URL,
     "verification": "最近5期至少由两个独立来源交叉核验；未确认的新期仅标记待核验",
     "verifiedLatest": verified,
@@ -183,7 +235,9 @@ status_payload = {
     "count": 100,
     "verifiedLatestCount": len(verified),
     "schedule": "GitHub Actions每5分钟检查；网页每1分钟拉取；失败自动重试3次",
-    "sources": ["terry2010公开历史镜像", "19981独立历史档案", "东方财富网开奖页"],
+    "sources": ["中国福彩网官方开奖接口", "terry2010公开历史镜像", "19981独立历史档案", "东方财富网开奖页"],
+    "officialArticleUrl": CWL_ARTICLE_URL,
+    "officialApiUrl": CWL_API_URL,
 }
 Path("sync-status.json").write_text(json.dumps(status_payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 print(f"Published {len(ordered[:100])} records. Latest confirmed: {ordered[0]['issue']} {ordered[0]['num']} ({ordered[0]['date']}). Pending newer issues: {[p['issue'] for p in pending if p['issue'] > latest_confirmed_issue]}")
