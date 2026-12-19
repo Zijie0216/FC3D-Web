@@ -6,47 +6,57 @@ function rankRecent(h){const recent=h.slice(0,Math.min(30,h.length));const p=[0,
 function rankBy(h,score){const out=[];for(let n=0;n<1000;n++){const s=String(n).padStart(3,"0"),d=s.split("").map(Number);out.push({s,score:score(d)})}return out.sort((a,b)=>b.score-a.score||a.s.localeCompare(b.s))}
 function rankCandidates(h){const lists=[rankPosition(h),rankOverall(h),rankRecent(h)];const ranks=lists.map(list=>new Map(list.map((x,i)=>[x.s,i])));return Array.from({length:1000},(_,n)=>String(n).padStart(3,"0")).map(s=>({s,score:ranks.reduce((v,m)=>v+m.get(s),0)})).sort((a,b)=>a.score-b.score||a.s.localeCompare(b.s))}
 
-function trendDistribution(rows, metric, maxValue) {
- const freq=Array(maxValue+1).fill(0);
- rows.forEach(row=>{
-  const d=digits(row.num);
-  const value=metric==="span"?Math.max(...d)-Math.min(...d):d.reduce((a,b)=>a+b,0);
-  freq[value]++;
- });
- return freq.map((count,value)=>({value,count,rate:count/Math.max(1,rows.length)}));
-}
 function renderTrendSumSpan(){
  const meta=document.getElementById("trend-structure-meta");
  const spanEl=document.getElementById("trend-span-result");
  const sumEl=document.getElementById("trend-sum-result");
  if(!meta||!spanEl||!sumEl)return;
- if(draws.length<10){
-  meta.textContent="至少需要10期真实开奖数据；当前"+draws.length+"期。";
-  spanEl.textContent=sumEl.textContent="等待至少10期数据。";
-  return;
+ try{
+  const rows=Array.isArray(draws)?draws:[];
+  if(rows.length<10){
+   meta.textContent="至少需要10期真实开奖数据；当前"+rows.length+"期。";
+   spanEl.textContent=sumEl.textContent="等待至少10期数据。";
+   return;
+  }
+  const windows=[
+   {rows:rows.slice(0,10),weight:.5},
+   {rows:rows.slice(0,30),weight:.3},
+   {rows:rows.slice(0,100),weight:.2}
+  ];
+  const getDigits=row=>String(row.num).padStart(3,"0").split("").map(Number);
+  const distribution=(list,kind,max)=>{
+   const freq=Array(max+1).fill(0);
+   list.forEach(row=>{
+    const d=getDigits(row);
+    const value=kind==="span"?Math.max(...d)-Math.min(...d):d[0]+d[1]+d[2];
+    if(Number.isInteger(value)&&value>=0&&value<=max)freq[value]++;
+   });
+   return freq;
+  };
+  const rank=(kind,max)=>{
+   const score=Array(max+1).fill(0);
+   windows.forEach(w=>{
+    const f=distribution(w.rows,kind,max);
+    f.forEach((n,i)=>score[i]+=w.weight*n/w.rows.length);
+   });
+   const recent=distribution(rows.slice(0,100),kind,max);
+   return score.map((v,i)=>({value:i,score:v,count:recent[i]}))
+    .sort((a,b)=>b.score-a.score||b.count-a.count||a.value-b.value).slice(0,5);
+  };
+  const render=(items,unit)=>items.map((x,i)=>
+   "<div class='trend-rank-row'><b>"+(i+1)+"</b><strong>"+x.value+unit+"</strong><span>近100期 "+x.count+"次</span><em>加权指数 "+(x.score*100).toFixed(2)+"</em></div>"
+  ).join("");
+  spanEl.innerHTML=render(rank("span",9),"");
+  sumEl.innerHTML=render(rank("sum",27),"");
+  meta.textContent="已分析"+rows.length+"期历史数据｜权重：近10期50%、近30期30%、近100期20%｜最新："+rows[0].issue+" "+rows[0].num;
+ }catch(error){
+  meta.textContent="推荐计算异常："+(error&&error.message?error.message:String(error));
+  spanEl.textContent=sumEl.textContent="计算失败，请刷新网页重试。";
+  console.error("走势和值跨度推荐计算失败",error);
  }
- const windows=[
-  {name:"近10期",rows:draws.slice(0,Math.min(10,draws.length)),weight:.5},
-  {name:"近30期",rows:draws.slice(0,Math.min(30,draws.length)),weight:.3},
-  {name:"近100期",rows:draws.slice(0,Math.min(100,draws.length)),weight:.2}
- ];
- const scoreMetric=(metric,maxValue)=> {
-  const scores=Array(maxValue+1).fill(0);
-  windows.forEach(w=>{
-   trendDistribution(w.rows,metric,maxValue).forEach(item=>{scores[item.value]+=w.weight*item.rate});
-  });
-  const latest=trendDistribution(draws.slice(0,Math.min(100,draws.length)),metric,maxValue);
-  return scores.map((score,value)=>({value,score,count:latest[value].count,rate:latest[value].rate}))
-   .sort((a,b)=>b.score-a.score||a.value-b.value);
- };
- const renderRows=(items,unit)=>items.slice(0,5).map((x,i)=>
-  "<div class='trend-rank-row'><b>"+(i+1)+"</b><strong>"+x.value+unit+"</strong><span>近100期 "+x.count+"次</span><em>加权指数 "+(x.score*100).toFixed(2)+"</em></div>"
- ).join("");
- spanEl.innerHTML=renderRows(scoreMetric("span",9),"");
- sumEl.innerHTML=renderRows(scoreMetric("sum",27),"");
- meta.textContent="样本窗口：近10期50% + 近30期30% + 近100期20%｜最新开奖："+draws[0].issue+" "+draws[0].num+"｜每次历史数据刷新后自动重算";
 }
-\nfunction renderAdvanced(){if(typeof draws==="undefined")return;renderTrendSumSpan();const sample=hist(100),hot=document.getElementById("hot-cold");if(hot)hot.innerHTML=[0,1,2].map(k=>{const f=counts(sample.map(x=>digits(x.num)[k])),o=f.map((v,d)=>({d,v})).sort((a,b)=>b.v-a.v||a.d-b.d);return "<div class='mini-row'><b>"+["百位","十位","个位"][k]+"</b><span>热码 "+o.slice(0,3).map(x=>x.d).join("、")+"</span><span>冷码 "+o.slice(-3).reverse().map(x=>x.d).join("、")+"</span></div>"}).join("");const pairs={};sample.forEach(x=>{const d=digits(x.num);[[d[0],d[1]],[d[1],d[2]]].forEach(p=>pairs[p.join("")]=(pairs[p.join("")]||0)+1)});const pe=document.getElementById("pair-stats");if(pe)pe.innerHTML=Object.entries(pairs).sort((a,b)=>b[1]-a[1]).slice(0,8).map(([p,n])=>"<div class='mini-row'><b>"+p+"</b><span>"+n+"次</span></div>").join("");const bc=document.getElementById("backtest-count");if(bc)bc.textContent="当前历史样本："+draws.length+"期";renderReview();renderModelLab()}
+
+function renderAdvanced(){if(typeof draws==="undefined")return;renderTrendSumSpan();const sample=hist(100),hot=document.getElementById("hot-cold");if(hot)hot.innerHTML=[0,1,2].map(k=>{const f=counts(sample.map(x=>digits(x.num)[k])),o=f.map((v,d)=>({d,v})).sort((a,b)=>b.v-a.v||a.d-b.d);return "<div class='mini-row'><b>"+["百位","十位","个位"][k]+"</b><span>热码 "+o.slice(0,3).map(x=>x.d).join("、")+"</span><span>冷码 "+o.slice(-3).reverse().map(x=>x.d).join("、")+"</span></div>"}).join("");const pairs={};sample.forEach(x=>{const d=digits(x.num);[[d[0],d[1]],[d[1],d[2]]].forEach(p=>pairs[p.join("")]=(pairs[p.join("")]||0)+1)});const pe=document.getElementById("pair-stats");if(pe)pe.innerHTML=Object.entries(pairs).sort((a,b)=>b[1]-a[1]).slice(0,8).map(([p,n])=>"<div class='mini-row'><b>"+p+"</b><span>"+n+"次</span></div>").join("");const bc=document.getElementById("backtest-count");if(bc)bc.textContent="当前历史样本："+draws.length+"期";renderReview();renderModelLab()}
 function renderModelLab(){const el=document.getElementById("model-results");if(!el)return;if(draws.length<5){el.textContent="至少需要5期真实开奖数据。";return}const specs=[["近30期",30],["近50期",50],["近100期",100],["近200期",200]].filter(x=>draws.length>=x[1]);const models=specs.map(([name,n])=>({name,nums:rankCandidates(hist(n)).slice(0,20).map(x=>x.s)}));const consensus=models.length?models[0].nums.filter(s=>models.every(m=>m.nums.includes(s))):[];el.innerHTML=models.map(m=>"<p><b>"+m.name+"综合模型前20：</b>"+m.nums.join("、")+"</p>").join("")+"<p><b>多周期共同入选：</b>"+(consensus.join("、")||"暂无共同号码")+"</p><p class='hint'>模型按历史位置频次、整体频次和近30期频次排名。多模型一致不代表真实中奖概率更高。</p>"}
 function runBacktest(){
  const out=document.getElementById("backtest-results");if(!out)return;
