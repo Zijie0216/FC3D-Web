@@ -91,6 +91,77 @@ def parse_eastmoney():
     return result
 
 
+def parse_zhcw():
+    """Read Zhongcai's public FC3D JSON feed using a browser-like session."""
+    import subprocess
+    import tempfile
+    from urllib.parse import urlencode
+
+    page_url = "https://www.zhcw.com/kjxx/3d/?type=0"
+    endpoint = "https://jc.zhcw.com/port/client_json.php"
+    headers = [
+        "-A", "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
+        "-H", "Accept: */*",
+        "-H", "Accept-Language: zh-CN,zh;q=0.9",
+        "-H", f"Referer: {page_url}",
+    ]
+    with tempfile.NamedTemporaryFile() as cookie_file:
+        subprocess.run(
+            ["curl", "-fsSL", "--retry", "1", "--max-redirs", "5", *headers,
+             "-c", cookie_file.name, "-o", "/dev/null", page_url],
+            check=True, capture_output=True, text=True, timeout=35,
+        )
+        errors = []
+        for issue_count in ("100", ""):
+            params = {
+                "transactionType": "10001001", "lotteryId": "2",
+                "issueCount": issue_count, "startIssue": "", "endIssue": "",
+                "startDate": "", "endDate": "", "type": "0",
+                "pageNum": "1", "pageSize": "100", "tt": str(int(time.time() * 1000)),
+                "_": str(int(time.time() * 1000)),
+            }
+            url = endpoint + "?" + urlencode(params)
+            try:
+                proc = subprocess.run(
+                    ["curl", "-fsSL", "--retry", "1", "--max-redirs", "5", *headers,
+                     "-b", cookie_file.name, url],
+                    check=True, capture_output=True, text=True, timeout=45,
+                )
+                body = proc.stdout.strip()
+                # The endpoint may return JSON or JSONP depending on the deployment.
+                if body and not body.startswith("{") and "(" in body and body.endswith(")"):
+                    body = body[body.find("(") + 1:-1]
+                data = json.loads(body)
+                records = []
+                def walk(value):
+                    if isinstance(value, dict):
+                        records.append(value)
+                        for child in value.values():
+                            walk(child)
+                    elif isinstance(value, list):
+                        for child in value:
+                            walk(child)
+                walk(data)
+                result = {}
+                for item in records:
+                    issue = str(item.get("qh", item.get("issue", item.get("code", "")))).strip()
+                    raw_date = str(item.get("kjsj", item.get("date", ""))).strip()
+                    date_match = re.search(r"20\d{2}-\d{2}-\d{2}", raw_date)
+                    raw_num = item.get("itemQq", item.get("red", item.get("number", item.get("kjjg", ""))))
+                    if isinstance(raw_num, list):
+                        number = "".join(str(x) for x in raw_num)
+                    else:
+                        number = re.sub(r"[^0-9]", "", str(raw_num))
+                    if re.fullmatch(r"20\d{5,6}", issue) and date_match and re.fullmatch(r"\d{3}", number):
+                        result[issue] = {"issue": issue, "date": date_match.group(0), "num": number}
+                if len(result) >= 5:
+                    return result
+                errors.append(f"issueCount={issue_count!r}: only {len(result)} parseable records")
+            except Exception as exc:
+                errors.append(f"issueCount={issue_count!r}: {exc}")
+        raise RuntimeError("Zhongcai JSON feed unavailable or unparseable: " + "; ".join(errors))
+
+
 def parse_cwl_official():
     """Read the official CWL JSON feed; curl with a session cookie avoids the site's redirect loop."""
     import subprocess
@@ -148,6 +219,13 @@ primary = parse_primary()
 archive = parse_archive()
 eastmoney = parse_eastmoney()
 sources = {"primary": primary, "archive": archive, "eastmoney": eastmoney}
+try:
+    zhcw = parse_zhcw()
+    sources["zhcw"] = zhcw
+    print(f"Zhongcai JSON API: parsed {len(zhcw)} draws; latest {max(zhcw)}.")
+except Exception as exc:
+    print(f"WARNING: Zhongcai JSON API temporarily unavailable: {exc}")
+    zhcw = {}
 try:
     cwl_official = parse_cwl_official()
     sources["cwl_official"] = cwl_official
@@ -221,13 +299,18 @@ for draw in ordered[:5]:
 
 now = datetime.now(timezone(timedelta(hours=8)))
 payload = {
-    "source": "多源联合历史数据（" + ("含中国福彩网官方接口、" if cwl_official else "") + "公开镜像、独立档案、东方财富网）",
+    "source": "多源联合历史数据（" + ("含中彩网接口、" if zhcw else "") + ("含中国福彩网官方接口、" if cwl_official else "") + "公开镜像、独立档案、东方财富网）",
+    "zhcwSourceUrl": "https://jc.zhcw.com/port/client_json.php",
+    "zhcwSourceStatus": "ok" if zhcw else "unavailable",
+    "zhcwRecordsCount": len(zhcw),
     "officialSourceUrl": CWL_API_URL,
+    "zhcwSourceStatus": "ok" if zhcw else "unavailable",
+    "zhcwRecordsCount": len(zhcw),
     "officialSourceStatus": "ok" if cwl_official else "unavailable",
     "officialRecordsCount": len(cwl_official),
     "officialArticleUrl": CWL_ARTICLE_URL,
     "sourceUrl": MIRROR_URL,
-    "verificationSource": ("中国福彩网官方接口 + " if cwl_official else "") + "独立历史档案 + 东方财富网",
+    "verificationSource": ("中彩网接口 + " if zhcw else "") + ("中国福彩网官方接口 + " if cwl_official else "") + "独立历史档案 + 东方财富网",
     "verificationUrl": EASTMONEY_URL,
     "verification": "最近5期至少由两个独立来源交叉核验；未确认的新期仅标记待核验",
     "verifiedLatest": verified,
@@ -251,7 +334,7 @@ status_payload = {
     "count": 100,
     "verifiedLatestCount": len(verified),
     "schedule": "GitHub Actions每5分钟检查；网页每1分钟拉取；失败自动重试3次",
-    "sources": (["中国福彩网官方开奖接口"] if cwl_official else []) + ["terry2010公开历史镜像", "19981独立历史档案", "东方财富网开奖页"],
+    "sources": (["中彩网 JSON 接口"] if zhcw else []) + (["中国福彩网官方开奖接口"] if cwl_official else []) + ["terry2010公开历史镜像", "19981独立历史档案", "东方财富网开奖页"],
     "officialSourceStatus": "ok" if cwl_official else "unavailable",
     "officialRecordsCount": len(cwl_official),
     "officialArticleUrl": CWL_ARTICLE_URL,
