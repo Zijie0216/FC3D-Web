@@ -51,3 +51,17 @@
 .smart-pos-card>b{display:block;font-size:12px;margin-bottom:8px}
 .smart-pos-card small{display:block;font-size:10px;margin-top:7px}
 @media(max-width:480px){.smart-gold-single{gap:12px;padding:10px}.smart-gold-number{font-size:42px}.smart-pos-grid{gap:5px}.smart-pos-card{padding:7px}.smart-pos-card .smart-dan-chip{min-width:25px;height:27px;padding:0 4px;font-size:14px}.smart-rank-row{grid-template-columns:25px 1fr 42px;padding:8px}}
+
+/* 智能金胆逐期滚动回测 */
+.smart-bt-section{margin-top:22px;padding-top:16px;border-top:1px solid var(--line)}
+.smart-bt-section h3{font-size:14px;margin:0}
+.smart-bt-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0}
+.smart-bt-card{min-width:0;padding:11px;background:#0b1525;border:1px solid var(--line);border-radius:10px}
+.smart-bt-card>b{font-size:12px}
+.smart-bt-rate{font-size:25px;font-weight:800;color:#ffd36a;margin:7px 0}
+.smart-bt-card .hint{font-size:10px;overflow-wrap:anywhere}
+.smart-bt-table-wrap{overflow-x:auto}
+.smart-bt-table{border-collapse:collapse;width:100%;font-size:11px;white-space:nowrap}
+.smart-bt-table th,.smart-bt-table td{padding:8px 6px;border-bottom:1px solid var(--line);text-align:center}
+.smart-bt-table th{color:#b9d8ff;font-weight:700}
+@media(max-width:480px){.smart-bt-grid{gap:5px}.smart-bt-card{padding:8px}.smart-bt-rate{font-size:21px}.smart-bt-card>b{font-size:10px}}
