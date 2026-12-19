@@ -1,5 +1,5 @@
 {
-  "checkedAt": "2026-12-19T22:09:24+08:00",
+  "checkedAt": "2026-12-19T22:09:53+08:00",
   "nextCheckAt": "2026-12-19T22:10:00+08:00",
   "latestIssue": "2026339",
   "latestConfirmedIssue": "2026339",
@@ -12,8 +12,11 @@
   "verifiedLatestCount": 5,
   "schedule": "GitHub Actions每5分钟检查；网页每1分钟拉取；失败自动重试3次",
   "sources": [
+    "中国福彩网官方开奖接口",
     "terry2010公开历史镜像",
     "19981独立历史档案",
     "东方财富网开奖页"
-  ]
+  ],
+  "officialArticleUrl": "https://www.cwl.gov.cn/html5/c/2026/12/19/676991.shtml",
+  "officialApiUrl": "https://www.cwl.gov.cn/cwl_admin/front/cwlkj/search/kjxx/findDrawNotice?name=3d&issueCount=&issueStart=&issueEnd=&dayStart=&dayEnd=&pageNo=1&pageSize=100&week=&systemType=PC"
 }
