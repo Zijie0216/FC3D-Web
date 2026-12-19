@@ -161,8 +161,9 @@ payload = {
     "sourceUrl": MIRROR_URL,
     "verificationSource": "独立历史档案 + 东方财富网",
     "verificationUrl": EASTMONEY_URL,
-    "verification": "最新5期均至少由两个独立来源交叉核验",
-    "verifiedLatest": verified,\n    "pendingDraws": [p for p in pending if p["issue"] > latest_confirmed_issue],
+    "verification": "最近5期至少由两个独立来源交叉核验；未确认的新期仅标记待核验",
+    "verifiedLatest": verified,
+    "pendingDraws": [p for p in pending if p["issue"] > latest_confirmed_issue],
     "updatedAt": now.isoformat(timespec="seconds"),
     "count": 100,
     "draws": ordered[:100],
@@ -172,7 +173,11 @@ next_check = now.replace(second=0, microsecond=0) + timedelta(minutes=5 - now.mi
 status_payload = {
     "checkedAt": now.isoformat(timespec="seconds"),
     "nextCheckAt": next_check.isoformat(timespec="seconds"),
-    "latestIssue": ordered[0]["issue"],\n    "latestConfirmedIssue": latest_confirmed_issue,\n    "pendingIssue": max((p["issue"] for p in pending if p["issue"] > latest_confirmed_issue), default=None),\n    "pendingDraws": [p for p in pending if p["issue"] > latest_confirmed_issue],\n    "status": "waiting_for_confirmation" if any(p["issue"] > latest_confirmed_issue for p in pending) else "ok",
+    "latestIssue": ordered[0]["issue"],
+    "latestConfirmedIssue": latest_confirmed_issue,
+    "pendingIssue": max((p["issue"] for p in pending if p["issue"] > latest_confirmed_issue), default=None),
+    "pendingDraws": [p for p in pending if p["issue"] > latest_confirmed_issue],
+    "status": "waiting_for_confirmation" if any(p["issue"] > latest_confirmed_issue for p in pending) else "ok",
     "latestDrawDate": ordered[0]["date"],
     "latestNumber": ordered[0]["num"],
     "count": 100,
@@ -181,4 +186,4 @@ status_payload = {
     "sources": ["terry2010公开历史镜像", "19981独立历史档案", "东方财富网开奖页"],
 }
 Path("sync-status.json").write_text(json.dumps(status_payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-print(f"Verified newest five draws against at least two sources each; saved 100. Latest: {ordered[0]['issue']} {ordered[0]['num']} ({ordered[0]['date']}).")
+print(f"Published {len(ordered[:100])} records. Latest confirmed: {ordered[0]['issue']} {ordered[0]['num']} ({ordered[0]['date']}). Pending newer issues: {[p['issue'] for p in pending if p['issue'] > latest_confirmed_issue]}")
