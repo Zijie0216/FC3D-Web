@@ -24,7 +24,7 @@
   const candidates=[[.5,.3,.2],[.6,.25,.15],[.4,.35,.25],[.7,.2,.1]];
   const scores=candidates.map(weights=>{
    let hits=0,tested=0;
-   for(let i=rows.length-1;i>=10&&tested<40;i--){
+   for(let i=rows.length-11;i>=0&&tested<40;i--){
     const older=rows.slice(i+1,i+101);
     if(older.length<10)continue;
     const pick=rankDigits(makeModel(older,weights))[0].digits[0];
@@ -85,34 +85,38 @@
   if(!out||!meta)return;
   const rows=data().slice(0,100);
   const minTrain=10;
-  const total=Math.max(0,rows.length-minTrain);
-  if(total<1){meta.textContent="历史样本不足：至少需要11期数据。";out.innerHTML='<p class="hint">积累至少11期真实开奖数据后才能进行逐期回测。</p>';return}
-  const stats={1:{hit:0},2:{hit:0},3:{hit:0}};
+  if(rows.length<=minTrain){meta.textContent="历史样本不足：至少需要11期数据。";out.innerHTML='<p class="hint">积累至少11期真实开奖数据后才能进行逐期回测。</p>';return}
+  const stats={adaptive:{1:0,2:0,3:0},fixed:{1:0,2:0,3:0}};
   const details=[];
-  // 数据按新到旧排列；预测第 i 期时，只能使用数组中 i+1 之后的更早开奖。
+  // 外层目标期严格留出；内层校准只接收目标期之前的训练数据。
   for(let i=rows.length-minTrain-1;i>=0;i--){
    const train=rows.slice(i+1,i+101);
    if(train.length<minTrain)continue;
    const target=rows[i],actual=digs(target.num);
-   const activeWeights=calibrateWeights(train);
-   const model=makeModel(train,activeWeights);
-   const picks={1:rankDigits(model)[0].digits,2:rankCombos(model,2)[0].digits,3:rankCombos(model,3)[0].digits};
-   for(const size of [1,2,3]){
-    if(picks[size].every(d=>actual.includes(d)))stats[size].hit++;
+   const weights=calibrateWeights(train);
+   const adaptive=makeModel(train,weights);
+   const fixed=makeModel(train,[.5,.3,.2]);
+   const picks={
+    adaptive:{1:rankDigits(adaptive)[0].digits,2:rankCombos(adaptive,2)[0].digits,3:rankCombos(adaptive,3)[0].digits},
+    fixed:{1:rankDigits(fixed)[0].digits,2:rankCombos(fixed,2)[0].digits,3:rankCombos(fixed,3)[0].digits}
+   };
+   for(const mode of ["adaptive","fixed"])for(const size of [1,2,3]){
+    if(picks[mode][size].every(d=>actual.includes(d)))stats[mode][size]++;
    }
-   details.push({issue:target.issue,actual:target.num,train:train.length,picks});
+   details.push({issue:target.issue,actual:target.num,train:train.length,weights,picks});
   }
-  const baselines={1:27.1,2:6.0,3:.6};
-  const labels={1:"一码（出现该数字）",2:"二码（两个数字同时出现）",3:"三码（三个数字同时出现）"};
-  const pct=n=>(n/details.length*100).toFixed(1);
-  const cards=[1,2,3].map(size=>{
-   const p=Number(pct(stats[size].hit)),delta=(p-baselines[size]).toFixed(1);
-   const deltaText=(delta>0?"+":"")+delta+" 个百分点";
-   return '<div class="smart-bt-card"><b>'+labels[size]+'</b><div class="smart-bt-rate">'+p+'%</div><div class="hint">命中 '+stats[size].hit+' / '+details.length+' 期</div><div class="hint">理论随机基准约 '+baselines[size].toFixed(1)+'% · 差值 '+deltaText+'</div></div>';
-  }).join("");
-  const recent=details.slice(0,10).map(x=>'<tr><td>'+x.issue+'</td><td>'+x.actual+'</td><td>'+x.train+'期</td><td>'+x.picks[1][0]+'</td><td>'+x.picks[2].join("")+'</td><td>'+x.picks[3].join("")+'</td></tr>').join("");
-  meta.textContent="有效回测 "+details.length+" 期｜每期先在训练集内部滚动验证调权，再预测独立目标期｜按最新到较早期展示";
-  out.innerHTML='<div class="smart-bt-grid">'+cards+'</div><p class="hint">判定规则：胆码数字不要求固定位置；二码、三码要求所选不同数字全部出现在当期三个位置中。随机基准按三位数字各0–9等可能且独立计算。回测期数有限，结果有较大波动，不能外推为未来中奖概率。</p><h3>最近10期逐期核对</h3><div class="smart-bt-table-wrap"><table class="smart-bt-table"><thead><tr><th>期号</th><th>开奖号</th><th>训练样本</th><th>一码</th><th>二码</th><th>三码</th></tr></thead><tbody>'+recent+'</tbody></table></div>';
+  const baselines={1:27.1,2:5.4,3:.6};
+  const labels={1:"一码",2:"二码",3:"三码"};
+  const pct=n=>(n/details.length*100).toFixed(1)+"%";
+  const cards=[1,2,3].map(size=>
+   '<div class="smart-bt-card"><b>'+labels[size]+'命中率</b>'+
+   '<div class="hint">自动调权：<strong>'+pct(stats.adaptive[size])+'</strong>（'+stats.adaptive[size]+'/'+details.length+'）</div>'+
+   '<div class="hint">固定权重：<strong>'+pct(stats.fixed[size])+'</strong>（'+stats.fixed[size]+'/'+details.length+'）</div>'+
+   '<div class="hint">随机基准：'+baselines[size].toFixed(1)+'%</div></div>'
+  ).join("");
+  const recent=details.slice(0,10).map(x=>'<tr><td>'+x.issue+'</td><td>'+x.actual+'</td><td>'+x.train+'期</td><td>'+x.weights.map(v=>Math.round(v*100)).join("/")+'%</td><td>'+x.picks.adaptive[1][0]+'</td><td>'+x.picks.adaptive[2].join("")+'</td><td>'+x.picks.adaptive[3].join("")+'</td></tr>').join("");
+  meta.textContent="真实历史数据回测 "+details.length+" 期｜数据截至 "+rows[0].issue+"｜嵌套滚动验证，无目标期数据泄漏";
+  out.innerHTML='<div class="smart-bt-grid">'+cards+'</div><p class="hint">自动调权与固定权重均在同一批目标期上比较；调权只在每期训练集内部进行。随机基准按独立均匀开奖计算：一码27.1%、二码5.4%、三码0.6%。</p><h3>最近10期逐期核对</h3><div class="smart-bt-table-wrap"><table class="smart-bt-table"><thead><tr><th>期号</th><th>开奖号</th><th>训练样本</th><th>权重(10/30/100)</th><th>一码</th><th>二码</th><th>三码</th></tr></thead><tbody>'+recent+'</tbody></table></div><p class="hint">回测只反映这段历史样本，不是未来命中率保证；如果自动调权未稳定超过固定权重及随机基准，不应把它视为有效提升。</p>';
  };
  window.renderSmartDan=render;
  window.runSmartDanBacktest=runBacktest;
