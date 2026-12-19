@@ -71,10 +71,13 @@
    return '<div class="smart-pos-card"><b>'+name+'</b><div class="smart-dan-chips">'+ranked.map(x=>chip(x.d)).join("")+'</div><small>位置频次综合排序</small></div>';
   }).join("");
   const one=singles[0];
+  const five=singles.slice(0,5);
+  const fiveHtml=five.map(x=>chip(x.digits[0])).join("");
   const pairHtml=pairs.slice(0,5).map((x,i)=>'<div class="smart-rank-row"><b>#'+(i+1)+'</b><div class="smart-dan-chips">'+x.digits.map(chip).join("")+'</div><strong>'+relative(x.score,pr.min,pr.max)+'</strong></div>').join("");
   const tripleHtml=triples.slice(0,5).map((x,i)=>'<div class="smart-rank-row"><b>#'+(i+1)+'</b><div class="smart-dan-chips">'+x.digits.map(chip).join("")+'</div><strong>'+relative(x.score,tr.min,tr.max)+'</strong></div>').join("");
   meta.textContent="最新开奖："+rows[0].issue+" "+rows[0].num+"｜样本 "+rows.length+" 期｜自动校准权重 "+activeWeights.map(x=>Math.round(x*100)+"%").join("/");
   root.innerHTML='<div class="smart-gold-single"><div><small>一码金胆 · 综合排名第一</small><div class="smart-gold-number">'+one.digits[0]+'</div></div><div><b>相对评分 '+relative(one.score,sr.min,sr.max)+'/100</b><p class="hint">综合整体频次与百十个位历史表现，不代表该数字下一期概率更高。</p></div></div>'+
+   '<h3>五码推荐 · 综合评分前五</h3><div class="smart-five-picks"><div class="smart-dan-chips">'+fiveHtml+'</div><p class="hint">从0–9中选出当前模型综合评分最高的5个不同数字；随最新开奖数据同步自动重算。</p></div>'+
    '<h3>二码金胆 · 双胆组合 TOP 5</h3><div class="smart-rank-list">'+pairHtml+'</div>'+
    '<h3>三码金胆 · 三胆组合 TOP 5</h3><div class="smart-rank-list">'+tripleHtml+'</div>'+
    '<h3>百位 / 十位 / 个位位置参考</h3><div class="smart-pos-grid">'+posHtml+'</div>'+
