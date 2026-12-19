@@ -98,19 +98,30 @@ def parse_cwl_official():
 
     official_ua = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
     with tempfile.NamedTemporaryFile() as cookie_file:
-        subprocess.run(
-            ["curl", "-fsSL", "--retry", "2", "--max-redirs", "5", "-A", official_ua,
-             "-H", "Accept-Language: zh-CN,zh;q=0.9", "-c", cookie_file.name,
-             "-o", "/dev/null", CWL_HOME_URL],
-            check=True, capture_output=True, text=True, timeout=45,
-        )
+        cookie_ready = False
+        try:
+            subprocess.run(
+                ["curl", "-fsSL", "--retry", "1", "--max-redirs", "5", "-A", official_ua,
+                 "-H", "Accept-Language: zh-CN,zh;q=0.9", "-c", cookie_file.name,
+                 "-o", "/dev/null", CWL_HOME_URL],
+                check=True, capture_output=True, text=True, timeout=30,
+            )
+            cookie_ready = True
+        except (subprocess.CalledProcessError, subprocess.TimeoutExpired) as exc:
+            print(f"CWL homepage session unavailable; trying official JSON API directly: {exc}")
+
+        api_command = [
+            "curl", "-fsSL", "--retry", "2", "--max-redirs", "5", "-A", official_ua,
+            "-H", "Accept: application/json, text/javascript, */*; q=0.01",
+            "-H", "Accept-Language: zh-CN,zh;q=0.9",
+            "-H", "X-Requested-With: XMLHttpRequest",
+            "-H", f"Referer: {CWL_HOME_URL}",
+        ]
+        if cookie_ready:
+            api_command.extend(["-b", cookie_file.name])
+        api_command.append(CWL_API_URL)
         response = subprocess.run(
-            ["curl", "-fsSL", "--retry", "2", "--max-redirs", "5", "-A", official_ua,
-             "-b", cookie_file.name, "-H", "Accept: application/json, text/javascript, */*; q=0.01",
-             "-H", "Accept-Language: zh-CN,zh;q=0.9",
-             "-H", "X-Requested-With: XMLHttpRequest",
-             "-H", f"Referer: {CWL_HOME_URL}", CWL_API_URL],
-            check=True, capture_output=True, text=True, timeout=45,
+            api_command, check=True, capture_output=True, text=True, timeout=45,
         )
     data = json.loads(response.stdout)
     records = data.get("result", [])
