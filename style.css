@@ -65,3 +65,7 @@
 .smart-bt-table th,.smart-bt-table td{padding:8px 6px;border-bottom:1px solid var(--line);text-align:center}
 .smart-bt-table th{color:#b9d8ff;font-weight:700}
 @media(max-width:480px){.smart-bt-grid{gap:5px}.smart-bt-card{padding:8px}.smart-bt-rate{font-size:21px}.smart-bt-card>b{font-size:10px}}
+
+/* 五码推荐 */
+.smart-five-picks{margin:8px 0 14px;padding:12px;background:#0d192a;border:1px solid var(--line);border-radius:10px}.smart-five-picks .smart-dan-chips{gap:9px}.smart-five-picks .smart-dan-chip{min-width:38px;height:38px;font-size:19px}.smart-five-picks .hint{margin:9px 0 0;font-size:11px;line-height:1.5}
+@media(max-width:480px){.smart-five-picks{padding:10px}.smart-five-picks .smart-dan-chip{min-width:34px;height:35px}}
