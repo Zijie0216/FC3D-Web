@@ -16,6 +16,13 @@
   "verification": "最近5期至少由两个独立来源交叉核验；未确认的新期仅标记待核验",
   "verifiedLatest": [
     {
+      "issue": "2026340",
+      "sources": [
+        "archive",
+        "eastmoney"
+      ]
+    },
+    {
       "issue": "2026339",
       "sources": [
         "primary",
@@ -46,33 +53,17 @@
         "archive",
         "eastmoney"
       ]
-    },
-    {
-      "issue": "2026335",
-      "sources": [
-        "primary",
-        "archive",
-        "eastmoney"
-      ]
     }
   ],
-  "pendingDraws": [
-    {
-      "issue": "2026340",
-      "candidates": [
-        {
-          "number": "117",
-          "date": "2026-12-20",
-          "sources": [
-            "archive"
-          ]
-        }
-      ]
-    }
-  ],
-  "updatedAt": "2026-12-20T22:04:50+08:00",
+  "pendingDraws": [],
+  "updatedAt": "2026-12-20T22:06:23+08:00",
   "count": 100,
   "draws": [
+    {
+      "issue": "2026340",
+      "num": "117",
+      "date": "2026-12-20"
+    },
     {
       "issue": "2026339",
       "num": "049",
@@ -567,11 +558,6 @@
       "issue": "2026241",
       "num": "002",
       "date": "2026-09-08"
-    },
-    {
-      "issue": "2026240",
-      "num": "981",
-      "date": "2026-09-07"
     }
   ]
 }

@@ -1,26 +1,13 @@
 {
-  "checkedAt": "2026-12-20T22:04:50+08:00",
-  "nextCheckAt": "2026-12-20T22:05:00+08:00",
-  "latestIssue": "2026339",
-  "latestConfirmedIssue": "2026339",
-  "pendingIssue": "2026340",
-  "pendingDraws": [
-    {
-      "issue": "2026340",
-      "candidates": [
-        {
-          "number": "117",
-          "date": "2026-12-20",
-          "sources": [
-            "archive"
-          ]
-        }
-      ]
-    }
-  ],
-  "status": "waiting_for_confirmation",
-  "latestDrawDate": "2026-12-19",
-  "latestNumber": "049",
+  "checkedAt": "2026-12-20T22:06:23+08:00",
+  "nextCheckAt": "2026-12-20T22:10:00+08:00",
+  "latestIssue": "2026340",
+  "latestConfirmedIssue": "2026340",
+  "pendingIssue": null,
+  "pendingDraws": [],
+  "status": "ok",
+  "latestDrawDate": "2026-12-20",
+  "latestNumber": "117",
   "count": 100,
   "verifiedLatestCount": 5,
   "schedule": "每日北京时间21:35执行开奖数据同步并刷新AI推荐；GitHub Actions每5分钟检查补偿；网页每1分钟拉取；失败自动重试3次",
