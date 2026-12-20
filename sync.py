@@ -298,6 +298,10 @@ for draw in ordered[:5]:
     verified.append({"issue": draw["issue"], "sources": agreeing})
 
 now = datetime.now(timezone(timedelta(hours=8)))
+pending_newer = any(p["issue"] > latest_confirmed_issue for p in pending)
+# 福彩3D通常在北京时间21:15开奖，给数据源留出15分钟发布缓冲。
+today_draw_missing = now.time() >= datetime.strptime("21:30", "%H:%M").time() and ordered[0]["date"] < now.date().isoformat()
+sync_state = "waiting_for_confirmation" if pending_newer else ("waiting_for_today_draw" if today_draw_missing else "ok")
 payload = {
     "source": "多源联合历史数据（" + ("含中彩网数据接口、" if zhcw else "") + ("含中国福彩网官方接口、" if cwl_official else "") + "公开镜像、独立档案、东方财富网）",
     "zhcwSourceUrl": "https://jc.zhcw.com/port/client_json.php",
@@ -326,7 +330,7 @@ status_payload = {
     "latestConfirmedIssue": latest_confirmed_issue,
     "pendingIssue": max((p["issue"] for p in pending if p["issue"] > latest_confirmed_issue), default=None),
     "pendingDraws": [p for p in pending if p["issue"] > latest_confirmed_issue],
-    "status": "waiting_for_confirmation" if any(p["issue"] > latest_confirmed_issue for p in pending) else "ok",
+    "status": sync_state,
     "latestDrawDate": ordered[0]["date"],
     "latestNumber": ordered[0]["num"],
     "count": 100,
@@ -339,4 +343,4 @@ status_payload = {
     "officialApiUrl": CWL_API_URL,
 }
 Path("sync-status.json").write_text(json.dumps(status_payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-print(f"Published {len(ordered[:100])} records. Latest confirmed: {ordered[0]['issue']} {ordered[0]['num']} ({ordered[0]['date']}). Pending newer issues: {[p['issue'] for p in pending if p['issue'] > latest_confirmed_issue]}")
+print(f"Published {len(ordered[:100])} records. Latest confirmed: {ordered[0]['issue']} {ordered[0]['num']} ({ordered[0]['date']}). Pending newer issues: {[p['issue'] for p in pending if p['issue'] > latest_confirmed_issue]}. Sync status: {sync_state}")
