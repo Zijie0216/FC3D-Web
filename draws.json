@@ -1,5 +1,8 @@
 {
   "source": "多源联合历史数据（公开镜像、独立档案、东方财富网）",
+  "yiqicaiSourceUrl": "https://www.yiqicai.com/kj/fc3dkj/",
+  "yiqicaiSourceStatus": "unavailable",
+  "yiqicaiRecordsCount": 0,
   "zhcwSourceUrl": "https://jc.zhcw.com/port/client_json.php",
   "zhcwSourceStatus": "unavailable",
   "zhcwRecordsCount": 0,
@@ -54,7 +57,7 @@
     }
   ],
   "pendingDraws": [],
-  "updatedAt": "2026-12-20T21:53:37+08:00",
+  "updatedAt": "2026-12-20T21:54:32+08:00",
   "count": 100,
   "draws": [
     {
