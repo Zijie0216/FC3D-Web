@@ -18,6 +18,9 @@ concurrency:
   cancel-in-progress: false
 jobs:
   sync:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
     runs-on: ubuntu-latest
     timeout-minutes: 8
     steps:
@@ -67,6 +70,7 @@ jobs:
         with:
           path: .
       - name: Deploy updated site
+        id: deployment
         if: steps.publish.outputs.changed == 'true'
         uses: actions/deploy-pages@v4
         with:
