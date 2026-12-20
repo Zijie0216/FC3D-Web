@@ -77,6 +77,30 @@ def parse_archive():
         raise RuntimeError("Independent history archive exposed fewer than five parseable draws.")
     return result
 
+def parse_yiqicai():
+    """Read the latest FC3D draw from Yiqicai's public announcement page."""
+    url = "https://www.yiqicai.com/kj/fc3dkj/"
+    content = html_text(url)
+    issue_dates = list(re.finditer(
+        r"(20\\d{5,6})期\\s*\\[?\\s*(20\\d{2}-\\d{2}-\\d{2})\\s+星期[一二三四五六日]",
+        content,
+    ))
+    if not issue_dates:
+        raise RuntimeError("Yiqicai page exposed no issue/date entries.")
+    latest = issue_dates[0]
+    # The page lists issue tabs first, then the current result, then the trial/start numbers.
+    last_tab = issue_dates[-1]
+    trial_marker = content.find("开机号", last_tab.end())
+    if trial_marker < 0:
+        raise RuntimeError("Yiqicai page did not expose the result section.")
+    result_section = content[last_tab.end():trial_marker]
+    numbers = re.findall(r"(?<!\\d)\\d{3}(?!\\d)", result_section)
+    if not numbers:
+        raise RuntimeError("Yiqicai page exposed no three-digit official result.")
+    issue, date = latest.groups()
+    return {issue: {"issue": issue, "date": date, "num": numbers[0]}}
+
+
 def parse_8200():
     """Read an independent FC3D history page as an additional fallback source."""
     url = "https://www.8200.cn/kjh/3d/history.htm"
@@ -240,6 +264,14 @@ archive = parse_archive()
 eastmoney = parse_eastmoney()
 sources = {"primary": primary, "archive": archive, "eastmoney": eastmoney}
 try:
+    yiqicai = parse_yiqicai()
+    sources["yiqicai"] = yiqicai
+    latest_yiqicai = next(iter(yiqicai.values()))
+    print(f"Yiqicai: latest {latest_yiqicai['issue']} {latest_yiqicai['num']} ({latest_yiqicai['date']}).")
+except Exception as exc:
+    print(f"WARNING: Yiqicai temporarily unavailable: {exc}")
+    yiqicai = {}
+try:
     archive_8200 = parse_8200()
     sources["8200"] = archive_8200
     print(f"8200 independent history: parsed {len(archive_8200)} draws; latest {max(archive_8200)}.")
@@ -330,7 +362,10 @@ pending_newer = any(p["issue"] > latest_confirmed_issue for p in pending)
 today_draw_missing = now.time() >= datetime.strptime("21:30", "%H:%M").time() and ordered[0]["date"] < now.date().isoformat()
 sync_state = "waiting_for_confirmation" if pending_newer else ("waiting_for_today_draw" if today_draw_missing else "ok")
 payload = {
-    "source": "多源联合历史数据（" + ("含中彩网数据接口、" if zhcw else "") + ("含中国福彩网官方接口、" if cwl_official else "") + "公开镜像、独立档案、东方财富网）",
+    "source": "多源联合历史数据（" + ("含一起彩、" if yiqicai else "") + ("含中彩网数据接口、" if zhcw else "") + ("含中国福彩网官方接口、" if cwl_official else "") + "公开镜像、独立档案、东方财富网）",
+    "yiqicaiSourceUrl": "https://www.yiqicai.com/kj/fc3dkj/",
+    "yiqicaiSourceStatus": "ok" if yiqicai else "unavailable",
+    "yiqicaiRecordsCount": len(yiqicai),
     "zhcwSourceUrl": "https://jc.zhcw.com/port/client_json.php",
     "zhcwSourceStatus": "ok" if zhcw else "unavailable",
     "zhcwRecordsCount": len(zhcw),
