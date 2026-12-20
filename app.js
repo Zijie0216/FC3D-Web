@@ -149,12 +149,32 @@ async function refreshOfficial(){
    rows.sort((x,y)=>String(y.issue).localeCompare(String(x.issue)));
    return {payload,latest:rows[0],url};
   };
+  const fetchApiCandidate=async()=>{
+   const url="https://api.github.com/repos/Zijie0216/FC3D-Web/contents/draws.json?ref=main&ts="+Date.now();
+   const response=await fetch(url,{cache:"no-store",headers:{Accept:"application/vnd.github+json"}});
+   if(!response.ok)throw new Error("GitHub API HTTP "+response.status);
+   const file=await response.json();
+   if(!file.content||file.encoding!=="base64")throw new Error("GitHub API未返回可解析文件");
+   const binary=atob(file.content.replace(/\\s/g,""));
+   const bytes=Uint8Array.from(binary,c=>c.charCodeAt(0));
+   const payload=JSON.parse(new TextDecoder("utf-8").decode(bytes));
+   if(!payload||!Array.isArray(payload.draws)||payload.draws.length<100)throw new Error("GitHub API数据结构或期数不足");
+   for(const row of payload.draws){
+    if(!/^\\d{7,8}$/.test(String(row.issue??""))||!/^\\d{3}$/.test(String(row.num??"")))throw new Error("GitHub API数据格式异常");
+   }
+   payload.draws.sort((x,y)=>String(y.issue).localeCompare(String(x.issue)));
+   return {payload,latest:payload.draws[0],url};
+  };
   const candidates=await Promise.allSettled([
    fetchCandidate("./draws.json"),
-   fetchCandidate(rawBase+"draws.json")
+   fetchCandidate(rawBase+"draws.json"),
+   fetchApiCandidate()
   ]);
   const available=candidates.filter(x=>x.status==="fulfilled").map(x=>x.value);
-  if(!available.length)throw new Error("网页托管数据与GitHub原始数据均无法读取");
+  if(!available.length){
+   const errors=candidates.map(x=>x.status==="rejected"?(x.reason?.message||"请求失败"):"").filter(Boolean);
+   throw new Error("所有在线数据源读取失败："+errors.join("；"));
+  }
   available.sort((x,y)=>{
    const issueCmp=String(y.latest.issue).localeCompare(String(x.latest.issue));
    if(issueCmp)return issueCmp;
