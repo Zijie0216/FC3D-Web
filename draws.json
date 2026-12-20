@@ -56,8 +56,21 @@
       ]
     }
   ],
-  "pendingDraws": [],
-  "updatedAt": "2026-12-20T21:55:18+08:00",
+  "pendingDraws": [
+    {
+      "issue": "2026340",
+      "candidates": [
+        {
+          "number": "117",
+          "date": "2026-12-20",
+          "sources": [
+            "archive"
+          ]
+        }
+      ]
+    }
+  ],
+  "updatedAt": "2026-12-20T22:01:37+08:00",
   "count": 100,
   "draws": [
     {

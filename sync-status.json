@@ -1,11 +1,24 @@
 {
-  "checkedAt": "2026-12-20T21:55:18+08:00",
-  "nextCheckAt": "2026-12-20T22:00:00+08:00",
+  "checkedAt": "2026-12-20T22:01:37+08:00",
+  "nextCheckAt": "2026-12-20T22:05:00+08:00",
   "latestIssue": "2026339",
   "latestConfirmedIssue": "2026339",
-  "pendingIssue": null,
-  "pendingDraws": [],
-  "status": "waiting_for_today_draw",
+  "pendingIssue": "2026340",
+  "pendingDraws": [
+    {
+      "issue": "2026340",
+      "candidates": [
+        {
+          "number": "117",
+          "date": "2026-12-20",
+          "sources": [
+            "archive"
+          ]
+        }
+      ]
+    }
+  ],
+  "status": "waiting_for_confirmation",
   "latestDrawDate": "2026-12-19",
   "latestNumber": "049",
   "count": 100,
