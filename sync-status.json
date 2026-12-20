@@ -1,11 +1,11 @@
 {
-  "checkedAt": "2026-12-20T21:45:37+08:00",
+  "checkedAt": "2026-12-20T21:46:18+08:00",
   "nextCheckAt": "2026-12-20T21:50:00+08:00",
   "latestIssue": "2026339",
   "latestConfirmedIssue": "2026339",
   "pendingIssue": null,
   "pendingDraws": [],
-  "status": "ok",
+  "status": "waiting_for_today_draw",
   "latestDrawDate": "2026-12-19",
   "latestNumber": "049",
   "count": 100,
