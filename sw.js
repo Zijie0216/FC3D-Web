@@ -1,4 +1,4 @@
-const CACHE_NAME = "fc3d-shell-v16";
+const CACHE_NAME = "fc3d-shell-v17";
 const SHELL = ["./", "./index.html", "./style.css?v=38", "./app.js?v=46", "./advanced.js?v=11", "./smart-dan.js?v=4", "./strategy-lab.js?v=2", "./manifest.webmanifest", "./icon.svg"];
 self.addEventListener("install", event => {
   event.waitUntil(caches.open(CACHE_NAME).then(cache => cache.addAll(SHELL)).then(() => self.skipWaiting()));
