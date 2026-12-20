@@ -11,6 +11,8 @@ on:
   workflow_dispatch:
 permissions:
   contents: write
+  pages: write
+  id-token: write
 concurrency:
   group: fc3d-sync
   cancel-in-progress: false
@@ -26,17 +28,20 @@ jobs:
       - name: Fetch, merge and cross-check official CWL plus independent sources
         run: python sync.py
       - name: Commit updated history
+        id: publish
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add draws.json sync-status.json
           if git diff --cached --quiet; then
             echo "No history changes; verified latest data is already published."
+            echo "changed=false" >> "$GITHUB_OUTPUT"
           else
             git commit -m "Update verified FC3D history"
             for attempt in 1 2 3; do
               git pull --rebase -X theirs origin main
               if git push origin HEAD:main; then
+                echo "changed=true" >> "$GITHUB_OUTPUT"
                 exit 0
               fi
               echo "Push attempt $attempt failed; retrying."
@@ -51,3 +56,18 @@ jobs:
           d=json.load(open("draws.json",encoding="utf-8"))["draws"][0]
           print(f"Published latest verified draw: {d['issue']} {d['num']} ({d['date']})")
           PY
+      - name: Configure GitHub Pages
+        if: steps.publish.outputs.changed == 'true'
+        uses: actions/configure-pages@v5
+        with:
+          enablement: true
+      - name: Upload updated site
+        if: steps.publish.outputs.changed == 'true'
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: .
+      - name: Deploy updated site
+        if: steps.publish.outputs.changed == 'true'
+        uses: actions/deploy-pages@v4
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
