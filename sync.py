@@ -83,14 +83,14 @@ def parse_8200():
     content = html_text(url)
     result = {}
     pattern = re.compile(
-        r"(20\\d{5,6})\\s+(?:(20\\d{2})-)?(\\d{2}-\\d{2})\\s+周[一二三四五六日]\\s+([0-9]\\s+[0-9]\\s+[0-9])"
+        r"(20\d{5,6})\s+(?:(20\d{2})-)?(\d{2}-\d{2})\s+周[一二三四五六日]\s+([0-9]\s+[0-9]\s+[0-9])"
     )
     for issue, year, month_day, spaced_num in pattern.findall(content):
         draw_year = year or issue[:4]
         result[issue] = {
             "issue": issue,
             "date": f"{draw_year}-{month_day}",
-            "num": re.sub(r"\\s+", "", spaced_num),
+            "num": re.sub(r"\s+", "", spaced_num),
         }
     if len(result) < 5:
         raise RuntimeError("8200 history page exposed fewer than five parseable draws.")
