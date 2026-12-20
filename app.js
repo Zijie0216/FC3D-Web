@@ -160,6 +160,7 @@ async function refreshOfficial(){
    let sr;try{sr=await fetch("./sync-status.json?ts="+Date.now(),{cache:"no-store"});if(!sr.ok)throw new Error("同域状态请求失败")}catch(statusLocalError){sr=await fetch("https://raw.githubusercontent.com/Zijie0216/FC3D-Web/main/sync-status.json?ts="+Date.now(),{cache:"no-store"})}
    if(sr.ok){
     const syncInfo=await sr.json();
+    if(syncInfo.status && syncInfo.status!=="ok"){const labels={waiting_for_confirmation:"发现更新候选号码，等待多源核验",waiting_for_today_draw:"已过开奖发布时间，但数据源仍未提供今日新期开奖"};statusText="同步未完成："+(labels[syncInfo.status]||syncInfo.status)+"｜当前已核验数据 "+draws[0].issue+" "+draws[0].num;}
     if(syncInfo.checkedAt)statusText+="｜最近检查 "+String(syncInfo.checkedAt);
     if(syncInfo.nextCheckAt)statusText+="｜下次计划检查 "+String(syncInfo.nextCheckAt);
     if(syncInfo.schedule)statusText+="｜"+String(syncInfo.schedule);
