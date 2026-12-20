@@ -397,7 +397,7 @@ status_payload = {
     "latestNumber": ordered[0]["num"],
     "count": 100,
     "verifiedLatestCount": len(verified),
-    "schedule": "GitHub Actions每5分钟检查；网页每1分钟拉取；失败自动重试3次",
+    "schedule": "每日北京时间21:35执行开奖数据同步并刷新AI推荐；GitHub Actions每5分钟检查补偿；网页每1分钟拉取；失败自动重试3次",
     "sources": (["中彩网 JSON 接口"] if zhcw else []) + (["中国福彩网官方开奖接口"] if cwl_official else []) + ["terry2010公开历史镜像", "19981独立历史档案", "东方财富网开奖页"],
     "officialSourceStatus": "ok" if cwl_official else "unavailable",
     "officialRecordsCount": len(cwl_official),
