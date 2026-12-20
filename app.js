@@ -136,11 +136,31 @@ async function refreshOfficial(){
  if(button)button.disabled=true;
  if(status)status.textContent="正在读取联网历史数据…";
  try{
-  let response;try{response=await fetch("./draws.json?ts="+Date.now(),{cache:"no-store"});if(!response.ok)throw new Error("同域数据请求失败（HTTP "+response.status+"）")}catch(localError){response=await fetch("https://raw.githubusercontent.com/Zijie0216/FC3D-Web/main/draws.json?ts="+Date.now(),{cache:"no-store"})}
-  if(!response.ok)throw new Error("数据文件请求失败（HTTP "+response.status+"）");
-  const payload=await response.json();
-  if(!payload||!Array.isArray(payload.draws))throw new Error("数据文件结构不正确");
-  if(payload.draws.length<100)throw new Error("数据不足100期，收到"+payload.draws.length+"期");
+  const rawBase="https://raw.githubusercontent.com/Zijie0216/FC3D-Web/main/";
+  const fetchCandidate=async url=>{
+   const response=await fetch(url+(url.includes("?")?"&":"?")+"ts="+Date.now(),{cache:"no-store"});
+   if(!response.ok)throw new Error("HTTP "+response.status+"："+url);
+   const payload=await response.json();
+   if(!payload||!Array.isArray(payload.draws)||payload.draws.length<100)throw new Error("数据结构或期数不足："+url);
+   const rows=payload.draws;
+   for(const row of rows){
+    if(!/^\\d{7,8}$/.test(String(row.issue??""))||!/^\\d{3}$/.test(String(row.num??"")))throw new Error("数据格式异常："+url);
+   }
+   rows.sort((x,y)=>String(y.issue).localeCompare(String(x.issue)));
+   return {payload,latest:rows[0],url};
+  };
+  const candidates=await Promise.allSettled([
+   fetchCandidate("./draws.json"),
+   fetchCandidate(rawBase+"draws.json")
+  ]);
+  const available=candidates.filter(x=>x.status==="fulfilled").map(x=>x.value);
+  if(!available.length)throw new Error("网页托管数据与GitHub原始数据均无法读取");
+  available.sort((x,y)=>{
+   const issueCmp=String(y.latest.issue).localeCompare(String(x.latest.issue));
+   if(issueCmp)return issueCmp;
+   return String(y.payload.updatedAt||"").localeCompare(String(x.payload.updatedAt||""));
+  });
+  const {payload}=available[0];
   const valid=[],seen=new Set();
   for(const row of payload.draws){
    const issue=String(row.issue??""),num=String(row.num??""),date=String(row.date??"");
