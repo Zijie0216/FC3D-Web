@@ -77,6 +77,26 @@ def parse_archive():
         raise RuntimeError("Independent history archive exposed fewer than five parseable draws.")
     return result
 
+def parse_8200():
+    """Read an independent FC3D history page as an additional fallback source."""
+    url = "https://www.8200.cn/kjh/3d/history.htm"
+    content = html_text(url)
+    result = {}
+    pattern = re.compile(
+        r"(20\\d{5,6})\\s+(?:(20\\d{2})-)?(\\d{2}-\\d{2})\\s+周[一二三四五六日]\\s+([0-9]\\s+[0-9]\\s+[0-9])"
+    )
+    for issue, year, month_day, spaced_num in pattern.findall(content):
+        draw_year = year or issue[:4]
+        result[issue] = {
+            "issue": issue,
+            "date": f"{draw_year}-{month_day}",
+            "num": re.sub(r"\\s+", "", spaced_num),
+        }
+    if len(result) < 5:
+        raise RuntimeError("8200 history page exposed fewer than five parseable draws.")
+    return result
+
+
 def parse_eastmoney():
     content = html_text(EASTMONEY_URL)
     result = {}
@@ -219,6 +239,13 @@ primary = parse_primary()
 archive = parse_archive()
 eastmoney = parse_eastmoney()
 sources = {"primary": primary, "archive": archive, "eastmoney": eastmoney}
+try:
+    archive_8200 = parse_8200()
+    sources["8200"] = archive_8200
+    print(f"8200 independent history: parsed {len(archive_8200)} draws; latest {max(archive_8200)}.")
+except Exception as exc:
+    print(f"WARNING: 8200 history temporarily unavailable: {exc}")
+    archive_8200 = {}
 try:
     zhcw = parse_zhcw()
     sources["zhcw"] = zhcw
