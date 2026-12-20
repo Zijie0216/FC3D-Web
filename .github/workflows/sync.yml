@@ -7,6 +7,7 @@ on:
       - ".github/workflows/sync.yml"
   schedule:
     - cron: "*/5 * * * *"
+    - cron: "35 13 * * *" # 21:35 Asia/Shanghai (UTC+8)
   workflow_dispatch:
 permissions:
   contents: write
