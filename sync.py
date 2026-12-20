@@ -82,7 +82,7 @@ def parse_yiqicai():
     url = "https://www.yiqicai.com/kj/fc3dkj/"
     content = html_text(url)
     issue_dates = list(re.finditer(
-        r"(20\\d{5,6})期\\s*\\[?\\s*(20\\d{2}-\\d{2}-\\d{2})\\s+星期[一二三四五六日]",
+        r"(20\d{5,6})期\s*\[?\s*(20\d{2}-\d{2}-\d{2})\s+星期[一二三四五六日]",
         content,
     ))
     if not issue_dates:
@@ -94,7 +94,7 @@ def parse_yiqicai():
     if trial_marker < 0:
         raise RuntimeError("Yiqicai page did not expose the result section.")
     result_section = content[last_tab.end():trial_marker]
-    numbers = re.findall(r"(?<!\\d)\\d{3}(?!\\d)", result_section)
+    numbers = re.findall(r"(?<!\d)\d{3}(?!\d)", result_section)
     if not numbers:
         raise RuntimeError("Yiqicai page exposed no three-digit official result.")
     issue, date = latest.groups()
