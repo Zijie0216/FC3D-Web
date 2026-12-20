@@ -144,7 +144,7 @@ async function refreshOfficial(){
    if(!payload||!Array.isArray(payload.draws)||payload.draws.length<100)throw new Error("数据结构或期数不足："+url);
    const rows=payload.draws;
    for(const row of rows){
-    if(!/^\\d{7,8}$/.test(String(row.issue??""))||!/^\\d{3}$/.test(String(row.num??"")))throw new Error("数据格式异常："+url);
+    if(!/^\d{7,8}$/.test(String(row.issue??""))||!/^\d{3}$/.test(String(row.num??"")))throw new Error("数据格式异常："+url);
    }
    rows.sort((x,y)=>String(y.issue).localeCompare(String(x.issue)));
    return {payload,latest:rows[0],url};
@@ -155,12 +155,12 @@ async function refreshOfficial(){
    if(!response.ok)throw new Error("GitHub API HTTP "+response.status);
    const file=await response.json();
    if(!file.content||file.encoding!=="base64")throw new Error("GitHub API未返回可解析文件");
-   const binary=atob(file.content.replace(/\\s/g,""));
+   const binary=atob(file.content.replace(/\s/g,""));
    const bytes=Uint8Array.from(binary,c=>c.charCodeAt(0));
    const payload=JSON.parse(new TextDecoder("utf-8").decode(bytes));
    if(!payload||!Array.isArray(payload.draws)||payload.draws.length<100)throw new Error("GitHub API数据结构或期数不足");
    for(const row of payload.draws){
-    if(!/^\\d{7,8}$/.test(String(row.issue??""))||!/^\\d{3}$/.test(String(row.num??"")))throw new Error("GitHub API数据格式异常");
+    if(!/^\d{7,8}$/.test(String(row.issue??""))||!/^\d{3}$/.test(String(row.num??"")))throw new Error("GitHub API数据格式异常");
    }
    payload.draws.sort((x,y)=>String(y.issue).localeCompare(String(x.issue)));
    return {payload,latest:payload.draws[0],url};
