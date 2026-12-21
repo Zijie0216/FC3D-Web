@@ -32,7 +32,7 @@
   setStatus("已显示独胆 "+value+" 的截图核对样本；号码仅供历史样本核对，不代表中奖概率。");
  }
  $("wuxing-use-latest")?.addEventListener("click",()=>{
-  const latest=Array.isArray(window.draws)?window.draws[0]:null;
+  const latest=typeof draws!=="undefined"&&Array.isArray(draws)?draws[0]:null;
   if(!latest){setStatus("尚未读取到最新开奖数据。");return}
   $("wuxing-last").value=String(latest.num).padStart(3,"0");
   setStatus("已填入网站最新一期 "+latest.issue+" 开奖号码 "+latest.num+"；点击计算查看是否有已核对样本。");
