@@ -135,6 +135,25 @@ def parse_eastmoney():
     return result
 
 
+
+def parse_9011():
+    """Read the public FC3D history table at 9011 as an additional independent fallback."""
+    content = html_text("https://www.9011.com.cn/lottery/fc3d")
+    result = {}
+    # The page's table exposes issue, three two-digit positions, and draw date.
+    pattern = re.compile(
+        r"(20\\d{5,6})\\s+(\\d{2})\\s+(\\d{2})\\s+(\\d{2})"
+        r"\\s+\\d{1,2}\\s+\\d/\\d\\s+\\d/\\d\\s+(20\\d{2}-\\d{2}-\\d{2})"
+    )
+    for issue, a, b, c, date in pattern.findall(content):
+        number = a[-1] + b[-1] + c[-1]
+        if re.fullmatch(r"\\d{3}", number):
+            result[issue] = {"issue": issue, "date": date, "num": number}
+    if len(result) < 5:
+        raise RuntimeError("9011 history page exposed fewer than five parseable draws.")
+    return result
+
+
 def parse_zhcw():
     """Read Zhongcai's public FC3D JSON feed using a browser-like session."""
     import subprocess
@@ -279,6 +298,13 @@ except Exception as exc:
     print(f"WARNING: 8200 history temporarily unavailable: {exc}")
     archive_8200 = {}
 try:
+    archive_9011 = parse_9011()
+    sources["9011"] = archive_9011
+    print(f"9011 independent history: parsed {len(archive_9011)} draws; latest {max(archive_9011)}.")
+except Exception as exc:
+    print(f"WARNING: 9011 history temporarily unavailable: {exc}")
+    archive_9011 = {}
+try:
     zhcw = parse_zhcw()
     sources["zhcw"] = zhcw
     print(f"Zhongcai JSON API: parsed {len(zhcw)} draws; latest {max(zhcw)}.")
@@ -372,6 +398,14 @@ payload = {
     "officialSourceUrl": CWL_API_URL,
     "officialSourceStatus": "ok" if cwl_official else "unavailable",
     "officialRecordsCount": len(cwl_official),
+    "sourceDiagnostics": {
+        name: {
+            "status": "ok" if records else "unavailable",
+            "recordsCount": len(records),
+            "latestIssue": max(records) if records else None,
+        }
+        for name, records in sources.items()
+    },
     "officialArticleUrl": CWL_ARTICLE_URL,
     "sourceUrl": MIRROR_URL,
     "verificationSource": ("中彩网接口 + " if zhcw else "") + ("中国福彩网官方接口 + " if cwl_official else "") + "独立历史档案 + 东方财富网",
@@ -401,6 +435,14 @@ status_payload = {
     "sources": (["中彩网 JSON 接口"] if zhcw else []) + (["中国福彩网官方开奖接口"] if cwl_official else []) + ["terry2010公开历史镜像", "19981独立历史档案", "东方财富网开奖页"],
     "officialSourceStatus": "ok" if cwl_official else "unavailable",
     "officialRecordsCount": len(cwl_official),
+    "sourceDiagnostics": {
+        name: {
+            "status": "ok" if records else "unavailable",
+            "recordsCount": len(records),
+            "latestIssue": max(records) if records else None,
+        }
+        for name, records in sources.items()
+    },
     "officialArticleUrl": CWL_ARTICLE_URL,
     "officialApiUrl": CWL_API_URL,
 }
