@@ -1,5 +1,5 @@
 {
-  "checkedAt": "2026-12-21T21:50:18+08:00",
+  "checkedAt": "2026-12-21T21:51:31+08:00",
   "nextCheckAt": "2026-12-21T21:55:00+08:00",
   "latestIssue": "2026340",
   "latestConfirmedIssue": "2026340",
@@ -18,6 +18,23 @@
   ],
   "officialSourceStatus": "unavailable",
   "officialRecordsCount": 0,
+  "sourceDiagnostics": {
+    "primary": {
+      "status": "ok",
+      "recordsCount": 7847,
+      "latestIssue": "2026340"
+    },
+    "archive": {
+      "status": "ok",
+      "recordsCount": 30,
+      "latestIssue": "2026340"
+    },
+    "eastmoney": {
+      "status": "ok",
+      "recordsCount": 5,
+      "latestIssue": "2026340"
+    }
+  },
   "officialArticleUrl": "https://www.cwl.gov.cn/html5/c/2026/12/19/676991.shtml",
   "officialApiUrl": "https://www.cwl.gov.cn/cwl_admin/front/cwlkj/search/kjxx/findDrawNotice?name=3d&issueCount=&issueStart=&issueEnd=&dayStart=&dayEnd=&pageNo=1&pageSize=100&week=&systemType=PC"
 }

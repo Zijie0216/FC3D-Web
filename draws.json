@@ -9,6 +9,23 @@
   "officialSourceUrl": "https://www.cwl.gov.cn/cwl_admin/front/cwlkj/search/kjxx/findDrawNotice?name=3d&issueCount=&issueStart=&issueEnd=&dayStart=&dayEnd=&pageNo=1&pageSize=100&week=&systemType=PC",
   "officialSourceStatus": "unavailable",
   "officialRecordsCount": 0,
+  "sourceDiagnostics": {
+    "primary": {
+      "status": "ok",
+      "recordsCount": 7847,
+      "latestIssue": "2026340"
+    },
+    "archive": {
+      "status": "ok",
+      "recordsCount": 30,
+      "latestIssue": "2026340"
+    },
+    "eastmoney": {
+      "status": "ok",
+      "recordsCount": 5,
+      "latestIssue": "2026340"
+    }
+  },
   "officialArticleUrl": "https://www.cwl.gov.cn/html5/c/2026/12/19/676991.shtml",
   "sourceUrl": "https://raw.githubusercontent.com/terry2010/china-lottery-caipiao-data/main/data/sd.json",
   "verificationSource": "独立历史档案 + 东方财富网",
@@ -57,7 +74,7 @@
     }
   ],
   "pendingDraws": [],
-  "updatedAt": "2026-12-21T21:50:18+08:00",
+  "updatedAt": "2026-12-21T21:51:31+08:00",
   "count": 100,
   "draws": [
     {
