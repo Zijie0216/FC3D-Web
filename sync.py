@@ -142,12 +142,12 @@ def parse_9011():
     result = {}
     # The page's table exposes issue, three two-digit positions, and draw date.
     pattern = re.compile(
-        r"(20\\d{5,6})\\s+(\\d{2})\\s+(\\d{2})\\s+(\\d{2})"
-        r"\\s+\\d{1,2}\\s+\\d/\\d\\s+\\d/\\d\\s+(20\\d{2}-\\d{2}-\\d{2})"
+        r"(20\d{5,6})\s+(\d{2})\s+(\d{2})\s+(\d{2})"
+        r"\s+\d{1,2}\s+\d/\d\s+\d/\d\s+(20\d{2}-\d{2}-\d{2})"
     )
     for issue, a, b, c, date in pattern.findall(content):
         number = a[-1] + b[-1] + c[-1]
-        if re.fullmatch(r"\\d{3}", number):
+        if re.fullmatch(r"\d{3}", number):
             result[issue] = {"issue": issue, "date": date, "num": number}
     if len(result) < 5:
         raise RuntimeError("9011 history page exposed fewer than five parseable draws.")
