@@ -51,7 +51,7 @@ function renderOmissions(){
 
 function renderAiKill(){
  const out=$("ai-kill-result");if(!out)return;
- const sample=selectedSample(),killed=Math.max(1,Math.min(3,Number($("kill-count")?.value||2)));
+ const sample=selectedSample(),killed=5;
  if(sample.length<5){out.textContent="至少需要5期真实历史数据；当前"+sample.length+"期。";return}
  const names=["百位","十位","个位"];
  const sections=names.map((name,k)=>{
@@ -70,7 +70,7 @@ function renderAiKill(){
 
 function runAiKillBacktest(){
  const out=$("ai-kill-backtest-result");if(!out)return;
- const data=selectedSample(),killed=Math.max(1,Math.min(3,Number($("kill-count")?.value||2)));
+ const data=selectedSample(),killed=5;
  const windowSize=100,minTrain=30;
  let trials=0,totalHits=0,positionHits=[0,0,0],positionTrials=[0,0,0];
  for(let i=0;i+minTrain<data.length;i++){
