@@ -24,6 +24,11 @@
       "status": "ok",
       "recordsCount": 5,
       "latestIssue": "2026341"
+    },
+    "9011": {
+      "status": "ok",
+      "recordsCount": 30,
+      "latestIssue": "2026342"
     }
   },
   "officialArticleUrl": "https://www.cwl.gov.cn/html5/c/2026/12/19/676991.shtml",
@@ -33,11 +38,19 @@
   "verification": "最近5期至少由两个独立来源交叉核验；未确认的新期仅标记待核验",
   "verifiedLatest": [
     {
+      "issue": "2026342",
+      "sources": [
+        "archive",
+        "9011"
+      ]
+    },
+    {
       "issue": "2026341",
       "sources": [
         "primary",
         "archive",
-        "eastmoney"
+        "eastmoney",
+        "9011"
       ]
     },
     {
@@ -45,7 +58,8 @@
       "sources": [
         "primary",
         "archive",
-        "eastmoney"
+        "eastmoney",
+        "9011"
       ]
     },
     {
@@ -53,7 +67,8 @@
       "sources": [
         "primary",
         "archive",
-        "eastmoney"
+        "eastmoney",
+        "9011"
       ]
     },
     {
@@ -61,35 +76,20 @@
       "sources": [
         "primary",
         "archive",
-        "eastmoney"
-      ]
-    },
-    {
-      "issue": "2026337",
-      "sources": [
-        "primary",
-        "archive",
-        "eastmoney"
+        "eastmoney",
+        "9011"
       ]
     }
   ],
-  "pendingDraws": [
-    {
-      "issue": "2026342",
-      "candidates": [
-        {
-          "number": "770",
-          "date": "2026-12-22",
-          "sources": [
-            "archive"
-          ]
-        }
-      ]
-    }
-  ],
-  "updatedAt": "2026-12-22T21:59:41+08:00",
+  "pendingDraws": [],
+  "updatedAt": "2026-12-22T22:00:53+08:00",
   "count": 100,
   "draws": [
+    {
+      "issue": "2026342",
+      "num": "770",
+      "date": "2026-12-22"
+    },
     {
       "issue": "2026341",
       "num": "253",
@@ -584,11 +584,6 @@
       "issue": "2026243",
       "num": "219",
       "date": "2026-09-10"
-    },
-    {
-      "issue": "2026242",
-      "num": "555",
-      "date": "2026-09-09"
     }
   ]
 }

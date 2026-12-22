@@ -1,26 +1,13 @@
 {
-  "checkedAt": "2026-12-22T21:59:41+08:00",
-  "nextCheckAt": "2026-12-22T22:00:00+08:00",
-  "latestIssue": "2026341",
-  "latestConfirmedIssue": "2026341",
-  "pendingIssue": "2026342",
-  "pendingDraws": [
-    {
-      "issue": "2026342",
-      "candidates": [
-        {
-          "number": "770",
-          "date": "2026-12-22",
-          "sources": [
-            "archive"
-          ]
-        }
-      ]
-    }
-  ],
-  "status": "waiting_for_confirmation",
-  "latestDrawDate": "2026-12-21",
-  "latestNumber": "253",
+  "checkedAt": "2026-12-22T22:00:53+08:00",
+  "nextCheckAt": "2026-12-22T22:05:00+08:00",
+  "latestIssue": "2026342",
+  "latestConfirmedIssue": "2026342",
+  "pendingIssue": null,
+  "pendingDraws": [],
+  "status": "ok",
+  "latestDrawDate": "2026-12-22",
+  "latestNumber": "770",
   "count": 100,
   "verifiedLatestCount": 5,
   "schedule": "每日北京时间21:35执行开奖数据同步并刷新AI推荐；GitHub Actions每5分钟检查补偿；网页每1分钟拉取；失败自动重试3次",
@@ -46,6 +33,11 @@
       "status": "ok",
       "recordsCount": 5,
       "latestIssue": "2026341"
+    },
+    "9011": {
+      "status": "ok",
+      "recordsCount": 30,
+      "latestIssue": "2026342"
     }
   },
   "officialArticleUrl": "https://www.cwl.gov.cn/html5/c/2026/12/19/676991.shtml",
