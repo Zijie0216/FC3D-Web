@@ -1,5 +1,5 @@
 {
-  "source": "多源联合历史数据（公开镜像、独立档案、东方财富网）",
+  "source": "多源联合历史数据（含中国福彩网官方接口、公开镜像、独立档案、东方财富网）",
   "yiqicaiSourceUrl": "https://www.yiqicai.com/kj/fc3dkj/",
   "yiqicaiSourceStatus": "unavailable",
   "yiqicaiRecordsCount": 0,
@@ -7,8 +7,8 @@
   "zhcwSourceStatus": "unavailable",
   "zhcwRecordsCount": 0,
   "officialSourceUrl": "https://www.cwl.gov.cn/cwl_admin/front/cwlkj/search/kjxx/findDrawNotice?name=3d&issueCount=&issueStart=&issueEnd=&dayStart=&dayEnd=&pageNo=1&pageSize=100&week=&systemType=PC",
-  "officialSourceStatus": "unavailable",
-  "officialRecordsCount": 0,
+  "officialSourceStatus": "ok",
+  "officialRecordsCount": 100,
   "sourceDiagnostics": {
     "primary": {
       "status": "ok",
@@ -29,11 +29,16 @@
       "status": "ok",
       "recordsCount": 30,
       "latestIssue": "2026341"
+    },
+    "cwl_official": {
+      "status": "ok",
+      "recordsCount": 100,
+      "latestIssue": "2026341"
     }
   },
   "officialArticleUrl": "https://www.cwl.gov.cn/html5/c/2026/12/19/676991.shtml",
   "sourceUrl": "https://raw.githubusercontent.com/terry2010/china-lottery-caipiao-data/main/data/sd.json",
-  "verificationSource": "独立历史档案 + 东方财富网",
+  "verificationSource": "中国福彩网官方接口 + 独立历史档案 + 东方财富网",
   "verificationUrl": "https://caipiao.eastmoney.com/Result/Category/fc3d?id=2014171&type=fc3d",
   "verification": "最近5期至少由两个独立来源交叉核验；未确认的新期仅标记待核验",
   "verifiedLatest": [
@@ -43,7 +48,8 @@
         "primary",
         "archive",
         "eastmoney",
-        "9011"
+        "9011",
+        "cwl_official"
       ]
     },
     {
@@ -52,7 +58,8 @@
         "primary",
         "archive",
         "eastmoney",
-        "9011"
+        "9011",
+        "cwl_official"
       ]
     },
     {
@@ -61,7 +68,8 @@
         "primary",
         "archive",
         "eastmoney",
-        "9011"
+        "9011",
+        "cwl_official"
       ]
     },
     {
@@ -70,7 +78,8 @@
         "primary",
         "archive",
         "eastmoney",
-        "9011"
+        "9011",
+        "cwl_official"
       ]
     },
     {
@@ -79,12 +88,13 @@
         "primary",
         "archive",
         "eastmoney",
-        "9011"
+        "9011",
+        "cwl_official"
       ]
     }
   ],
   "pendingDraws": [],
-  "updatedAt": "2026-12-22T16:50:16+08:00",
+  "updatedAt": "2026-12-22T16:52:34+08:00",
   "count": 100,
   "draws": [
     {

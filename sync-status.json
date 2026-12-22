@@ -1,5 +1,5 @@
 {
-  "checkedAt": "2026-12-22T16:50:16+08:00",
+  "checkedAt": "2026-12-22T16:52:34+08:00",
   "nextCheckAt": "2026-12-22T16:55:00+08:00",
   "latestIssue": "2026341",
   "latestConfirmedIssue": "2026341",
@@ -12,12 +12,13 @@
   "verifiedLatestCount": 5,
   "schedule": "每日北京时间21:35执行开奖数据同步并刷新AI推荐；GitHub Actions每5分钟检查补偿；网页每1分钟拉取；失败自动重试3次",
   "sources": [
+    "中国福彩网官方开奖接口",
     "terry2010公开历史镜像",
     "19981独立历史档案",
     "东方财富网开奖页"
   ],
-  "officialSourceStatus": "unavailable",
-  "officialRecordsCount": 0,
+  "officialSourceStatus": "ok",
+  "officialRecordsCount": 100,
   "sourceDiagnostics": {
     "primary": {
       "status": "ok",
@@ -37,6 +38,11 @@
     "9011": {
       "status": "ok",
       "recordsCount": 30,
+      "latestIssue": "2026341"
+    },
+    "cwl_official": {
+      "status": "ok",
+      "recordsCount": 100,
       "latestIssue": "2026341"
     }
   },
