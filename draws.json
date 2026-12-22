@@ -24,6 +24,11 @@
       "status": "ok",
       "recordsCount": 5,
       "latestIssue": "2026341"
+    },
+    "9011": {
+      "status": "ok",
+      "recordsCount": 30,
+      "latestIssue": "2026341"
     }
   },
   "officialArticleUrl": "https://www.cwl.gov.cn/html5/c/2026/12/19/676991.shtml",
@@ -37,7 +42,8 @@
       "sources": [
         "primary",
         "archive",
-        "eastmoney"
+        "eastmoney",
+        "9011"
       ]
     },
     {
@@ -45,7 +51,8 @@
       "sources": [
         "primary",
         "archive",
-        "eastmoney"
+        "eastmoney",
+        "9011"
       ]
     },
     {
@@ -53,7 +60,8 @@
       "sources": [
         "primary",
         "archive",
-        "eastmoney"
+        "eastmoney",
+        "9011"
       ]
     },
     {
@@ -61,7 +69,8 @@
       "sources": [
         "primary",
         "archive",
-        "eastmoney"
+        "eastmoney",
+        "9011"
       ]
     },
     {
@@ -69,12 +78,13 @@
       "sources": [
         "primary",
         "archive",
-        "eastmoney"
+        "eastmoney",
+        "9011"
       ]
     }
   ],
   "pendingDraws": [],
-  "updatedAt": "2026-12-22T12:21:09+08:00",
+  "updatedAt": "2026-12-22T12:22:42+08:00",
   "count": 100,
   "draws": [
     {
