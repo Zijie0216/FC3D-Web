@@ -18,7 +18,7 @@
     "archive": {
       "status": "ok",
       "recordsCount": 30,
-      "latestIssue": "2026342"
+      "latestIssue": "2026343"
     },
     "eastmoney": {
       "status": "ok",
@@ -83,8 +83,21 @@
       ]
     }
   ],
-  "pendingDraws": [],
-  "updatedAt": "2026-12-23T21:55:18+08:00",
+  "pendingDraws": [
+    {
+      "issue": "2026343",
+      "candidates": [
+        {
+          "number": "427",
+          "date": "2026-12-23",
+          "sources": [
+            "archive"
+          ]
+        }
+      ]
+    }
+  ],
+  "updatedAt": "2026-12-23T21:56:46+08:00",
   "count": 100,
   "draws": [
     {
