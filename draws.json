@@ -12,8 +12,8 @@
   "sourceDiagnostics": {
     "primary": {
       "status": "ok",
-      "recordsCount": 7849,
-      "latestIssue": "2026342"
+      "recordsCount": 7850,
+      "latestIssue": "2026343"
     },
     "archive": {
       "status": "ok",
@@ -40,6 +40,7 @@
     {
       "issue": "2026343",
       "sources": [
+        "primary",
         "archive",
         "eastmoney",
         "9011"
@@ -83,7 +84,7 @@
     }
   ],
   "pendingDraws": [],
-  "updatedAt": "2026-12-24T04:11:13+08:00",
+  "updatedAt": "2026-12-24T04:13:19+08:00",
   "count": 100,
   "draws": [
     {
