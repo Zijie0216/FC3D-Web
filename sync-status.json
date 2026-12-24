@@ -1,11 +1,24 @@
 {
-  "checkedAt": "2026-12-24T21:54:51+08:00",
-  "nextCheckAt": "2026-12-24T21:55:00+08:00",
+  "checkedAt": "2026-12-24T21:57:37+08:00",
+  "nextCheckAt": "2026-12-24T22:00:00+08:00",
   "latestIssue": "2026343",
   "latestConfirmedIssue": "2026343",
-  "pendingIssue": null,
-  "pendingDraws": [],
-  "status": "waiting_for_today_draw",
+  "pendingIssue": "2026344",
+  "pendingDraws": [
+    {
+      "issue": "2026344",
+      "candidates": [
+        {
+          "number": "952",
+          "date": "2026-12-24",
+          "sources": [
+            "archive"
+          ]
+        }
+      ]
+    }
+  ],
+  "status": "waiting_for_confirmation",
   "latestDrawDate": "2026-12-23",
   "latestNumber": "427",
   "count": 100,
@@ -27,16 +40,11 @@
     "archive": {
       "status": "ok",
       "recordsCount": 30,
-      "latestIssue": "2026343"
+      "latestIssue": "2026344"
     },
     "eastmoney": {
       "status": "ok",
       "recordsCount": 5,
-      "latestIssue": "2026343"
-    },
-    "9011": {
-      "status": "ok",
-      "recordsCount": 30,
       "latestIssue": "2026343"
     }
   },

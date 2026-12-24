@@ -18,16 +18,11 @@
     "archive": {
       "status": "ok",
       "recordsCount": 30,
-      "latestIssue": "2026343"
+      "latestIssue": "2026344"
     },
     "eastmoney": {
       "status": "ok",
       "recordsCount": 5,
-      "latestIssue": "2026343"
-    },
-    "9011": {
-      "status": "ok",
-      "recordsCount": 30,
       "latestIssue": "2026343"
     }
   },
@@ -42,8 +37,7 @@
       "sources": [
         "primary",
         "archive",
-        "eastmoney",
-        "9011"
+        "eastmoney"
       ]
     },
     {
@@ -51,8 +45,7 @@
       "sources": [
         "primary",
         "archive",
-        "eastmoney",
-        "9011"
+        "eastmoney"
       ]
     },
     {
@@ -60,8 +53,7 @@
       "sources": [
         "primary",
         "archive",
-        "eastmoney",
-        "9011"
+        "eastmoney"
       ]
     },
     {
@@ -69,8 +61,7 @@
       "sources": [
         "primary",
         "archive",
-        "eastmoney",
-        "9011"
+        "eastmoney"
       ]
     },
     {
@@ -78,13 +69,25 @@
       "sources": [
         "primary",
         "archive",
-        "eastmoney",
-        "9011"
+        "eastmoney"
       ]
     }
   ],
-  "pendingDraws": [],
-  "updatedAt": "2026-12-24T21:54:51+08:00",
+  "pendingDraws": [
+    {
+      "issue": "2026344",
+      "candidates": [
+        {
+          "number": "952",
+          "date": "2026-12-24",
+          "sources": [
+            "archive"
+          ]
+        }
+      ]
+    }
+  ],
+  "updatedAt": "2026-12-24T21:57:37+08:00",
   "count": 100,
   "draws": [
     {
