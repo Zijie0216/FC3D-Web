@@ -1,6 +1,6 @@
 {
-  "checkedAt": "2026-12-25T06:48:42+08:00",
-  "nextCheckAt": "2026-12-25T06:50:00+08:00",
+  "checkedAt": "2026-12-25T06:52:07+08:00",
+  "nextCheckAt": "2026-12-25T06:55:00+08:00",
   "latestIssue": "2026344",
   "latestConfirmedIssue": "2026344",
   "pendingIssue": null,
@@ -32,11 +32,6 @@
     "eastmoney": {
       "status": "ok",
       "recordsCount": 5,
-      "latestIssue": "2026344"
-    },
-    "9011": {
-      "status": "ok",
-      "recordsCount": 30,
       "latestIssue": "2026344"
     }
   },
