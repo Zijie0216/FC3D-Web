@@ -28,7 +28,7 @@
     "9011": {
       "status": "ok",
       "recordsCount": 30,
-      "latestIssue": "2026343"
+      "latestIssue": "2026344"
     }
   },
   "officialArticleUrl": "https://www.cwl.gov.cn/html5/c/2026/12/19/676991.shtml",
@@ -37,6 +37,13 @@
   "verificationUrl": "https://caipiao.eastmoney.com/Result/Category/fc3d?id=2014171&type=fc3d",
   "verification": "最近5期至少由两个独立来源交叉核验；未确认的新期仅标记待核验",
   "verifiedLatest": [
+    {
+      "issue": "2026344",
+      "sources": [
+        "archive",
+        "9011"
+      ]
+    },
     {
       "issue": "2026343",
       "sources": [
@@ -72,34 +79,17 @@
         "eastmoney",
         "9011"
       ]
-    },
-    {
-      "issue": "2026339",
-      "sources": [
-        "primary",
-        "archive",
-        "eastmoney",
-        "9011"
-      ]
     }
   ],
-  "pendingDraws": [
-    {
-      "issue": "2026344",
-      "candidates": [
-        {
-          "number": "952",
-          "date": "2026-12-24",
-          "sources": [
-            "archive"
-          ]
-        }
-      ]
-    }
-  ],
-  "updatedAt": "2026-12-24T21:59:32+08:00",
+  "pendingDraws": [],
+  "updatedAt": "2026-12-24T22:00:52+08:00",
   "count": 100,
   "draws": [
+    {
+      "issue": "2026344",
+      "num": "952",
+      "date": "2026-12-24"
+    },
     {
       "issue": "2026343",
       "num": "427",
@@ -594,11 +584,6 @@
       "issue": "2026245",
       "num": "549",
       "date": "2026-09-12"
-    },
-    {
-      "issue": "2026244",
-      "num": "654",
-      "date": "2026-09-11"
     }
   ]
 }
