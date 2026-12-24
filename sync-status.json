@@ -1,5 +1,5 @@
 {
-  "checkedAt": "2026-12-25T04:17:32+08:00",
+  "checkedAt": "2026-12-25T04:18:44+08:00",
   "nextCheckAt": "2026-12-25T04:20:00+08:00",
   "latestIssue": "2026344",
   "latestConfirmedIssue": "2026344",
@@ -21,8 +21,8 @@
   "sourceDiagnostics": {
     "primary": {
       "status": "ok",
-      "recordsCount": 7850,
-      "latestIssue": "2026343"
+      "recordsCount": 7851,
+      "latestIssue": "2026344"
     },
     "archive": {
       "status": "ok",
@@ -32,6 +32,11 @@
     "eastmoney": {
       "status": "ok",
       "recordsCount": 5,
+      "latestIssue": "2026344"
+    },
+    "9011": {
+      "status": "ok",
+      "recordsCount": 30,
       "latestIssue": "2026344"
     }
   },
