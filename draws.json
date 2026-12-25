@@ -23,7 +23,7 @@
     "eastmoney": {
       "status": "ok",
       "recordsCount": 5,
-      "latestIssue": "2026344"
+      "latestIssue": "2026345"
     },
     "9011": {
       "status": "ok",
@@ -41,6 +41,7 @@
       "issue": "2026345",
       "sources": [
         "archive",
+        "eastmoney",
         "9011"
       ]
     },
@@ -82,7 +83,7 @@
     }
   ],
   "pendingDraws": [],
-  "updatedAt": "2026-12-25T22:01:57+08:00",
+  "updatedAt": "2026-12-25T22:03:55+08:00",
   "count": 100,
   "draws": [
     {
