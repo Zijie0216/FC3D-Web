@@ -1,5 +1,5 @@
 /* Descriptive charts and independently published histories. */
-let publishedReviews=[],publishedSimulation=null,extraLoading=false;
+let publishedReviews=[],publishedSimulation=null,publishedPl3=null,extraLoading=false;
 function renderTrendCharts(){
  const meta=document.getElementById("chart-meta"),grid=document.getElementById("chart-grid"),dist=document.getElementById("chart-distributions");
  if(!meta||!grid||!dist)return;
@@ -23,15 +23,75 @@ function renderPublishedReview(){
  const heading=document.createElement("b");heading.textContent="依据正式开奖 "+r.baseIssue+" 期 · "+r.createdAt;row.append(heading,document.createElement("br"));
  row.append("首页实际10组："+r.picks.join("、"),document.createElement("br"),r.result?"核对 "+r.result.issue+" 期 "+r.result.num+" · "+(r.result.hit?"直选命中":"未命中"):"等待后续真实开奖核对");el.append(row)});
 }
+let trialGame="fc3d";
+const trialSources={
+ pinble_fc3d:{name:"拼搏历史镜像（福）",source:"https://711kc.com/lottery/FC3DKJH",game:"fc3d"},
+ pinble_pl3:{name:"拼搏历史镜像（体）",source:"https://711kc.com/lottery/PL3KJH",game:"pl3"},
+ ydniu_fc3d:{name:"一定牛",source:"https://www.ydniu.com/",game:"fc3d"},
+ ydniu_pl3:{name:"一定牛",source:"https://www.ydniu.com/",game:"pl3"},
+ lecai_fc3d:{name:"乐彩网",source:"https://3dx.17500.cn/",game:"fc3d"},
+ lecai_pl3:{name:"乐彩网",source:"https://www.17500.cn/kj/list-pl3.html",game:"pl3"}
+};
+const safeDigits=(x,n=3)=>typeof x==="string"&&new RegExp("^\\d{"+n+"}$").test(x);
+function getTrials(key){
+ const meta=trialSources[key],legacy=key==="pinble_fc3d"?publishedSimulation:null;
+ const feed=publishedSimulation?.feeds?.[key]||legacy||{};
+ const rows=(Array.isArray(feed.draws)?feed.draws:[]).filter(r=>safeDigits(r.issue,7)&&safeDigits(r.num)).map(r=>({issue:r.issue,num:r.num,watch:safeDigits(r.watch)?r.watch:null,gold:safeDigits(r.gold,1)?r.gold:null,correspond:safeDigits(r.correspond)?r.correspond:null})).sort((a,b)=>b.issue.localeCompare(a.issue));
+ return {...meta,rows,status:feed.status||"unavailable",checkedAt:typeof feed.checkedAt==="string"?feed.checkedAt:""};
+}
+function trialWaiting(game,issue){
+ const latest=game==="fc3d"?draws[0]:publishedPl3?.draws?.[0];if(!latest||!latest.date)return false;
+ const now=new Date(),today=new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Shanghai",year:"numeric",month:"2-digit",day:"2-digit"}).format(now);
+ const time=new Intl.DateTimeFormat("en-GB",{timeZone:"Asia/Shanghai",hour:"2-digit",minute:"2-digit",hour12:false}).format(now);
+ return latest.date<today&&time>="17:00"&&issue<=latest.issue;
+}
+function renderHomeTrials(){
+ const out=document.getElementById("home-trials-result");if(!out)return;out.replaceChildren();
+ for(const game of ["fc3d","pl3"]){
+  // One coherent provider for each row; don't attach attention code from another provider.
+  const providers=["lecai_"+game,"ydniu_"+game].map(getTrials).filter(f=>f.rows.length);
+  providers.sort((a,b)=>b.rows[0].issue.localeCompare(a.rows[0].issue)||(b.status==="ok")-(a.status==="ok"));
+  const card=document.createElement("div");card.className="home-trial-card";
+  const h=document.createElement("b");h.textContent=game==="fc3d"?"福彩3D":"排列三";card.append(h);
+  if(!providers.length){card.append("暂无已核记录");out.append(card);continue}
+  const f=providers[0],row=f.rows[0],stamp=document.createElement("small");stamp.textContent=f.name+" · "+row.issue+"期"+(f.status!=="ok"?"（缓存）":"")+(trialWaiting(game,row.issue)?" · 今日待确认":"");card.append(stamp);
+  const nums=document.createElement("span");nums.textContent="试机 "+row.num+"  /  关注 "+(row.watch||"未提供");card.append(nums);out.append(card)
+ }
+}
 function renderSimulation(){
  const status=document.getElementById("simulation-status"),out=document.getElementById("simulation-results");if(!status||!out)return;
- out.innerHTML="";
- if(!publishedSimulation?.draws?.length){status.textContent="第三方数据暂不可用；未生成或填充虚构号码。";return}
- const rows=publishedSimulation.draws.filter(r=>/^20\d{5}$/.test(r.issue)&&/^\d{3}$/.test(r.num));
- if(!rows.length){status.textContent="模拟号资料格式无法验证。";return}
- status.textContent=(publishedSimulation.status==="ok"?"第三方历史记录":"第三方暂不可用，保留上次资料")+"｜最近记录 "+rows[0].issue+" "+rows[0].num+"｜检查："+(publishedSimulation.checkedAt||"未知")+"（非官方）";
- const sample=rows.slice(0,30),freq=counts(sample.flatMap(r=>digits(r.num)));
- out.innerHTML="<p class='hint'>近"+sample.length+"期模拟号码历史频次（0–9）："+freq.join("、")+"</p><div class='draws'>"+sample.slice(0,12).map(r=>"<div class='draw'><small>"+r.issue+"</small><b>"+r.num+"</b></div>").join("")+"</div>";
+ out.replaceChildren();
+ const title=trialGame==="fc3d"?"福彩3D":"排列三";
+ status.textContent=title+" · 历史模拟号与关注码，按来源独立。未发布号码保持空白。";
+ for(const prefix of ["pinble","ydniu","lecai"]){
+  const key=prefix+"_"+trialGame,f=getTrials(key);
+  const section=document.createElement("section");section.className="trial-source-card";
+  const h=document.createElement("h3");h.textContent=f.name;section.append(h);
+  const info=document.createElement("p");info.className="hint";
+  info.textContent=(f.status==="ok"?"来源同步正常":f.rows.length?"来源当前未确认，显示最近缓存":"来源暂不可用，无已核记录")+(f.checkedAt?"｜最近检查："+f.checkedAt:"");
+  section.append(info);
+  if(f.rows.length){
+   const p=document.createElement("p");p.className="trial-source-current";const r=f.rows[0];
+   p.textContent=r.issue+"期 · 模拟试机号 "+r.num+" · 关注码 "+(r.watch||"该来源未提供")+(trialWaiting(trialGame,r.issue)?" · 今日待确认":"");section.append(p);
+   if(r.gold||r.correspond){const extra=document.createElement("small");extra.textContent="金码 "+(r.gold||"未提供")+" · 对应码 "+(r.correspond||"未提供");section.append(extra)}
+   const details=document.createElement("details"),summary=document.createElement("summary");summary.textContent="查看最近"+Math.min(30,f.rows.length)+"期同源记录";details.append(summary);
+   const table=document.createElement("table");table.className="review-table trial-history";table.innerHTML="<thead><tr><th>期号</th><th>模拟号</th><th>关注码</th></tr></thead><tbody>"+f.rows.slice(0,30).map(x=>"<tr><td>"+x.issue+"</td><td>"+x.num+"</td><td>"+(x.watch||"—")+"</td></tr>").join("")+"</tbody></table>";details.append(table);section.append(details);
+  }
+  const link=document.createElement("a");link.href=f.source;link.target="_blank";link.rel="noopener noreferrer";link.textContent="原始来源";section.append(link);out.append(section)
+ }
+ renderHomeTrials();
+}
+function chooseTrial(game){trialGame=game;for(const k of ["fc3d","pl3"]){const b=document.getElementById("trial-"+k);if(b){b.setAttribute("aria-pressed",String(k===game));b.className=k===game?"":"ghost"}}renderSimulation()}
+document.getElementById("trial-fc3d")?.addEventListener("click",()=>chooseTrial("fc3d"));
+document.getElementById("trial-pl3")?.addEventListener("click",()=>chooseTrial("pl3"));
+document.getElementById("refresh-trials")?.addEventListener("click",refreshExtraData);
+function renderPl3Draw(){
+ const rows=Array.isArray(publishedPl3?.draws)?publishedPl3.draws.filter(r=>safeDigits(r.issue,7)&&safeDigits(r.num)&&/^\d{4}-\d{2}-\d{2}$/.test(r.date)):[],latest=rows[0];
+ const balls=document.getElementById("pl3-balls"),heading=document.getElementById("pl3-latest"),status=document.getElementById("pl3-status"),history=document.getElementById("pl3-history");
+ if(balls){balls.replaceChildren();for(const digit of (latest?.num||"---")){const el=document.createElement("span");el.textContent=digit;balls.append(el)}}
+ if(heading)heading.textContent=latest?latest.issue+"期 · "+latest.date:"等待已核数据";
+ if(status){const labels={ok:"已取得核验记录",waiting_for_confirmation:"新期等待多源核验",waiting_for_today_draw:"今日正式开奖仍待核验",unavailable:"来源暂不可用，保留已核历史"};status.textContent=(labels[publishedPl3?.status]||"等待同步")+"｜实际"+rows.length+"期"+(publishedPl3?.checkedAt?"｜最近检查："+publishedPl3.checkedAt:"")+(Array.isArray(latest?.sources)?"｜核对："+latest.sources.join("、"):"")}
+ if(history)history.innerHTML=rows.slice(0,20).map(r=>"<div class='draw'><small>"+r.issue+"</small><b>"+r.num+"</b></div>").join("");
 }
 async function refreshExtraData(){
  if(extraLoading)return;extraLoading=true;
@@ -41,12 +101,13 @@ async function refreshExtraData(){
    try{const res=await timedFetch(prefix+name+"?ts="+Date.now(),{cache:"no-store"},9000);if(res.ok)return await res.json()}catch{}
   }return null;
  };
- const [review,sim]=await Promise.all([get("recommendations.json"),get("simulations.json")]);
+ const [review,sim,pl3]=await Promise.all([get("recommendations.json"),get("simulations-v2.json"),get("pl3-draws.json")]);
  if(Array.isArray(review?.records)){
   publishedReviews=review.records.filter(r=>/^20\d{5}$/.test(String(r.baseIssue))&&Array.isArray(r.picks)&&r.picks.length===10&&r.picks.every(n=>/^\d{3}$/.test(n)));
  }
- if(sim&&Array.isArray(sim.draws))publishedSimulation=sim;
- renderPublishedReview();renderSimulation();
+ if(sim&&(sim.feeds||Array.isArray(sim.draws)))publishedSimulation=sim;
+ if(pl3&&Array.isArray(pl3.draws))publishedPl3=pl3;
+ renderPublishedReview();renderSimulation();renderPl3Draw();
  }finally{extraLoading=false}
 }
 document.getElementById("chart-window")?.addEventListener("change",renderTrendCharts);
@@ -55,4 +116,4 @@ document.getElementById("copy-shrink")?.addEventListener("click",async()=>{
  try{await navigator.clipboard.writeText(value);msg.textContent="已复制 "+window.lastShrinkMatches.length+" 组。"}
  catch{const field=document.createElement("textarea");field.value=value;field.readOnly=true;msg.replaceChildren(field);field.select();msg.append("请长按复制。")}
 });
-renderTrendCharts();renderPublishedReview();renderSimulation();refreshExtraData();
+renderTrendCharts();renderPublishedReview();renderSimulation();renderHomeTrials();refreshExtraData();
