@@ -20,14 +20,14 @@
       "recordsCount": 5,
       "latestIssue": "2026346"
     },
+    "cwl_official": {
+      "status": "unavailable",
+      "recordsCount": 0
+    },
     "9011": {
       "status": "ok",
       "recordsCount": 30,
       "latestIssue": "2026346"
-    },
-    "cwl_official": {
-      "status": "unavailable",
-      "recordsCount": 0
     },
     "archive": {
       "status": "ok",
@@ -38,11 +38,11 @@
       "status": "unavailable",
       "recordsCount": 0
     },
-    "zhcw": {
+    "8200": {
       "status": "unavailable",
       "recordsCount": 0
     },
-    "8200": {
+    "zhcw": {
       "status": "unavailable",
       "recordsCount": 0
     },
