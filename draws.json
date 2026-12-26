@@ -1,5 +1,5 @@
 {
-  "source": "多源历史数据（9011历史档案、19981独立档案、东方财富网、terry2010公开历史镜像、上海福彩官方历史公告）",
+  "source": "多源历史数据（9011历史档案、19981独立档案、东方财富网、terry2010公开历史镜像）",
   "yiqicaiSourceUrl": "https://www.yiqicai.com/kj/fc3dkj/",
   "yiqicaiSourceStatus": "unavailable",
   "yiqicaiRecordsCount": 0,
@@ -19,19 +19,19 @@
       "status": "unavailable",
       "recordsCount": 0
     },
+    "9011": {
+      "status": "ok",
+      "recordsCount": 30,
+      "latestIssue": "2026346"
+    },
     "archive": {
       "status": "ok",
       "recordsCount": 30,
       "latestIssue": "2026346"
     },
-    "shanghai_official": {
+    "eastmoney": {
       "status": "ok",
-      "recordsCount": 100,
-      "latestIssue": "2026346"
-    },
-    "9011": {
-      "status": "ok",
-      "recordsCount": 30,
+      "recordsCount": 5,
       "latestIssue": "2026346"
     },
     "yiqicai": {
@@ -42,12 +42,11 @@
       "status": "unavailable",
       "recordsCount": 0
     },
-    "eastmoney": {
-      "status": "ok",
-      "recordsCount": 5,
-      "latestIssue": "2026346"
-    },
     "8200": {
+      "status": "unavailable",
+      "recordsCount": 0
+    },
+    "shanghai_official": {
       "status": "unavailable",
       "recordsCount": 0
     }
@@ -61,9 +60,8 @@
     {
       "issue": "2026346",
       "sources": [
-        "archive",
-        "shanghai_official",
         "9011",
+        "archive",
         "eastmoney"
       ]
     },
@@ -71,9 +69,8 @@
       "issue": "2026345",
       "sources": [
         "primary",
-        "archive",
-        "shanghai_official",
         "9011",
+        "archive",
         "eastmoney"
       ]
     },
@@ -81,9 +78,8 @@
       "issue": "2026344",
       "sources": [
         "primary",
-        "archive",
-        "shanghai_official",
         "9011",
+        "archive",
         "eastmoney"
       ]
     },
@@ -91,9 +87,8 @@
       "issue": "2026343",
       "sources": [
         "primary",
-        "archive",
-        "shanghai_official",
         "9011",
+        "archive",
         "eastmoney"
       ]
     },
@@ -101,9 +96,8 @@
       "issue": "2026342",
       "sources": [
         "primary",
-        "archive",
-        "shanghai_official",
         "9011",
+        "archive",
         "eastmoney"
       ]
     }
@@ -5113,5 +5107,5 @@
       "date": "2024-02-29"
     }
   ],
-  "shanghaiSourceStatus": "ok"
+  "shanghaiSourceStatus": "unavailable"
 }
