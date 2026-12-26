@@ -33,9 +33,10 @@
       "status": "unavailable",
       "recordsCount": 0
     },
-    "zhcw": {
-      "status": "unavailable",
-      "recordsCount": 0
+    "shanghai_official": {
+      "status": "ok",
+      "recordsCount": 100,
+      "latestIssue": "2026345"
     },
     "9011": {
       "status": "ok",
@@ -46,10 +47,9 @@
       "status": "unavailable",
       "recordsCount": 0
     },
-    "shanghai_official": {
-      "status": "ok",
-      "recordsCount": 100,
-      "latestIssue": "2026345"
+    "zhcw": {
+      "status": "unavailable",
+      "recordsCount": 0
     }
   },
   "officialArticleUrl": "https://www.cwl.gov.cn/ygkj/wqkjgg/fc3d/",
@@ -64,8 +64,8 @@
         "primary",
         "archive",
         "eastmoney",
-        "9011",
-        "shanghai_official"
+        "shanghai_official",
+        "9011"
       ]
     },
     {
@@ -74,8 +74,8 @@
         "primary",
         "archive",
         "eastmoney",
-        "9011",
-        "shanghai_official"
+        "shanghai_official",
+        "9011"
       ]
     },
     {
@@ -84,8 +84,8 @@
         "primary",
         "archive",
         "eastmoney",
-        "9011",
-        "shanghai_official"
+        "shanghai_official",
+        "9011"
       ]
     },
     {
@@ -94,8 +94,8 @@
         "primary",
         "archive",
         "eastmoney",
-        "9011",
-        "shanghai_official"
+        "shanghai_official",
+        "9011"
       ]
     },
     {
@@ -104,8 +104,8 @@
         "primary",
         "archive",
         "eastmoney",
-        "9011",
-        "shanghai_official"
+        "shanghai_official",
+        "9011"
       ]
     }
   ],
