@@ -1,26 +1,31 @@
-const CACHE_NAME = "fc3d-shell-v19";
-const SHELL = ["./", "./index.html", "./style.css?v=40", "./app.js?v=46", "./advanced.js?v=11", "./smart-dan.js?v=4", "./wuxing-double-fly.js?v=2", "./strategy-lab.js?v=2", "./manifest.webmanifest", "./icon.svg"];
+const CACHE_NAME = "fc3d-shell-v20";
+const SHELL = ["./", "./index.html", "./style.css?v=41", "./app.js?v=50", "./advanced.js?v=12", "./smart-dan.js?v=5", "./wuxing-double-fly.js?v=2", "./analytics-extra.js?v=1", "./manifest.webmanifest", "./icon.svg"];
 self.addEventListener("install", event => {
-  event.waitUntil(caches.open(CACHE_NAME).then(cache => cache.addAll(SHELL)).then(() => self.skipWaiting()));
+ event.waitUntil(caches.open(CACHE_NAME).then(cache => Promise.allSettled(SHELL.map(url=>cache.add(url)))).then(()=>self.skipWaiting()));
 });
 self.addEventListener("activate", event => {
-  event.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(key => key !== CACHE_NAME).map(key => caches.delete(key)))).then(() => self.clients.claim()));
+ event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(key=>key.startsWith("fc3d-shell-")&&key!==CACHE_NAME).map(key=>caches.delete(key)))).then(()=>self.clients.claim()));
 });
 self.addEventListener("fetch", event => {
-  const request = event.request;
-  const url = new URL(request.url);
-  if (request.method !== "GET" || url.origin !== self.location.origin) return;
-  const isData = url.pathname.endsWith("/draws.json") || url.pathname.endsWith("/sync-status.json");
-  const isPage = request.mode === "navigate" || url.pathname.endsWith(".html") || url.pathname.endsWith("/");
-  if (isData || isPage) {
-    event.respondWith(fetch(request, {cache:"no-store"}).then(response => {
-      if (response.ok) caches.open(CACHE_NAME).then(cache => cache.put(request, response.clone()));
-      return response;
-    }).catch(() => caches.match(request).then(cached => cached || caches.match("./index.html"))));
-    return;
-  }
-  event.respondWith(caches.match(request).then(cached => cached || fetch(request).then(response => {
-    if (response.ok) caches.open(CACHE_NAME).then(cache => cache.put(request, response.clone()));
-    return response;
-  })));
+ const req=event.request,url=new URL(req.url);
+ if(req.method!=="GET"||url.origin!==self.location.origin)return;
+ const data=/\/(draws|sync-status|recommendations|simulations)\.json$/.test(url.pathname);
+ const page=req.mode==="navigate"||url.pathname.endsWith(".html")||url.pathname.endsWith("/");
+ if(data||page){
+  const key=data?url.origin+url.pathname:req;
+  event.respondWith(fetch(req,{cache:"no-store"}).then(response=>{
+   if(response.ok)caches.open(CACHE_NAME).then(cache=>cache.put(key,response.clone()));
+   return response;
+  }).catch(async()=>{
+   const previous=await caches.match(key);
+   if(previous&&!data)return previous;
+   if(!data)return (await caches.match("./index.html"))||Response.error();
+   // API outage must be visible; application owns and labels its verified cache.
+   return new Response(JSON.stringify({error:"当前无法联网获取数据"}),{status:503,headers:{"Content-Type":"application/json"}});
+  }));
+  return;
+ }
+ event.respondWith(caches.match(req).then(cached=>cached||fetch(req).then(response=>{
+  if(response.ok)caches.open(CACHE_NAME).then(cache=>cache.put(req,response.clone()));return response;
+ })));
 });
