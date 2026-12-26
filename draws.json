@@ -15,6 +15,21 @@
       "recordsCount": 7852,
       "latestIssue": "2026345"
     },
+    "eastmoney": {
+      "status": "ok",
+      "recordsCount": 5,
+      "latestIssue": "2026346"
+    },
+    "shanghai_official": {
+      "status": "ok",
+      "recordsCount": 100,
+      "latestIssue": "2026346"
+    },
+    "9011": {
+      "status": "ok",
+      "recordsCount": 30,
+      "latestIssue": "2026346"
+    },
     "cwl_official": {
       "status": "unavailable",
       "recordsCount": 0
@@ -24,32 +39,17 @@
       "recordsCount": 30,
       "latestIssue": "2026346"
     },
-    "eastmoney": {
-      "status": "ok",
-      "recordsCount": 5,
-      "latestIssue": "2026346"
-    },
-    "yiqicai": {
+    "zhcw": {
       "status": "unavailable",
       "recordsCount": 0
     },
-    "9011": {
-      "status": "ok",
-      "recordsCount": 30,
-      "latestIssue": "2026346"
-    },
-    "zhcw": {
+    "yiqicai": {
       "status": "unavailable",
       "recordsCount": 0
     },
     "8200": {
       "status": "unavailable",
       "recordsCount": 0
-    },
-    "shanghai_official": {
-      "status": "ok",
-      "recordsCount": 100,
-      "latestIssue": "2026346"
     }
   },
   "officialArticleUrl": "https://www.cwl.gov.cn/ygkj/wqkjgg/fc3d/",
@@ -61,50 +61,50 @@
     {
       "issue": "2026346",
       "sources": [
-        "archive",
         "eastmoney",
+        "shanghai_official",
         "9011",
-        "shanghai_official"
+        "archive"
       ]
     },
     {
       "issue": "2026345",
       "sources": [
         "primary",
-        "archive",
         "eastmoney",
+        "shanghai_official",
         "9011",
-        "shanghai_official"
+        "archive"
       ]
     },
     {
       "issue": "2026344",
       "sources": [
         "primary",
-        "archive",
         "eastmoney",
+        "shanghai_official",
         "9011",
-        "shanghai_official"
+        "archive"
       ]
     },
     {
       "issue": "2026343",
       "sources": [
         "primary",
-        "archive",
         "eastmoney",
+        "shanghai_official",
         "9011",
-        "shanghai_official"
+        "archive"
       ]
     },
     {
       "issue": "2026342",
       "sources": [
         "primary",
-        "archive",
         "eastmoney",
+        "shanghai_official",
         "9011",
-        "shanghai_official"
+        "archive"
       ]
     }
   ],
