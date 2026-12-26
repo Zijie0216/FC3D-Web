@@ -9,6 +9,7 @@ OFFICIAL_SHANGHAI="https://www.shsportslottery.com/pl3/kjgg.html"
 SPORTTERY="https://webapi.sporttery.cn/gateway/lottery/getHistoryPageListV1.qry?gameNo=35&provinceId=0&pageSize=100&isVerify=1&pageNo=1"
 LECAI="https://www.17500.cn/kj/list-pl3.html"
 HISTORY="https://www.futifenxi.com/pls/history"
+YDNIU_HISTORY="https://www.ydniu.com/open/pl3-100.html"
 def normal(issue,date,num):
  issue, date=str(issue),str(date)[:10];num=re.sub(r"\s+","",str(num))
  if not re.fullmatch(r"20\d{2}-\d{2}-\d{2}",date):return None
@@ -37,6 +38,17 @@ def parse_date_first(text):
   row=normal(issue,date,num)
   if row:rows.append(row)
  if not rows:raise ValueError("No independent PL3 results")
+ return rows
+
+def parse_ydniu_draws(text):
+ # This is the official-result history column, not Yidiniu's separate trial history.
+ # Require a date, weekday, three winning digits, and a result-type marker.
+ rows=[]
+ pattern=r"(20\d{5}|\d{5})\s*期?\s+(20\d{2}-\d{2}-\d{2})\s*(?:日\s*)?星期[一二三四五六日天]\s+(\d\s*\d\s*\d)\s+(?:组六|组三|豹子|组6|组3)(?=\s|$)"
+ for issue,date,num in re.findall(pattern,text):
+  row=normal(issue,date,num)
+  if row:rows.append(row)
+ if not rows:raise ValueError("No Yidiniu PL3 winning-result history")
  return rows
 
 def parse_sporttery(payload):
@@ -92,9 +104,10 @@ def refresh(now=None,path="pl3-draws.json"):
  try:cache=json.loads(Path(path).read_text())
  except (OSError,ValueError):cache={}
  tasks={"官方甘肃体彩网":lambda:parse_gansu(read_public(OFFICIAL_GANSU)),"官方上海体彩网":lambda:parse_shanghai(read_public(OFFICIAL_SHANGHAI)),"官方中国体彩网":fetch_sporttery,
-        "乐彩网公开历史":lambda:parse_date_first(read_public(LECAI)),"聊彩公开历史":lambda:parse_date_first(read_public(HISTORY))}
+        "乐彩网公开历史":lambda:parse_date_first(read_public(LECAI)),"聊彩公开历史":lambda:parse_date_first(read_public(HISTORY)),
+        "一定牛正式开奖历史":lambda:parse_ydniu_draws(read_public(YDNIU_HISTORY))}
  data={}
- with ThreadPoolExecutor(max_workers=5) as ex:
+ with ThreadPoolExecutor(max_workers=6) as ex:
   futures={ex.submit(fn):n for n,fn in tasks.items()}
   for f in as_completed(futures):
    name=futures[f]
