@@ -19,6 +19,11 @@
       "status": "unavailable",
       "recordsCount": 0
     },
+    "9011": {
+      "status": "ok",
+      "recordsCount": 30,
+      "latestIssue": "2026345"
+    },
     "archive": {
       "status": "ok",
       "recordsCount": 30,
@@ -27,6 +32,11 @@
     "eastmoney": {
       "status": "ok",
       "recordsCount": 5,
+      "latestIssue": "2026345"
+    },
+    "shanghai_official": {
+      "status": "ok",
+      "recordsCount": 100,
       "latestIssue": "2026345"
     },
     "yiqicai": {
@@ -40,16 +50,6 @@
     "8200": {
       "status": "unavailable",
       "recordsCount": 0
-    },
-    "9011": {
-      "status": "ok",
-      "recordsCount": 30,
-      "latestIssue": "2026345"
-    },
-    "shanghai_official": {
-      "status": "ok",
-      "recordsCount": 100,
-      "latestIssue": "2026345"
     }
   },
   "officialArticleUrl": "https://www.cwl.gov.cn/ygkj/wqkjgg/fc3d/",
@@ -62,9 +62,9 @@
       "issue": "2026345",
       "sources": [
         "primary",
+        "9011",
         "archive",
         "eastmoney",
-        "9011",
         "shanghai_official"
       ]
     },
@@ -72,9 +72,9 @@
       "issue": "2026344",
       "sources": [
         "primary",
+        "9011",
         "archive",
         "eastmoney",
-        "9011",
         "shanghai_official"
       ]
     },
@@ -82,9 +82,9 @@
       "issue": "2026343",
       "sources": [
         "primary",
+        "9011",
         "archive",
         "eastmoney",
-        "9011",
         "shanghai_official"
       ]
     },
@@ -92,9 +92,9 @@
       "issue": "2026342",
       "sources": [
         "primary",
+        "9011",
         "archive",
         "eastmoney",
-        "9011",
         "shanghai_official"
       ]
     },
@@ -102,9 +102,9 @@
       "issue": "2026341",
       "sources": [
         "primary",
+        "9011",
         "archive",
         "eastmoney",
-        "9011",
         "shanghai_official"
       ]
     }
