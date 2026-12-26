@@ -1,5 +1,5 @@
 {
-  "checkedAt": "2026-12-27T00:50:23+08:00",
+  "checkedAt": "2026-12-27T00:51:23+08:00",
   "nextCheckAt": "2026-12-27T00:55:00+08:00",
   "latestIssue": "2026346",
   "latestConfirmedIssue": "2026346",
@@ -36,7 +36,7 @@
       "status": "unavailable",
       "recordsCount": 0
     },
-    "archive": {
+    "9011": {
       "status": "ok",
       "recordsCount": 30,
       "latestIssue": "2026346"
@@ -46,14 +46,14 @@
       "recordsCount": 100,
       "latestIssue": "2026346"
     },
-    "yiqicai": {
-      "status": "unavailable",
-      "recordsCount": 0
-    },
-    "9011": {
+    "archive": {
       "status": "ok",
       "recordsCount": 30,
       "latestIssue": "2026346"
+    },
+    "yiqicai": {
+      "status": "unavailable",
+      "recordsCount": 0
     },
     "zhcw": {
       "status": "unavailable",
