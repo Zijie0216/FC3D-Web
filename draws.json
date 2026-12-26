@@ -15,12 +15,16 @@
       "recordsCount": 7852,
       "latestIssue": "2026345"
     },
-    "eastmoney": {
+    "cwl_official": {
+      "status": "unavailable",
+      "recordsCount": 0
+    },
+    "archive": {
       "status": "ok",
-      "recordsCount": 5,
+      "recordsCount": 30,
       "latestIssue": "2026345"
     },
-    "cwl_official": {
+    "yiqicai": {
       "status": "unavailable",
       "recordsCount": 0
     },
@@ -29,19 +33,15 @@
       "recordsCount": 100,
       "latestIssue": "2026345"
     },
-    "archive": {
-      "status": "ok",
-      "recordsCount": 30,
-      "latestIssue": "2026345"
-    },
     "9011": {
       "status": "ok",
       "recordsCount": 30,
       "latestIssue": "2026345"
     },
-    "yiqicai": {
-      "status": "unavailable",
-      "recordsCount": 0
+    "eastmoney": {
+      "status": "ok",
+      "recordsCount": 5,
+      "latestIssue": "2026345"
     },
     "8200": {
       "status": "unavailable",
@@ -62,50 +62,50 @@
       "issue": "2026345",
       "sources": [
         "primary",
-        "eastmoney",
-        "shanghai_official",
         "archive",
-        "9011"
+        "shanghai_official",
+        "9011",
+        "eastmoney"
       ]
     },
     {
       "issue": "2026344",
       "sources": [
         "primary",
-        "eastmoney",
-        "shanghai_official",
         "archive",
-        "9011"
+        "shanghai_official",
+        "9011",
+        "eastmoney"
       ]
     },
     {
       "issue": "2026343",
       "sources": [
         "primary",
-        "eastmoney",
-        "shanghai_official",
         "archive",
-        "9011"
+        "shanghai_official",
+        "9011",
+        "eastmoney"
       ]
     },
     {
       "issue": "2026342",
       "sources": [
         "primary",
-        "eastmoney",
-        "shanghai_official",
         "archive",
-        "9011"
+        "shanghai_official",
+        "9011",
+        "eastmoney"
       ]
     },
     {
       "issue": "2026341",
       "sources": [
         "primary",
-        "eastmoney",
-        "shanghai_official",
         "archive",
-        "9011"
+        "shanghai_official",
+        "9011",
+        "eastmoney"
       ]
     }
   ],
