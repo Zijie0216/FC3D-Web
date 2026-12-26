@@ -1,6 +1,6 @@
 {
-  "checkedAt": "2026-12-26T15:49:21+08:00",
-  "nextCheckAt": "2026-12-26T15:50:00+08:00",
+  "checkedAt": "2026-12-26T15:53:24+08:00",
+  "nextCheckAt": "2026-12-26T15:55:00+08:00",
   "latestIssue": "2026345",
   "latestConfirmedIssue": "2026345",
   "pendingIssue": null,
@@ -15,11 +15,12 @@
     "9011历史档案",
     "19981独立档案",
     "东方财富网",
-    "terry2010公开历史镜像"
+    "terry2010公开历史镜像",
+    "上海福彩官方历史公告"
   ],
   "officialSourceStatus": "unavailable",
   "officialRecordsCount": 0,
-  "shanghaiSourceStatus": "unavailable",
+  "shanghaiSourceStatus": "ok",
   "sourceDiagnostics": {
     "primary": {
       "status": "ok",
@@ -30,17 +31,25 @@
       "status": "unavailable",
       "recordsCount": 0
     },
+    "archive": {
+      "status": "ok",
+      "recordsCount": 30,
+      "latestIssue": "2026345"
+    },
     "eastmoney": {
       "status": "ok",
       "recordsCount": 5,
       "latestIssue": "2026345"
     },
-    "9011": {
-      "status": "ok",
-      "recordsCount": 30,
-      "latestIssue": "2026345"
+    "yiqicai": {
+      "status": "unavailable",
+      "recordsCount": 0
     },
-    "archive": {
+    "8200": {
+      "status": "unavailable",
+      "recordsCount": 0
+    },
+    "9011": {
       "status": "ok",
       "recordsCount": 30,
       "latestIssue": "2026345"
@@ -49,17 +58,10 @@
       "status": "unavailable",
       "recordsCount": 0
     },
-    "8200": {
-      "status": "unavailable",
-      "recordsCount": 0
-    },
-    "yiqicai": {
-      "status": "unavailable",
-      "recordsCount": 0
-    },
     "shanghai_official": {
-      "status": "unavailable",
-      "recordsCount": 0
+      "status": "ok",
+      "recordsCount": 100,
+      "latestIssue": "2026345"
     }
   },
   "officialArticleUrl": "https://www.cwl.gov.cn/ygkj/wqkjgg/fc3d/",
