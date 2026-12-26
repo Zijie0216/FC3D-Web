@@ -4,9 +4,6 @@ on:
     branches: [main]
     paths:
       - "sync.py"
-      - "index.html"
-      - "*.js"
-      - "style.css"
       - "test_sync.py"
       - ".github/workflows/sync.yml"
   schedule:
@@ -29,6 +26,9 @@ jobs:
     timeout-minutes: 8
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: main # Read latest archive after queued runs, not an outdated trigger snapshot.
+          fetch-depth: 0
       - uses: actions/setup-python@v5
         with:
           python-version: "3.x"
