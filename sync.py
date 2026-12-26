@@ -7,13 +7,19 @@ import urllib.request
 from datetime import datetime, timezone, timedelta
 from html.parser import HTMLParser
 from pathlib import Path
+from concurrent.futures import ThreadPoolExecutor, as_completed
+from collections import Counter
+import math
 
 MIRROR_URL = "https://raw.githubusercontent.com/terry2010/china-lottery-caipiao-data/main/data/sd.json"
 CHECK_URL = "https://www.19981.com/tools/lottery/fc3d/history"
 EASTMONEY_URL = "https://caipiao.eastmoney.com/Result/Category/fc3d?id=2014171&type=fc3d"
 CWL_HOME_URL = "https://www.cwl.gov.cn/ygkj/wqkjgg/fc3d/"
 CWL_API_URL = "https://www.cwl.gov.cn/cwl_admin/front/cwlkj/search/kjxx/findDrawNotice?name=3d&issueCount=&issueStart=&issueEnd=&dayStart=&dayEnd=&pageNo=1&pageSize=100&week=&systemType=PC"
-CWL_ARTICLE_URL = "https://www.cwl.gov.cn/html5/c/2026/12/19/676991.shtml"
+CWL_ARTICLE_URL = CWL_HOME_URL
+SHANGHAI_URL = "https://www.swlc.net.cn/lottery/3d.html?view=previous&limit=100"
+SIMULATION_URL = "https://711kc.com/lottery/FC3DKJH"
+HISTORY_LIMIT = 1000
 UA = "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 Chrome/131 Safari/537.36 FC3DHistorySync/2.0"
 
 def get(url):
@@ -278,173 +284,185 @@ def parse_cwl_official():
         raise RuntimeError("CWL official API returned no valid FC3D draws.")
     return result
 
-primary = parse_primary()
-archive = parse_archive()
-eastmoney = parse_eastmoney()
-sources = {"primary": primary, "archive": archive, "eastmoney": eastmoney}
-try:
-    yiqicai = parse_yiqicai()
-    sources["yiqicai"] = yiqicai
-    latest_yiqicai = next(iter(yiqicai.values()))
-    print(f"Yiqicai: latest {latest_yiqicai['issue']} {latest_yiqicai['num']} ({latest_yiqicai['date']}).")
-except Exception as exc:
-    print(f"WARNING: Yiqicai temporarily unavailable: {exc}")
-    yiqicai = {}
-try:
-    archive_8200 = parse_8200()
-    sources["8200"] = archive_8200
-    print(f"8200 independent history: parsed {len(archive_8200)} draws; latest {max(archive_8200)}.")
-except Exception as exc:
-    print(f"WARNING: 8200 history temporarily unavailable: {exc}")
-    archive_8200 = {}
-try:
-    archive_9011 = parse_9011()
-    sources["9011"] = archive_9011
-    print(f"9011 independent history: parsed {len(archive_9011)} draws; latest {max(archive_9011)}.")
-except Exception as exc:
-    print(f"WARNING: 9011 history temporarily unavailable: {exc}")
-    archive_9011 = {}
-try:
-    zhcw = parse_zhcw()
-    sources["zhcw"] = zhcw
-    print(f"Zhongcai JSON API: parsed {len(zhcw)} draws; latest {max(zhcw)}.")
-except Exception as exc:
-    print(f"WARNING: Zhongcai JSON API temporarily unavailable: {exc}")
-    zhcw = {}
-try:
-    cwl_official = parse_cwl_official()
-    sources["cwl_official"] = cwl_official
-    print(f"CWL official API: parsed {len(cwl_official)} draws; latest {max(cwl_official)}.")
-except Exception as exc:
-    print(f"WARNING: CWL official API temporarily unavailable: {exc}")
-    cwl_official = {}
+def parse_shanghai():
+    """Shanghai Welfare Lottery official public history table."""
+    content = html_text(SHANGHAI_URL)
+    pattern = re.compile(r"(20\d{5})\s+(20\d{2}-\d{2}-\d{2})\s*[（(][一二三四五六日][）)]\s+([0-9]\s*[0-9]\s*[0-9])(?!\d)")
+    result = {}
+    for issue, date, number in pattern.findall(content):
+        result[issue] = {"issue": issue, "num": re.sub(r"\s+", "", number), "date": date}
+    if len(result) < 5:
+        raise RuntimeError(f"Shanghai official table returned only {len(result)} parseable draws")
+    return result
 
-# Merge available history, but do not let an unconfirmed newest issue block publication.
-by_issue = {}
-for source_name, records in sources.items():
-    for issue, draw in records.items():
-        by_issue.setdefault(issue, []).append((source_name, draw))
+def read_json(path, default):
+    try:
+        return json.loads(Path(path).read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return default
 
-confirmed = {}
-pending = []
-for issue, entries in by_issue.items():
-    variants = {}
-    for source_name, draw in entries:
-        key = (draw["num"], draw["date"])
-        variants.setdefault(key, []).append(source_name)
-    winners = [(key, names) for key, names in variants.items() if len(names) >= 2]
-    if len(winners) > 1:
-        raise RuntimeError(f"Multiple conflicting majorities for {issue}: {winners}")
-    if winners:
-        (number, date), agreeing = winners[0]
-        confirmed[issue] = {"issue": issue, "num": number, "date": date}
-    else:
-        pending.append({
-            "issue": issue,
-            "candidates": [
-                {"number": draw["num"], "date": draw["date"], "sources": [source_name]}
-                for source_name, draw in entries
-            ],
-        })
+def write_json(path, payload):
+    Path(path).write_text(json.dumps(payload, ensure_ascii=False, indent=2)+"\n", encoding="utf-8")
 
-if not confirmed:
-    raise RuntimeError("No draws have two-source confirmation; refusing to publish.")
+def normalize_records(records, now):
+    out = {}
+    for key, row in records.items():
+        if not isinstance(row, dict): continue
+        issue, number, date = (str(row.get(k, "")) for k in ("issue","num","date"))
+        if re.fullmatch(r"20\d{5}", issue) and re.fullmatch(r"\d{3}", number) and re.fullmatch(r"20\d{2}-\d{2}-\d{2}", date) and date <= now.date().isoformat() and issue[:4] == date[:4]:
+            out[issue] = {"issue":issue,"num":number,"date":date}
+    return out
 
-latest_confirmed_issue = max(confirmed)
-# Keep older one-source history for depth, but exclude unconfirmed records newer than
-# the latest confirmed issue so a premature scrape cannot become an official draw.
-merged = {}
-for issue, entries in by_issue.items():
-    if issue > latest_confirmed_issue:
-        continue
-    if issue in confirmed:
-        merged[issue] = confirmed[issue]
-    elif len(entries) == 1:
-        merged[issue] = entries[0][1]
-    else:
-        variants = {(d["num"], d["date"]) for _, d in entries}
-        if len(variants) == 1:
-            merged[issue] = entries[0][1]
+def next_period(previous, target):
+    # A new year may reset its issue number to 001. Within a year no gaps permitted.
+    return (target[:4] == previous[:4] and int(target) == int(previous)+1) or (int(target[:4]) == int(previous[:4])+1 and target.endswith("001"))
 
-ordered = sorted(merged.values(), key=lambda x: x["issue"], reverse=True)
-if len(ordered) < 100:
-    raise RuntimeError(f"Only {len(ordered)} safe merged records; refusing to publish.")
+def latest_contiguous(rows, limit=HISTORY_LIMIT):
+    kept=[]
+    for row in rows:
+        if kept and not next_period(row["issue"], kept[-1]["issue"]):
+            break
+        kept.append(row)
+        if len(kept)==limit: break
+    return kept
 
-verified = []
-for draw in ordered[:5]:
-    agreeing = [
-        name for name, records in sources.items()
-        if draw["issue"] in records
-        and records[draw["issue"]]["num"] == draw["num"]
-        and records[draw["issue"]]["date"] == draw["date"]
-    ]
-    if len(agreeing) < 2:
-        raise RuntimeError(f"Published history contains an unverified recent draw {draw['issue']}: {agreeing}")
-    verified.append({"issue": draw["issue"], "sources": agreeing})
+def daily_picks(rows):
+    """Exact mirror of app.js rankDailyPicks; score is ranking only, not probability."""
+    rows = rows[:100]
+    weights = [0.5,0.3,0.2]
+    wins=[rows[:10],rows[:30],rows]
+    pos=[[Counter(int(r["num"][k]) for r in w) for k in range(3)] for w in wins]
+    over=[Counter(int(d) for r in w for d in r["num"]) for w in wins]
+    digit=lambda k,d: sum(weights[j]*pos[j][k][d]/len(wins[j]) for j in range(3))
+    ranked=[]
+    # Match JS operations to avoid unstable floating-point ties.
+    for i in range(1000):
+        s=f"{i:03d}"; ds=list(map(int,s))
+        position=sum(digit(k,d) for k,d in enumerate(ds))/3
+        overall=sum(0.65*over[1][d]/(3*len(wins[1]))+0.35*over[2][d]/(3*len(wins[2])) for d in ds)/3
+        ranked.append((s,position*0.8+overall*0.2))
+    return [s for s,_ in sorted(ranked,key=lambda x:(-round(x[1],12),x[0]))[:10]]
 
-now = datetime.now(timezone(timedelta(hours=8)))
-pending_newer = any(p["issue"] > latest_confirmed_issue for p in pending)
-# 福彩3D通常在北京时间21:15开奖，给数据源留出15分钟发布缓冲。
-today_draw_missing = now.time() >= datetime.strptime("21:30", "%H:%M").time() and ordered[0]["date"] < now.date().isoformat()
-sync_state = "waiting_for_confirmation" if pending_newer else ("waiting_for_today_draw" if today_draw_missing else "ok")
-payload = {
-    "source": "多源联合历史数据（" + ("含一起彩、" if yiqicai else "") + ("含中彩网数据接口、" if zhcw else "") + ("含中国福彩网官方接口、" if cwl_official else "") + "公开镜像、独立档案、东方财富网）",
-    "yiqicaiSourceUrl": "https://www.yiqicai.com/kj/fc3dkj/",
-    "yiqicaiSourceStatus": "ok" if yiqicai else "unavailable",
-    "yiqicaiRecordsCount": len(yiqicai),
-    "zhcwSourceUrl": "https://jc.zhcw.com/port/client_json.php",
-    "zhcwSourceStatus": "ok" if zhcw else "unavailable",
-    "zhcwRecordsCount": len(zhcw),
-    "officialSourceUrl": CWL_API_URL,
-    "officialSourceStatus": "ok" if cwl_official else "unavailable",
-    "officialRecordsCount": len(cwl_official),
-    "sourceDiagnostics": {
-        name: {
-            "status": "ok" if records else "unavailable",
-            "recordsCount": len(records),
-            "latestIssue": max(records) if records else None,
-        }
-        for name, records in sources.items()
-    },
-    "officialArticleUrl": CWL_ARTICLE_URL,
-    "sourceUrl": MIRROR_URL,
-    "verificationSource": ("中彩网接口 + " if zhcw else "") + ("中国福彩网官方接口 + " if cwl_official else "") + "独立历史档案 + 东方财富网",
-    "verificationUrl": EASTMONEY_URL,
-    "verification": "最近5期至少由两个独立来源交叉核验；未确认的新期仅标记待核验",
-    "verifiedLatest": verified,
-    "pendingDraws": [p for p in pending if p["issue"] > latest_confirmed_issue],
-    "updatedAt": now.isoformat(timespec="seconds"),
-    "count": 100,
-    "draws": ordered[:100],
-}
-Path("draws.json").write_text(json.dumps(payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-next_check = now.replace(second=0, microsecond=0) + timedelta(minutes=5 - now.minute % 5)
-status_payload = {
-    "checkedAt": now.isoformat(timespec="seconds"),
-    "nextCheckAt": next_check.isoformat(timespec="seconds"),
-    "latestIssue": ordered[0]["issue"],
-    "latestConfirmedIssue": latest_confirmed_issue,
-    "pendingIssue": max((p["issue"] for p in pending if p["issue"] > latest_confirmed_issue), default=None),
-    "pendingDraws": [p for p in pending if p["issue"] > latest_confirmed_issue],
-    "status": sync_state,
-    "latestDrawDate": ordered[0]["date"],
-    "latestNumber": ordered[0]["num"],
-    "count": 100,
-    "verifiedLatestCount": len(verified),
-    "schedule": "每日北京时间21:35执行开奖数据同步并刷新AI推荐；GitHub Actions每5分钟检查补偿；网页每1分钟拉取；失败自动重试3次",
-    "sources": (["中彩网 JSON 接口"] if zhcw else []) + (["中国福彩网官方开奖接口"] if cwl_official else []) + ["terry2010公开历史镜像", "19981独立历史档案", "东方财富网开奖页"],
-    "officialSourceStatus": "ok" if cwl_official else "unavailable",
-    "officialRecordsCount": len(cwl_official),
-    "sourceDiagnostics": {
-        name: {
-            "status": "ok" if records else "unavailable",
-            "recordsCount": len(records),
-            "latestIssue": max(records) if records else None,
-        }
-        for name, records in sources.items()
-    },
-    "officialArticleUrl": CWL_ARTICLE_URL,
-    "officialApiUrl": CWL_API_URL,
-}
-Path("sync-status.json").write_text(json.dumps(status_payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-print(f"Published {len(ordered[:100])} records. Latest confirmed: {ordered[0]['issue']} {ordered[0]['num']} ({ordered[0]['date']}). Pending newer issues: {[p['issue'] for p in pending if p['issue'] > latest_confirmed_issue]}. Sync status: {sync_state}")
+def update_recommendations(ordered, state, now):
+    archive=read_json("recommendations.json",{"records":[]})
+    records=archive.get("records",[])
+    if not isinstance(records,list): records=[]
+    by_issue={r["issue"]:r for r in ordered}
+    for record in records:
+        if not record.get("result"):
+            possible=[r for r in ordered if next_period(record.get("baseIssue","0000000"),r["issue"])] if re.fullmatch(r"20\d{5}",str(record.get("baseIssue",""))) else []
+            if possible:
+                r=possible[-1]; record["result"]={"issue":r["issue"],"num":r["num"],"hit":r["num"] in record.get("picks",[])}
+    latest=ordered[0]
+    latest_date=datetime.strptime(latest["date"],"%Y-%m-%d").date()
+    before_event=latest_date==now.date() or (latest_date==now.date()-timedelta(days=1) and now.time()<datetime.strptime("21:15","%H:%M").time())
+    if state=="ok" and before_event and len(ordered)>=100 and not any(r.get("baseIssue")==latest["issue"] for r in records):
+        records.insert(0,{"baseIssue":latest["issue"],"createdAt":now.isoformat(timespec="seconds"),"model":"daily-v41","picks":daily_picks(ordered),"result":None})
+    write_json("recommendations.json",{"records":records[:1000]})
+
+def refresh_simulation(now):
+    """Independent third-party data; unavailable means no fabricated values."""
+    cache=read_json("simulations.json",{"draws":[]})
+    try:
+        req=urllib.request.Request(SIMULATION_URL,headers={"User-Agent":UA,"Accept":"text/html"})
+        with urllib.request.urlopen(req,timeout=15) as response:
+            parser=TextExtractor();parser.feed(response.read().decode("utf-8",errors="replace"))
+        raw=re.sub(r"\s+"," "," ".join(parser.parts))
+        result={}
+        for issue,a,b,c in re.findall(r"17:00\s+(20\d{5})\s+(\d)\s+(\d)\s+(\d)(?!\d)",raw):
+            result[issue]={"issue":issue,"num":a+b+c}
+        if len(result)<10: raise RuntimeError("第三方数据不足10条")
+        prior=cache.get("draws",[])
+        by={r["issue"]:r for r in prior if re.fullmatch(r"20\d{5}",str(r.get("issue",""))) and re.fullmatch(r"\d{3}",str(r.get("num","")))}
+        by.update(result)
+        cache={"source":SIMULATION_URL,"status":"ok","draws":sorted(by.values(),key=lambda r:r["issue"],reverse=True)[:100]}
+    except Exception as exc:
+        print(f"Simulation data unavailable: {exc}")
+        cache["status"]="unavailable"
+    cache["checkedAt"]=now.isoformat(timespec="seconds")
+    write_json("simulations.json",cache)
+
+def synchronize():
+    now=datetime.now(timezone(timedelta(hours=8)))
+    readers={"primary":parse_primary,"archive":parse_archive,"eastmoney":parse_eastmoney,"yiqicai":parse_yiqicai,"8200":parse_8200,"9011":parse_9011,"zhcw":parse_zhcw,"cwl_official":parse_cwl_official,"shanghai_official":parse_shanghai}
+    source_labels={"primary":"terry2010公开历史镜像","archive":"19981独立档案","eastmoney":"东方财富网","yiqicai":"一起彩","8200":"8200历史档案","9011":"9011历史档案","zhcw":"中彩网接口","cwl_official":"中国福彩网官方接口","shanghai_official":"上海福彩官方历史公告"}
+    source_results={}; diagnostics={}
+    with ThreadPoolExecutor(max_workers=len(readers)) as pool:
+        futures={pool.submit(fn):name for name,fn in readers.items()}
+        for future in as_completed(futures):
+            name=futures[future]
+            try:
+                records=normalize_records(future.result(),now)
+                if not records: raise RuntimeError("没有有效记录")
+                source_results[name]=records
+                diagnostics[name]={"status":"ok","recordsCount":len(records),"latestIssue":max(records)}
+                print(f"{name}: {len(records)} valid; latest {max(records)}")
+            except Exception as exc:
+                diagnostics[name]={"status":"unavailable","recordsCount":0}
+                print(f"WARNING: {name} unavailable: {exc}")
+    saved=read_json("draws.json",{})
+    prior=normalize_records({r["issue"]:r for r in saved.get("draws",[]) if isinstance(r,dict) and "issue" in r},now)
+    by_issue={}
+    for name,records in source_results.items():
+        for issue,draw in records.items():
+            by_issue.setdefault(issue,[]).append((name,draw))
+    confirmed={};pending=[]
+    for issue,entries in by_issue.items():
+        variants={}
+        for name,draw in entries:
+            variants.setdefault((draw["num"],draw["date"]),[]).append(name)
+        winners=[(key,names) for key,names in variants.items() if len(names)>=2]
+        if len(winners)==1:
+            (number,date),agreeing=winners[0]
+            confirmed[issue]={"issue":issue,"num":number,"date":date}
+        elif not winners or len(winners)>1:
+            pending.append({"issue":issue,"candidates":[{"number":num,"date":date,"sources":names} for (num,date),names in variants.items()]})
+    # A cached verified issue stays visible during source outages, but never counts as an independent vote.
+    candidate=max(confirmed,default="")
+    prior_latest=max(prior,default="")
+    newest=max(candidate,prior_latest)
+    next_check=now.replace(second=0,microsecond=0)+timedelta(minutes=5-now.minute%5)
+    state="ok"
+    if not newest:
+        raise RuntimeError("No confirmed or previously verified history is available")
+    merged=dict(prior)
+    for issue,entries in by_issue.items():
+        if issue>newest:continue
+        if issue in confirmed:
+            merged[issue]=confirmed[issue]
+        elif issue not in merged and len({(r["num"],r["date"]) for _,r in entries})==1:
+            merged[issue]=entries[0][1]
+    ordered=latest_contiguous(sorted(merged.values(),key=lambda r:r["issue"],reverse=True))
+    if len(ordered)<100 or (prior_latest and ordered[0]["issue"]<prior_latest):
+        ordered=latest_contiguous(sorted(prior.values(),key=lambda r:r["issue"],reverse=True))
+        state="sources_unavailable"
+    if not ordered or len(ordered)<100:raise RuntimeError("No contiguous verified 100-draw history")
+    verified=[]
+    for row in ordered[:5]:
+        names=[name for name,records in source_results.items() if records.get(row["issue"])==row]
+        if len(names)>=2:verified.append({"issue":row["issue"],"sources":names})
+    if len(verified)<5:
+        if not prior: raise RuntimeError("Recent five records are not independently verified")
+        # Do not promote uncertain recent issues; keep original persisted history if available.
+        if prior:
+            ordered=latest_contiguous(sorted(prior.values(),key=lambda r:r["issue"],reverse=True))
+            verified=saved.get("verifiedLatest",[])
+        state="sources_unavailable"
+    latest=ordered[0]
+    pending_newer=[p for p in pending if p["issue"]>latest["issue"]]
+    if state=="ok":
+        if pending_newer:state="waiting_for_confirmation"
+        elif now.time()>=datetime.strptime("21:30","%H:%M").time() and latest["date"]<now.date().isoformat():state="waiting_for_today_draw"
+    names=[source_labels[k] for k in sorted(source_results)]
+    status={"checkedAt":now.isoformat(timespec="seconds"),"nextCheckAt":next_check.isoformat(timespec="seconds"),"latestIssue":latest["issue"],"latestConfirmedIssue":latest["issue"],"pendingIssue":max((p["issue"] for p in pending_newer),default=None),"pendingDraws":pending_newer,"status":state,"latestDrawDate":latest["date"],"latestNumber":latest["num"],"count":len(ordered),"verifiedLatestCount":len(verified),"schedule":"北京时间21:35计划同步；GitHub Actions每5分钟补偿检查（实际执行可能延迟），网页每分钟读取。","sources":names,"officialSourceStatus":"ok" if "cwl_official" in source_results else "unavailable","officialRecordsCount":len(source_results.get("cwl_official",{})),"shanghaiSourceStatus":"ok" if "shanghai_official" in source_results else "unavailable","sourceDiagnostics":diagnostics,"officialArticleUrl":CWL_ARTICLE_URL,"officialApiUrl":CWL_API_URL}
+    payload={**saved,"source":"多源历史数据（"+"、".join(names)+"）","officialSourceStatus":status["officialSourceStatus"],"officialRecordsCount":status["officialRecordsCount"],"shanghaiSourceStatus":status["shanghaiSourceStatus"],"sourceDiagnostics":diagnostics,"officialArticleUrl":CWL_ARTICLE_URL,"verification":"最新5期至少两个来源交叉核验；较早期可能为单源历史或既有已保存数据","verifiedLatest":verified,"pendingDraws":pending_newer,"count":len(ordered),"draws":ordered}
+    # Generation timestamp should reflect actual history changes, not each successful poll.
+    if saved.get("draws")!=ordered or not saved.get("updatedAt"):
+        payload["updatedAt"]=now.isoformat(timespec="seconds")
+    write_json("draws.json",payload);write_json("sync-status.json",status)
+    update_recommendations(ordered,state,now)
+    refresh_simulation(now)
+    print(f"Published {len(ordered)} records; latest {latest['issue']} {latest['num']}; sync {state}")
+
+if __name__=="__main__":
+    synchronize()
