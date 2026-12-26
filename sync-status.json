@@ -1,5 +1,5 @@
 {
-  "checkedAt": "2026-12-27T01:41:21+08:00",
+  "checkedAt": "2026-12-27T01:44:24+08:00",
   "nextCheckAt": "2026-12-27T01:45:00+08:00",
   "latestIssue": "2026346",
   "latestConfirmedIssue": "2026346",
@@ -31,24 +31,19 @@
       "status": "unavailable",
       "recordsCount": 0
     },
-    "archive": {
-      "status": "ok",
-      "recordsCount": 30,
-      "latestIssue": "2026346"
-    },
     "eastmoney": {
       "status": "ok",
       "recordsCount": 5,
       "latestIssue": "2026346"
     },
-    "yiqicai": {
-      "status": "unavailable",
-      "recordsCount": 0
-    },
-    "9011": {
+    "archive": {
       "status": "ok",
       "recordsCount": 30,
       "latestIssue": "2026346"
+    },
+    "yiqicai": {
+      "status": "unavailable",
+      "recordsCount": 0
     },
     "zhcw": {
       "status": "unavailable",
@@ -57,6 +52,11 @@
     "8200": {
       "status": "unavailable",
       "recordsCount": 0
+    },
+    "9011": {
+      "status": "ok",
+      "recordsCount": 30,
+      "latestIssue": "2026346"
     },
     "shanghai_official": {
       "status": "ok",
