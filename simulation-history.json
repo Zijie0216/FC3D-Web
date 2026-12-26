@@ -610,6 +610,36 @@
           "num": "364"
         }
       ]
+    },
+    "report_fc3d": {
+      "source": "https://mp.weixin.qq.com/s/LFvEUDOIdfpKhPxsZus2KQ",
+      "status": "screenshot",
+      "publishedAt": "2026-12-25 16:57 (北京时间)",
+      "draws": [
+        {
+          "issue": "2026345",
+          "date": "2026-12-25",
+          "num": "907",
+          "correspond": "006",
+          "watch": "1,6",
+          "gold": "5"
+        }
+      ]
+    },
+    "report_pl3": {
+      "source": "https://mp.weixin.qq.com/s/LFvEUDOIdfpKhPxsZus2KQ",
+      "status": "screenshot",
+      "publishedAt": "2026-12-25 16:57 (北京时间)",
+      "draws": [
+        {
+          "issue": "2026345",
+          "date": "2026-12-25",
+          "num": "192",
+          "correspond": "011",
+          "watch": "6,1",
+          "gold": "8"
+        }
+      ]
     }
   }
 }
