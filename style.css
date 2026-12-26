@@ -222,3 +222,19 @@ main[data-current-view="home"] .hero,main[data-current-view="latest"] .hero{disp
 @media(max-width:370px){.next-demo-picks{grid-template-columns:repeat(5,minmax(0,1fr));gap:3px}.next-demo-picks span{font-size:15px}}
 
 @media(max-width:560px){.next-demo{padding:8px 5px}.next-demo-picks{grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}.next-demo-picks span{font-size:14px}.next-demo-dan{gap:4px;flex-wrap:wrap}.next-demo-dan small{font-size:10px}.next-demo h3{font-size:12px;line-height:1.4}.next-demo .next-demo-meta{font-size:10px}}
+
+/* Exact sum matching and local riddle explanation */
+.calc-inputs{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:14px 0}
+.calc-inputs label,.riddle-inputs label{display:block;font-size:13px;font-weight:600;color:var(--muted)}
+.calc-inputs input,.calc-inputs select,.riddle-inputs textarea{display:block;width:100%;box-sizing:border-box;margin-top:6px;padding:10px 12px;border:1px solid var(--line);border-radius:9px;font:inherit;color:var(--text);background:#142135}
+.riddle-inputs textarea{resize:vertical;min-height:74px;line-height:1.5;margin-bottom:14px}
+.calc-actions{display:flex;gap:10px;flex-wrap:wrap;margin:10px 0 12px}
+.calc-number-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(48px,1fr));gap:6px;margin-top:12px}
+.calc-number-grid .calc-number{background:#22344b;border:1px solid var(--line);border-radius:7px;text-align:center;padding:6px 3px;font-size:16px;font-weight:700;font-variant-numeric:tabular-nums}
+.riddle-block{border:1px solid var(--line);border-radius:10px;padding:12px;margin:12px 0;background:#142135}
+.riddle-block h3{font-size:15px;margin:0 0 10px;color:#c8dffc}
+.riddle-block p{margin:6px 0;line-height:1.55;overflow-wrap:anywhere}
+.riddle-clue{border-top:1px solid var(--line);padding:9px 0}
+.riddle-clue:last-child{padding-bottom:0}
+.riddle-clue b{font-size:13px;color:#ffda85;overflow-wrap:anywhere}
+@media(max-width:370px){.calc-inputs{gap:7px}.calc-number-grid{grid-template-columns:repeat(auto-fill,minmax(42px,1fr))}}
