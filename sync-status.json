@@ -1,6 +1,6 @@
 {
-  "checkedAt": "2026-12-27T06:39:22+08:00",
-  "nextCheckAt": "2026-12-27T06:40:00+08:00",
+  "checkedAt": "2026-12-27T06:40:21+08:00",
+  "nextCheckAt": "2026-12-27T06:45:00+08:00",
   "latestIssue": "2026346",
   "latestConfirmedIssue": "2026346",
   "pendingIssue": null,
@@ -12,7 +12,6 @@
   "verifiedLatestCount": 5,
   "schedule": "北京时间17:00模拟试机号与关注码同步；21:25后福彩3D及排列三正式开奖核验，目标21:40前刷新；后台每5分钟检查，网页每分钟读取，实际发布可能延迟。",
   "sources": [
-    "9011历史档案",
     "19981独立档案",
     "东方财富网",
     "terry2010公开历史镜像",
@@ -27,16 +26,16 @@
       "recordsCount": 7853,
       "latestIssue": "2026346"
     },
-    "cwl_official": {
-      "status": "unavailable",
-      "recordsCount": 0
-    },
     "eastmoney": {
       "status": "ok",
       "recordsCount": 5,
       "latestIssue": "2026346"
     },
-    "9011": {
+    "cwl_official": {
+      "status": "unavailable",
+      "recordsCount": 0
+    },
+    "archive": {
       "status": "ok",
       "recordsCount": 30,
       "latestIssue": "2026346"
@@ -46,12 +45,11 @@
       "recordsCount": 100,
       "latestIssue": "2026346"
     },
-    "archive": {
-      "status": "ok",
-      "recordsCount": 30,
-      "latestIssue": "2026346"
-    },
     "yiqicai": {
+      "status": "unavailable",
+      "recordsCount": 0
+    },
+    "8200": {
       "status": "unavailable",
       "recordsCount": 0
     },
@@ -59,7 +57,7 @@
       "status": "unavailable",
       "recordsCount": 0
     },
-    "8200": {
+    "9011": {
       "status": "unavailable",
       "recordsCount": 0
     }
