@@ -1,6 +1,6 @@
 {
-  "checkedAt": "2026-12-26T13:19:33+08:00",
-  "nextCheckAt": "2026-12-26T13:20:00+08:00",
+  "checkedAt": "2026-12-26T13:20:21+08:00",
+  "nextCheckAt": "2026-12-26T13:25:00+08:00",
   "latestIssue": "2026345",
   "latestConfirmedIssue": "2026345",
   "pendingIssue": null,
@@ -54,14 +54,14 @@
       "status": "unavailable",
       "recordsCount": 0
     },
+    "8200": {
+      "status": "unavailable",
+      "recordsCount": 0
+    },
     "9011": {
       "status": "ok",
       "recordsCount": 30,
       "latestIssue": "2026345"
-    },
-    "8200": {
-      "status": "unavailable",
-      "recordsCount": 0
     }
   },
   "officialArticleUrl": "https://www.cwl.gov.cn/ygkj/wqkjgg/fc3d/",
