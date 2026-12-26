@@ -34,14 +34,14 @@
       "recordsCount": 100,
       "latestIssue": "2026345"
     },
+    "yiqicai": {
+      "status": "unavailable",
+      "recordsCount": 0
+    },
     "9011": {
       "status": "ok",
       "recordsCount": 30,
       "latestIssue": "2026345"
-    },
-    "yiqicai": {
-      "status": "unavailable",
-      "recordsCount": 0
     },
     "8200": {
       "status": "unavailable",
