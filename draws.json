@@ -15,9 +15,9 @@
       "recordsCount": 7852,
       "latestIssue": "2026345"
     },
-    "eastmoney": {
+    "shanghai_official": {
       "status": "ok",
-      "recordsCount": 5,
+      "recordsCount": 100,
       "latestIssue": "2026345"
     },
     "cwl_official": {
@@ -27,29 +27,29 @@
     "archive": {
       "status": "ok",
       "recordsCount": 30,
+      "latestIssue": "2026346"
+    },
+    "eastmoney": {
+      "status": "ok",
+      "recordsCount": 5,
       "latestIssue": "2026345"
     },
     "yiqicai": {
       "status": "unavailable",
       "recordsCount": 0
     },
-    "9011": {
-      "status": "ok",
-      "recordsCount": 30,
-      "latestIssue": "2026345"
-    },
     "zhcw": {
       "status": "unavailable",
       "recordsCount": 0
     },
+    "9011": {
+      "status": "ok",
+      "recordsCount": 30,
+      "latestIssue": "2026346"
+    },
     "8200": {
       "status": "unavailable",
       "recordsCount": 0
-    },
-    "shanghai_official": {
-      "status": "ok",
-      "recordsCount": 100,
-      "latestIssue": "2026345"
     }
   },
   "officialArticleUrl": "https://www.cwl.gov.cn/ygkj/wqkjgg/fc3d/",
@@ -59,60 +59,62 @@
   "verification": "最新5期至少两个来源交叉核验；较早期可能为单源历史或既有已保存数据",
   "verifiedLatest": [
     {
+      "issue": "2026346",
+      "sources": [
+        "archive",
+        "9011"
+      ]
+    },
+    {
       "issue": "2026345",
       "sources": [
         "primary",
-        "eastmoney",
+        "shanghai_official",
         "archive",
-        "9011",
-        "shanghai_official"
+        "eastmoney",
+        "9011"
       ]
     },
     {
       "issue": "2026344",
       "sources": [
         "primary",
-        "eastmoney",
+        "shanghai_official",
         "archive",
-        "9011",
-        "shanghai_official"
+        "eastmoney",
+        "9011"
       ]
     },
     {
       "issue": "2026343",
       "sources": [
         "primary",
-        "eastmoney",
+        "shanghai_official",
         "archive",
-        "9011",
-        "shanghai_official"
+        "eastmoney",
+        "9011"
       ]
     },
     {
       "issue": "2026342",
       "sources": [
         "primary",
-        "eastmoney",
+        "shanghai_official",
         "archive",
-        "9011",
-        "shanghai_official"
-      ]
-    },
-    {
-      "issue": "2026341",
-      "sources": [
-        "primary",
         "eastmoney",
-        "archive",
-        "9011",
-        "shanghai_official"
+        "9011"
       ]
     }
   ],
   "pendingDraws": [],
-  "updatedAt": "2026-12-26T11:54:27+08:00",
+  "updatedAt": "2026-12-26T21:45:25+08:00",
   "count": 1000,
   "draws": [
+    {
+      "issue": "2026346",
+      "num": "824",
+      "date": "2026-12-26"
+    },
     {
       "issue": "2026345",
       "num": "353",
@@ -5107,11 +5109,6 @@
       "issue": "2024050",
       "num": "634",
       "date": "2024-02-29"
-    },
-    {
-      "issue": "2024049",
-      "num": "811",
-      "date": "2024-02-28"
     }
   ],
   "shanghaiSourceStatus": "ok"
