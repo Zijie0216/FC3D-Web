@@ -20,6 +20,10 @@
       "recordsCount": 5,
       "latestIssue": "2026345"
     },
+    "cwl_official": {
+      "status": "unavailable",
+      "recordsCount": 0
+    },
     "shanghai_official": {
       "status": "ok",
       "recordsCount": 100,
@@ -31,10 +35,6 @@
       "latestIssue": "2026345"
     },
     "yiqicai": {
-      "status": "unavailable",
-      "recordsCount": 0
-    },
-    "cwl_official": {
       "status": "unavailable",
       "recordsCount": 0
     },
