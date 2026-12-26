@@ -24,7 +24,7 @@ UA = "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 Chrome/131 Safari/537.3
 
 def get(url):
     last_error = None
-    for attempt in range(3):
+    for attempt in range(2):
         try:
             req = urllib.request.Request(url, headers={
                 "User-Agent": UA,
@@ -32,15 +32,15 @@ def get(url):
                 "Accept-Language": "zh-CN,zh;q=0.9",
                 "Cache-Control": "no-cache",
             })
-            with urllib.request.urlopen(req, timeout=35) as response:
+            with urllib.request.urlopen(req, timeout=12) as response:
                 if response.status != 200:
                     raise RuntimeError(f"HTTP {response.status}: {url}")
                 return response.read()
         except Exception as exc:
             last_error = exc
-            if attempt < 2:
+            if attempt < 1:
                 time.sleep(2 * (attempt + 1))
-    raise RuntimeError(f"Source unavailable after 3 attempts: {url}: {last_error}")
+    raise RuntimeError(f"Source unavailable after 2 attempts: {url}: {last_error}")
 
 class TextExtractor(HTMLParser):
     def __init__(self):
@@ -176,9 +176,9 @@ def parse_zhcw():
     ]
     with tempfile.NamedTemporaryFile() as cookie_file:
         subprocess.run(
-            ["curl", "-fsSL", "--retry", "1", "--max-redirs", "5", *headers,
+            ["curl", "-fsSL", "--retry", "0", "--max-redirs", "5", *headers,
              "-c", cookie_file.name, "-o", "/dev/null", page_url],
-            check=True, capture_output=True, text=True, timeout=35,
+            check=True, capture_output=True, text=True, timeout=18,
         )
         errors = []
         for issue_count in ("100", ""):
@@ -192,9 +192,9 @@ def parse_zhcw():
             url = endpoint + "?" + urlencode(params)
             try:
                 proc = subprocess.run(
-                    ["curl", "-fsSL", "--retry", "1", "--max-redirs", "5", *headers,
+                    ["curl", "-fsSL", "--retry", "0", "--max-redirs", "5", *headers,
                      "-b", cookie_file.name, url],
-                    check=True, capture_output=True, text=True, timeout=45,
+                    check=True, capture_output=True, text=True, timeout=20,
                 )
                 body = proc.stdout.strip()
                 # The endpoint may return JSON or JSONP depending on the deployment.
@@ -241,17 +241,17 @@ def parse_cwl_official():
         cookie_ready = False
         try:
             subprocess.run(
-                ["curl", "-fsSL", "--retry", "1", "--max-redirs", "5", "-A", official_ua,
+                ["curl", "-fsSL", "--retry", "0", "--max-redirs", "5", "-A", official_ua,
                  "-H", "Accept-Language: zh-CN,zh;q=0.9", "-c", cookie_file.name,
                  "-o", "/dev/null", CWL_HOME_URL],
-                check=True, capture_output=True, text=True, timeout=30,
+                check=True, capture_output=True, text=True, timeout=18,
             )
             cookie_ready = True
         except (subprocess.CalledProcessError, subprocess.TimeoutExpired) as exc:
             print(f"CWL homepage session unavailable; trying official JSON API directly: {exc}")
 
         api_command = [
-            "curl", "-fsSL", "--retry", "2", "--max-redirs", "5", "-A", official_ua,
+            "curl", "-fsSL", "--retry", "0", "--max-redirs", "5", "-A", official_ua,
             "-H", "Accept: application/json, text/javascript, */*; q=0.01",
             "-H", "Accept-Language: zh-CN,zh;q=0.9",
             "-H", "X-Requested-With: XMLHttpRequest",
@@ -261,7 +261,7 @@ def parse_cwl_official():
             api_command.extend(["-b", cookie_file.name])
         api_command.append(CWL_API_URL)
         response = subprocess.run(
-            api_command, check=True, capture_output=True, text=True, timeout=45,
+            api_command, check=True, capture_output=True, text=True, timeout=20,
         )
     data = json.loads(response.stdout)
     records = data.get("result", [])
@@ -361,29 +361,15 @@ def update_recommendations(ordered, state, now):
     write_json("recommendations.json",{"records":records[:1000]})
 
 def refresh_simulation(now):
-    """Independent third-party data; unavailable means no fabricated values."""
-    cache=read_json("simulations.json",{"draws":[]})
-    try:
-        req=urllib.request.Request(SIMULATION_URL,headers={"User-Agent":UA,"Accept":"text/html"})
-        with urllib.request.urlopen(req,timeout=15) as response:
-            parser=TextExtractor();parser.feed(response.read().decode("utf-8",errors="replace"))
-        raw=re.sub(r"\s+"," "," ".join(parser.parts))
-        result={}
-        for issue,a,b,c in re.findall(r"17:00\s+(20\d{5})\s+(\d)\s+(\d)\s+(\d)(?!\d)",raw):
-            result[issue]={"issue":issue,"num":a+b+c}
-        if len(result)<10: raise RuntimeError("第三方数据不足10条")
-        prior=cache.get("draws",[])
-        by={r["issue"]:r for r in prior if re.fullmatch(r"20\d{5}",str(r.get("issue",""))) and re.fullmatch(r"\d{3}",str(r.get("num","")))}
-        by.update(result)
-        cache={"source":SIMULATION_URL,"status":"ok","draws":sorted(by.values(),key=lambda r:r["issue"],reverse=True)[:100]}
-    except Exception as exc:
-        print(f"Simulation data unavailable: {exc}")
-        cache["status"]="unavailable"
-    cache["checkedAt"]=now.isoformat(timespec="seconds")
-    write_json("simulations.json",cache)
+    from sync_simulations import refresh
+    refresh(now)
 
 def synchronize():
     now=datetime.now(timezone(timedelta(hours=8)))
+    from sync_pl3 import refresh as refresh_pl3
+    extra_pool=ThreadPoolExecutor(max_workers=2)
+    extra_trials=extra_pool.submit(refresh_simulation,now)
+    extra_pl3=extra_pool.submit(refresh_pl3,now)
     readers={"primary":parse_primary,"archive":parse_archive,"eastmoney":parse_eastmoney,"yiqicai":parse_yiqicai,"8200":parse_8200,"9011":parse_9011,"zhcw":parse_zhcw,"cwl_official":parse_cwl_official,"shanghai_official":parse_shanghai}
     source_labels={"primary":"terry2010公开历史镜像","archive":"19981独立档案","eastmoney":"东方财富网","yiqicai":"一起彩","8200":"8200历史档案","9011":"9011历史档案","zhcw":"中彩网接口","cwl_official":"中国福彩网官方接口","shanghai_official":"上海福彩官方历史公告"}
     source_results={}; diagnostics={}
@@ -454,14 +440,17 @@ def synchronize():
         if pending_newer:state="waiting_for_confirmation"
         elif now.time()>=datetime.strptime("21:30","%H:%M").time() and latest["date"]<now.date().isoformat():state="waiting_for_today_draw"
     names=[source_labels[k] for k in sorted(source_results)]
-    status={"checkedAt":now.isoformat(timespec="seconds"),"nextCheckAt":next_check.isoformat(timespec="seconds"),"latestIssue":latest["issue"],"latestConfirmedIssue":latest["issue"],"pendingIssue":max((p["issue"] for p in pending_newer),default=None),"pendingDraws":pending_newer,"status":state,"latestDrawDate":latest["date"],"latestNumber":latest["num"],"count":len(ordered),"verifiedLatestCount":len(verified),"schedule":"北京时间21:35计划同步；GitHub Actions每5分钟补偿检查（实际执行可能延迟），网页每分钟读取。","sources":names,"officialSourceStatus":"ok" if "cwl_official" in source_results else "unavailable","officialRecordsCount":len(source_results.get("cwl_official",{})),"shanghaiSourceStatus":"ok" if "shanghai_official" in source_results else "unavailable","sourceDiagnostics":diagnostics,"officialArticleUrl":CWL_ARTICLE_URL,"officialApiUrl":CWL_API_URL}
+    status={"checkedAt":now.isoformat(timespec="seconds"),"nextCheckAt":next_check.isoformat(timespec="seconds"),"latestIssue":latest["issue"],"latestConfirmedIssue":latest["issue"],"pendingIssue":max((p["issue"] for p in pending_newer),default=None),"pendingDraws":pending_newer,"status":state,"latestDrawDate":latest["date"],"latestNumber":latest["num"],"count":len(ordered),"verifiedLatestCount":len(verified),"schedule":"北京时间17:00模拟试机号与关注码同步；21:25后福彩3D及排列三正式开奖核验，目标21:40前刷新；后台每5分钟检查，网页每分钟读取，实际发布可能延迟。","sources":names,"officialSourceStatus":"ok" if "cwl_official" in source_results else "unavailable","officialRecordsCount":len(source_results.get("cwl_official",{})),"shanghaiSourceStatus":"ok" if "shanghai_official" in source_results else "unavailable","sourceDiagnostics":diagnostics,"officialArticleUrl":CWL_ARTICLE_URL,"officialApiUrl":CWL_API_URL}
     payload={**saved,"source":"多源历史数据（"+"、".join(names)+"）","officialSourceStatus":status["officialSourceStatus"],"officialRecordsCount":status["officialRecordsCount"],"shanghaiSourceStatus":status["shanghaiSourceStatus"],"sourceDiagnostics":diagnostics,"officialArticleUrl":CWL_ARTICLE_URL,"verification":"最新5期至少两个来源交叉核验；较早期可能为单源历史或既有已保存数据","verifiedLatest":verified,"pendingDraws":pending_newer,"count":len(ordered),"draws":ordered}
     # Generation timestamp should reflect actual history changes, not each successful poll.
     if saved.get("draws")!=ordered or not saved.get("updatedAt"):
         payload["updatedAt"]=now.isoformat(timespec="seconds")
     write_json("draws.json",payload);write_json("sync-status.json",status)
     update_recommendations(ordered,state,now)
-    refresh_simulation(now)
+    for extra in (extra_trials,extra_pl3):
+        try:extra.result()
+        except Exception as exc:print("Independent data sync failed:",exc,flush=True)
+    extra_pool.shutdown()
     print(f"Published {len(ordered)} records; latest {latest['issue']} {latest['num']}; sync {state}")
 
 if __name__=="__main__":

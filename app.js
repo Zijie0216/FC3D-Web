@@ -19,7 +19,13 @@ function rankDailyPicks(rows){
  ranked.sort((a,b)=>Math.round(b.score*1e12)-Math.round(a.score*1e12)||a.s.localeCompare(b.s));
  return {picks:ranked,positionPicks};
 }
+function renderLatestHome(){
+ const root=$("home-balls"),date=$("home-date");if(!root)return;const latest=draws[0];
+ root.replaceChildren();for(const digit of (latest?.num||"---")){const span=document.createElement("span");span.textContent=digit;root.append(span)}
+ if(date)date.textContent=latest?.date?"开奖日期："+latest.date:"等待官方核验";
+}
 function renderDailyPicks(){
+ if(typeof renderLatestHome==="function")renderLatestHome();
  const meta=$("daily-meta"),out=$("daily-result"),dateEl=$("daily-date"),posOut=$("daily-position-result"),total=$("daily-total-probability");
  if(!meta||!out)return;
  if(dateEl)dateEl.textContent="每分钟检查开奖 · 北京时间 "+new Intl.DateTimeFormat("zh-CN",{timeZone:"Asia/Shanghai",hour:"2-digit",minute:"2-digit",second:"2-digit",hour12:false}).format(new Date());
@@ -177,10 +183,9 @@ async function refreshOfficial(){
   const hhmm=new Intl.DateTimeFormat("en-GB",{timeZone:"Asia/Shanghai",hour:"2-digit",minute:"2-digit",hour12:false}).format(new Date());
   if(hhmm>="21:35"&&draws[0].date<china)statusText+="｜今日开奖尚未确认";
   if(status)status.textContent=statusText;
-  if(typeof refreshExtraData==="function")refreshExtraData();
  }catch(error){
   if(status)status.textContent="同步失败："+(error?.message||String(error))+"；本机保留 "+draws.length+" 期缓存，稍后自动重试。";
- }finally{if(button)button.disabled=false}
+ }finally{if(button)button.disabled=false;if(typeof refreshExtraData==="function")refreshExtraData()}
 }
 if($("refresh"))$("refresh").onclick=refreshOfficial;
 refreshOfficial();
