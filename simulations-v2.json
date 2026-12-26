@@ -1,6 +1,6 @@
 {
   "status": "unavailable",
-  "checkedAt": "2026-12-26T15:26:19+08:00",
+  "checkedAt": "2026-12-26T15:27:24+08:00",
   "draws": [
     {
       "issue": "2026345",
@@ -130,7 +130,7 @@
   "feeds": {
     "pinble_fc3d": {
       "status": "unavailable",
-      "checkedAt": "2026-12-26T15:26:19+08:00",
+      "checkedAt": "2026-12-26T15:27:24+08:00",
       "draws": [
         {
           "issue": "2026345",
@@ -384,7 +384,7 @@
         }
       ],
       "status": "unavailable",
-      "checkedAt": "2026-12-26T15:26:19+08:00",
+      "checkedAt": "2026-12-26T15:27:24+08:00",
       "lastSuccessAt": "2026-12-26T11:58:10+08:00"
     },
     "ydniu_fc3d": {
@@ -392,6 +392,11 @@
       "source": "https://www.ydniu.com/",
       "game": "fc3d",
       "draws": [
+        {
+          "issue": "2026346",
+          "num": "203",
+          "date": "2026-12-26"
+        },
         {
           "issue": "2026345",
           "num": "793",
@@ -892,8 +897,8 @@
         }
       ],
       "status": "ok",
-      "checkedAt": "2026-12-26T15:26:19+08:00",
-      "lastSuccessAt": "2026-12-26T15:26:19+08:00"
+      "checkedAt": "2026-12-26T15:27:24+08:00",
+      "lastSuccessAt": "2026-12-26T15:27:24+08:00"
     },
     "ydniu_pl3": {
       "name": "一定牛",
@@ -1405,8 +1410,8 @@
         }
       ],
       "status": "ok",
-      "checkedAt": "2026-12-26T15:26:19+08:00",
-      "lastSuccessAt": "2026-12-26T15:26:19+08:00"
+      "checkedAt": "2026-12-26T15:27:24+08:00",
+      "lastSuccessAt": "2026-12-26T15:27:24+08:00"
     },
     "lecai_fc3d": {
       "name": "乐彩网",
@@ -1425,8 +1430,8 @@
         }
       ],
       "status": "ok",
-      "checkedAt": "2026-12-26T15:26:19+08:00",
-      "lastSuccessAt": "2026-12-26T15:26:19+08:00"
+      "checkedAt": "2026-12-26T15:27:24+08:00",
+      "lastSuccessAt": "2026-12-26T15:27:24+08:00"
     },
     "lecai_pl3": {
       "name": "乐彩网",
@@ -1495,8 +1500,8 @@
         }
       ],
       "status": "ok",
-      "checkedAt": "2026-12-26T15:26:19+08:00",
-      "lastSuccessAt": "2026-12-26T15:26:19+08:00"
+      "checkedAt": "2026-12-26T15:27:24+08:00",
+      "lastSuccessAt": "2026-12-26T15:27:24+08:00"
     }
   }
 }
