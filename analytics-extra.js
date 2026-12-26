@@ -1,5 +1,5 @@
 /* Descriptive charts and independently published histories. */
-let publishedReviews=[],publishedSimulation=null,publishedPl3=null,extraLoading=false;
+let publishedReviews=[],publishedSimulation=null,publishedSimulationHistory=null,publishedPl3=null,extraLoading=false;
 function renderTrendCharts(){
  const meta=document.getElementById("chart-meta"),grid=document.getElementById("chart-grid"),dist=document.getElementById("chart-distributions");
  if(!meta||!grid||!dist)return;
@@ -36,7 +36,10 @@ const safeDigits=(x,n=3)=>typeof x==="string"&&new RegExp("^\\d{"+n+"}$").test(x
 function getTrials(key){
  const meta=trialSources[key],legacy=key==="pinble_fc3d"?publishedSimulation:null;
  const feed=publishedSimulation?.feeds?.[key]||legacy||{};
- const rows=(Array.isArray(feed.draws)?feed.draws:[]).filter(r=>safeDigits(r.issue,7)&&safeDigits(r.num)).map(r=>({issue:r.issue,num:r.num,watch:safeDigits(r.watch)?r.watch:null,gold:safeDigits(r.gold,1)?r.gold:null,correspond:safeDigits(r.correspond)?r.correspond:null})).sort((a,b)=>b.issue.localeCompare(a.issue));
+ const history=publishedSimulationHistory?.feeds?.[key]?.draws;
+ const byIssue=new Map();
+ for(const r of [...(Array.isArray(history)?history:[]),...(Array.isArray(feed.draws)?feed.draws:[])])if(safeDigits(r.issue,7)&&safeDigits(r.num))byIssue.set(r.issue,r);
+ const rows=[...byIssue.values()].filter(r=>safeDigits(r.issue,7)&&safeDigits(r.num)).map(r=>({issue:r.issue,num:r.num,watch:safeDigits(r.watch)?r.watch:null,gold:safeDigits(r.gold,1)?r.gold:null,correspond:safeDigits(r.correspond)?r.correspond:null})).sort((a,b)=>b.issue.localeCompare(a.issue));
  return {...meta,rows,status:feed.status||"unavailable",checkedAt:typeof feed.checkedAt==="string"?feed.checkedAt:""};
 }
 function trialWaiting(game,issue){
@@ -74,13 +77,41 @@ function renderSimulation(){
    const p=document.createElement("p");p.className="trial-source-current";const r=f.rows[0];
    p.textContent=r.issue+"期 · 模拟试机号 "+r.num+" · 关注码 "+(r.watch||"该来源未提供")+(trialWaiting(trialGame,r.issue)?" · 今日待确认":"");section.append(p);
    if(r.gold||r.correspond){const extra=document.createElement("small");extra.textContent="金码 "+(r.gold||"未提供")+" · 对应码 "+(r.correspond||"未提供");section.append(extra)}
-   const details=document.createElement("details"),summary=document.createElement("summary");summary.textContent="查看最近"+Math.min(30,f.rows.length)+"期同源记录";details.append(summary);
-   const table=document.createElement("table");table.className="review-table trial-history";table.innerHTML="<thead><tr><th>期号</th><th>模拟号</th><th>关注码</th></tr></thead><tbody>"+f.rows.slice(0,30).map(x=>"<tr><td>"+x.issue+"</td><td>"+x.num+"</td><td>"+(x.watch||"—")+"</td></tr>").join("")+"</tbody></table>";details.append(table);section.append(details);
+   const details=document.createElement("details"),summary=document.createElement("summary");summary.textContent="查看最近"+Math.min(50,f.rows.length)+"期同源记录";details.append(summary);
+   const table=document.createElement("table");table.className="review-table trial-history";table.innerHTML="<thead><tr><th>期号</th><th>模拟号</th><th>关注码</th></tr></thead><tbody>"+f.rows.slice(0,50).map(x=>"<tr><td>"+x.issue+"</td><td>"+x.num+"</td><td>"+(x.watch||"—")+"</td></tr>").join("")+"</tbody></table>";details.append(table);section.append(details);
   }
   const link=document.createElement("a");link.href=f.source;link.target="_blank";link.rel="noopener noreferrer";link.textContent="原始来源";section.append(link);out.append(section)
  }
- renderHomeTrials();
+ renderTrialTrend();renderHomeTrials();
 }
+function computeTrialStatistics(rows){
+ const sample=rows.slice(0,50),positions=[0,1,2].map(pos=>{
+  const counts=Array(10).fill(0);
+  const recent=Array(10).fill(0);
+  sample.forEach((r,i)=>{counts[Number(r.num[pos])]++;if(i<20)recent[Number(r.num[pos])]++});
+  const rank=Array.from({length:10},(_,d)=>({d,count:counts[d],recent:recent[d]})).sort((a,b)=>b.count-a.count||b.recent-a.recent||a.d-b.d);
+  return rank;
+ });
+ return {sample,positions};
+}
+function renderTrialTrend(){
+ const meta=document.getElementById("trial-trend-meta"),out=document.getElementById("trial-position-picks"),chart=document.getElementById("trial-chart");
+ if(!meta||!out||!chart)return;
+ const selection=document.getElementById("trial-source-choice")?.value||"auto";
+ const feeds=["pinble","ydniu","lecai"].map(k=>({key:k,...getTrials(k+"_"+trialGame)}));
+ const f=feeds.find(x=>x.key===selection)||feeds.slice().sort((a,b)=>Math.min(50,b.rows.length)-Math.min(50,a.rows.length))[0];
+ const {sample,positions}=computeTrialStatistics(f.rows);
+ const n=sample.length;
+ meta.textContent=f.name+" · 实际 "+n+"/50 期"+(n?" · "+sample.at(-1).issue+"—"+sample[0].issue:"")+(n<50?" · 数据不足50期，保持真实记录":"")+(f.status!=="ok"?" · 历史缓存":"")+"；仅统计该来源的模拟试机号。";
+ if(!n){out.textContent="暂无真实记录。";chart.textContent="暂无走势。";return}
+ if(n<10)out.textContent="少于10期，不生成定位参考。";
+ else{
+  out.innerHTML="<h3>百十个位直选定位参考（各3码）</h3><div class='trial-pick-grid'>"+positions.map((rank,i)=>"<div class='trial-pick'><b>"+["百位","十位","个位"][i]+"</b><div class='trial-pick-balls'>"+rank.slice(0,3).map(x=>"<span>"+x.d+"</span>").join("")+"</div><small>"+rank.slice(0,3).map(x=>x.d+"："+x.count+"/"+n+"次").join(" · ")+"</small></div>").join("")+"</div><p class='hint'>按历史出现次数排序，同频按近20期次数排序，再按数字排序。历史频率不是未来命中概率；公平独立随机模型下，每位3码覆盖率30%，三位同时覆盖2.7%。</p>";
+ }
+ const head="<thead><tr><th rowspan='2'>期号</th><th rowspan='2'>模拟号</th>"+["百位","十位","个位"].map(t=>"<th colspan='10'>"+t+"</th>").join("")+"<th rowspan='2'>和值</th><th rowspan='2'>跨度</th><th rowspan='2'>012</th></tr><tr>"+Array.from({length:3},()=>Array.from({length:10},(_,i)=>"<th>"+i+"</th>").join("")).join("")+"</tr></thead>";
+ chart.innerHTML="<table class='lottery-chart trial-position-chart'>"+head+"<tbody>"+sample.map(r=>{const d=r.num.split("").map(Number);return "<tr><th>"+r.issue+"</th><td><b>"+r.num+"</b></td>"+d.map((x,pos)=>Array.from({length:10},(_,i)=>"<td class='"+(i===x?"hit trial-hit-"+pos:"")+"'>"+(i===x?i:"·")+"</td>").join("")).join("")+"<td>"+d.reduce((a,b)=>a+b,0)+"</td><td>"+(Math.max(...d)-Math.min(...d))+"</td><td>"+d.map(x=>x%3).join("")+"</td></tr>"}).join("")+"</tbody></table>";
+}
+document.getElementById("trial-source-choice")?.addEventListener("change",renderTrialTrend);
 function chooseTrial(game){trialGame=game;for(const k of ["fc3d","pl3"]){const b=document.getElementById("trial-"+k);if(b){b.setAttribute("aria-pressed",String(k===game));b.className=k===game?"":"ghost"}}renderSimulation()}
 document.getElementById("trial-fc3d")?.addEventListener("click",()=>chooseTrial("fc3d"));
 document.getElementById("trial-pl3")?.addEventListener("click",()=>chooseTrial("pl3"));
@@ -101,7 +132,8 @@ async function refreshExtraData(){
    try{const res=await timedFetch(prefix+name+"?ts="+Date.now(),{cache:"no-store"},9000);if(res.ok)return await res.json()}catch{}
   }return null;
  };
- const [review,sim,pl3]=await Promise.all([get("recommendations.json"),get("simulations-v2.json"),get("pl3-draws.json")]);
+ const [review,sim,pl3,history]=await Promise.all([get("recommendations.json"),get("simulations-v2.json"),get("pl3-draws.json"),get("simulation-history.json")]);
+ if(history?.feeds)publishedSimulationHistory=history;
  if(Array.isArray(review?.records)){
   publishedReviews=review.records.filter(r=>/^20\d{5}$/.test(String(r.baseIssue))&&Array.isArray(r.picks)&&r.picks.length===10&&r.picks.every(n=>/^\d{3}$/.test(n)));
  }
