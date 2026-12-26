@@ -34,11 +34,6 @@
       "recordsCount": 30,
       "latestIssue": "2026345"
     },
-    "shanghai_official": {
-      "status": "ok",
-      "recordsCount": 100,
-      "latestIssue": "2026345"
-    },
     "yiqicai": {
       "status": "unavailable",
       "recordsCount": 0
@@ -50,6 +45,11 @@
     "8200": {
       "status": "unavailable",
       "recordsCount": 0
+    },
+    "shanghai_official": {
+      "status": "ok",
+      "recordsCount": 100,
+      "latestIssue": "2026345"
     }
   },
   "officialArticleUrl": "https://www.cwl.gov.cn/ygkj/wqkjgg/fc3d/",
