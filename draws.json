@@ -15,21 +15,21 @@
       "recordsCount": 7852,
       "latestIssue": "2026345"
     },
+    "cwl_official": {
+      "status": "unavailable",
+      "recordsCount": 0
+    },
     "eastmoney": {
       "status": "ok",
       "recordsCount": 5,
       "latestIssue": "2026345"
     },
-    "cwl_official": {
-      "status": "unavailable",
-      "recordsCount": 0
-    },
-    "archive": {
+    "shanghai_official": {
       "status": "ok",
-      "recordsCount": 30,
+      "recordsCount": 100,
       "latestIssue": "2026345"
     },
-    "9011": {
+    "archive": {
       "status": "ok",
       "recordsCount": 30,
       "latestIssue": "2026345"
@@ -46,9 +46,9 @@
       "status": "unavailable",
       "recordsCount": 0
     },
-    "shanghai_official": {
+    "9011": {
       "status": "ok",
-      "recordsCount": 100,
+      "recordsCount": 30,
       "latestIssue": "2026345"
     }
   },
@@ -63,9 +63,9 @@
       "sources": [
         "primary",
         "eastmoney",
+        "shanghai_official",
         "archive",
-        "9011",
-        "shanghai_official"
+        "9011"
       ]
     },
     {
@@ -73,9 +73,9 @@
       "sources": [
         "primary",
         "eastmoney",
+        "shanghai_official",
         "archive",
-        "9011",
-        "shanghai_official"
+        "9011"
       ]
     },
     {
@@ -83,9 +83,9 @@
       "sources": [
         "primary",
         "eastmoney",
+        "shanghai_official",
         "archive",
-        "9011",
-        "shanghai_official"
+        "9011"
       ]
     },
     {
@@ -93,9 +93,9 @@
       "sources": [
         "primary",
         "eastmoney",
+        "shanghai_official",
         "archive",
-        "9011",
-        "shanghai_official"
+        "9011"
       ]
     },
     {
@@ -103,9 +103,9 @@
       "sources": [
         "primary",
         "eastmoney",
+        "shanghai_official",
         "archive",
-        "9011",
-        "shanghai_official"
+        "9011"
       ]
     }
   ],
