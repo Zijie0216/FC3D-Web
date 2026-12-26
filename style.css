@@ -207,3 +207,18 @@ main[data-current-view="home"] .hero,main[data-current-view="latest"] .hero{disp
 #trial-chart{max-height:490px;overflow:auto}
 #trial-chart .lottery-chart{min-width:920px}
 #trial-chart-details summary{cursor:pointer;font-weight:600;margin:12px 0}
+
+/* Independent draw demonstration cards */
+.next-demo{margin:12px 0 4px;padding:12px 10px;background:#ffffff0c;border:1px solid #ffffff2f;border-radius:12px;text-align:left;min-width:0;color:#fff;max-width:100%}
+.next-demo h3{font-size:14px;margin:0 0 7px;font-weight:700;color:#f9e0ac}
+.next-demo .next-demo-meta{font-size:11px;line-height:1.45;color:#b9c8d9;margin:0 0 8px;word-break:break-word}
+.next-demo-dan{display:flex;align-items:center;gap:8px;font-size:13px;color:#fff;font-weight:700}
+.next-demo-dan b{display:inline-grid;place-items:center;width:32px;height:32px;border-radius:50%;background:#e7b14f;color:#151923;font-size:20px}
+.next-demo-picks{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;margin:8px 0}
+.next-demo-picks span{background:#ffffff16;border-radius:6px;padding:5px 1px;text-align:center;font-size:17px;letter-spacing:0;font-variant-numeric:tabular-nums;font-weight:700}
+.next-demo-picks mark{color:#ffd98a;background:transparent}
+.next-demo>.next-demo-meta:last-child{margin-bottom:0}
+.pl3-demo h3{color:#9ed4ff}.pl3-demo .next-demo-dan b{background:#85caff}.pl3-demo .next-demo-picks mark{color:#a9dcff}
+@media(max-width:370px){.next-demo-picks{grid-template-columns:repeat(5,minmax(0,1fr));gap:3px}.next-demo-picks span{font-size:15px}}
+
+@media(max-width:560px){.next-demo{padding:8px 5px}.next-demo-picks{grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}.next-demo-picks span{font-size:14px}.next-demo-dan{gap:4px;flex-wrap:wrap}.next-demo-dan small{font-size:10px}.next-demo h3{font-size:12px;line-height:1.4}.next-demo .next-demo-meta{font-size:10px}}
