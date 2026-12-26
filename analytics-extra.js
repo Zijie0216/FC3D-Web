@@ -137,14 +137,15 @@ async function refreshExtraData(){
    try{const res=await timedFetch(prefix+name+"?ts="+Date.now(),{cache:"no-store"},9000);if(res.ok)return await res.json()}catch{}
   }return null;
  };
- const [review,sim,pl3,history]=await Promise.all([get("recommendations.json"),get("simulations-v2.json"),get("pl3-draws.json"),get("simulation-history.json")]);
+ const [review,sim,pl3,history,demoArchive]=await Promise.all([get("recommendations.json"),get("simulations-v2.json"),get("pl3-draws.json"),get("simulation-history.json"),get("pl3-demo-history.json")]);
+ if(Array.isArray(demoArchive?.draws))demoPl3Archive=demoArchive.draws;
  if(history?.feeds)publishedSimulationHistory=history;
  if(Array.isArray(review?.records)){
   publishedReviews=review.records.filter(r=>/^20\d{5}$/.test(String(r.baseIssue))&&Array.isArray(r.picks)&&r.picks.length===10&&r.picks.every(n=>/^\d{3}$/.test(n)));
  }
  if(sim&&(sim.feeds||Array.isArray(sim.draws)))publishedSimulation=sim;
  if(pl3&&Array.isArray(pl3.draws))publishedPl3=pl3;
- renderPublishedReview();renderSimulation();renderPl3Draw();
+ renderPublishedReview();renderSimulation();renderPl3Draw();renderNextDrawDemos(draws,publishedPl3?.draws||[],demoPl3Archive);
  }finally{extraLoading=false}
 }
 document.getElementById("chart-window")?.addEventListener("change",renderTrendCharts);
