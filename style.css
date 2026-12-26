@@ -191,3 +191,19 @@ main[data-current-view="home"] .hero,main[data-current-view="latest"] .hero{disp
 .hero .home-balls span{flex:0 0 auto}
 .home-schedule{font-size:11px;margin:3px 0 5px;line-height:1.3}
 @media(max-width:480px){.hero .home-primary>small,.hero .home-pl3>small{font-size:10px}.hero .home-balls span{width:31px;height:31px;font-size:19px}.hero .home-balls{gap:5px}.hero .history-count{font-size:12px}.hero #latest,.hero #pl3-latest{font-size:10px}.hero #refresh{font-size:12px;padding:8px 11px}.hero .home-pl3{padding-left:7px}}
+
+/* Separate simulated trial chart, readable on mobile. */
+.trial-trend-panel{margin:15px 0;padding:15px;border:1px solid #dbe3ee;border-radius:14px}
+.trial-trend-panel .section-head{flex-wrap:wrap;gap:10px}
+.trial-trend-panel select{max-width:100%;padding:6px 8px;border:1px solid #cbd5e1;border-radius:8px;font:inherit}
+.trial-pick-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:10px 0}
+.trial-pick{padding:10px 5px;text-align:center;border-radius:10px;background:#edf4fb;color:#193a56}
+.trial-pick-balls{display:flex;justify-content:center;gap:4px;margin:8px 0}
+.trial-pick-balls span{display:inline-grid;place-items:center;border-radius:50%;width:25px;height:25px;background:#245c9e;color:#fff;font-weight:700}
+.trial-pick small{font-size:10px;line-height:1.4;display:block}
+.trial-position-chart .trial-hit-0{background:#b33d48;color:#fff}
+.trial-position-chart .trial-hit-1{background:#256a9c;color:#fff}
+.trial-position-chart .trial-hit-2{background:#21795b;color:#fff}
+#trial-chart{max-height:490px;overflow:auto}
+#trial-chart .lottery-chart{min-width:920px}
+#trial-chart-details summary{cursor:pointer;font-weight:600;margin:12px 0}
