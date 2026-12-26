@@ -15,10 +15,6 @@
       "recordsCount": 7852,
       "latestIssue": "2026345"
     },
-    "cwl_official": {
-      "status": "unavailable",
-      "recordsCount": 0
-    },
     "eastmoney": {
       "status": "ok",
       "recordsCount": 5,
@@ -38,7 +34,7 @@
       "status": "unavailable",
       "recordsCount": 0
     },
-    "8200": {
+    "cwl_official": {
       "status": "unavailable",
       "recordsCount": 0
     },
@@ -46,6 +42,10 @@
       "status": "ok",
       "recordsCount": 30,
       "latestIssue": "2026345"
+    },
+    "8200": {
+      "status": "unavailable",
+      "recordsCount": 0
     },
     "zhcw": {
       "status": "unavailable",
