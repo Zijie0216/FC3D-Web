@@ -13,6 +13,7 @@ SOURCES={
  "lecai_fc3d":("乐彩网","https://3dx.17500.cn/","fc3d"),
  "lecai_pl3":("乐彩网","https://www.17500.cn/kj/list-pl3.html","pl3"),
 }
+HISTORY_URLS={"ydniu_fc3d":"https://www.ydniu.com/open/sdsjh-100.html","ydniu_pl3":"https://www.ydniu.com/open/pl3sjh-100.html"}
 class VisibleText(HTMLParser):
  def __init__(self):super().__init__();self.parts=[];self.skip=0
  def handle_starttag(self,tag,attrs):
@@ -54,6 +55,13 @@ def parse_ydniu(text,game):
   if not num:continue
   return [{"issue":match.group(1),"num":num,"watch":field(block,r"关注码",3),"gold":field(block,r"金码",1),"correspond":field(block,r"对应码",3)}]
  raise ValueError("No same-issue Yidiniu simulation record")
+
+def parse_ydniu_history(text):
+ records=[]
+ for m in re.finditer(r"(20\d{5})\s*期\s*(20\d{2}-\d{2}-\d{2})\s*星期[一二三四五六日天]\s+(\d)\s+(\d)\s+(\d)(?!\d)",text):
+  records.append({"issue":m.group(1),"date":m.group(2),"num":"".join(m.groups()[2:])})
+ if len(records)<10:raise ValueError("No usable Yidiniu same-source history")
+ return records
 
 def parse_lecai_fc3d(text):
  for m in re.finditer(r"第\s*(20\d{5})\s*期",text):
@@ -109,20 +117,37 @@ def refresh(now=None,path="simulations-v2.json"):
  try:cache=json.loads(Path(path).read_text(encoding="utf-8"))
  except (OSError,ValueError):cache={}
  feeds=upgrade_schema(cache)
+ # Seed older verified source records without overriding live rows or marking them fresh.
+ try:seed=json.loads(Path(__file__).with_name("simulation-history.json").read_text(encoding="utf-8"))
+ except (OSError,ValueError):seed={}
+ for key in HISTORY_URLS:
+  historical=seed.get("feeds",{}).get(key,{}).get("draws",[])
+  seen={r.get("issue") for r in feeds[key].get("draws",[])}
+  if historical:
+   old=feeds[key]
+   merged=merge_feed(old,[r for r in historical if r.get("issue") not in seen],now) if any(r.get("issue") not in seen for r in historical) else old
+   feeds[key]={**old,"draws":merged["draws"]}
  tasks={"pinble_fc3d":lambda:parse_pinble(read_public(SOURCES["pinble_fc3d"][1])),
         "pinble_pl3":lambda:parse_pinble(read_public(SOURCES["pinble_pl3"][1])),
         "lecai_fc3d":lambda:parse_lecai_fc3d(read_public(SOURCES["lecai_fc3d"][1])),
         "lecai_pl3":lambda:parse_lecai_pl3(read_public(SOURCES["lecai_pl3"][1]))}
- with ThreadPoolExecutor(max_workers=5) as pool:
+ with ThreadPoolExecutor(max_workers=7) as pool:
   ydn=pool.submit(read_public,"https://www.ydniu.com/")
+  ydn_history={key:pool.submit(read_public,url) for key,url in HISTORY_URLS.items()}
   futures={pool.submit(fn):key for key,fn in tasks.items()}
   for future in as_completed(futures):
    key=futures[future]
    try:feeds[key]=merge_feed(feeds[key],future.result(),now)
    except Exception as exc:feeds[key].update({"status":"unavailable","checkedAt":now});print(f"{key} unavailable: {exc}",flush=True)
   for key,game in (("ydniu_fc3d","fc3d"),("ydniu_pl3","pl3")):
-   try:feeds[key]=merge_feed(feeds[key],parse_ydniu(ydn.result(),game),now)
-   except Exception as exc:feeds[key].update({"status":"unavailable","checkedAt":now});print(f"{key} unavailable: {exc}",flush=True)
+   ok=False
+   try:
+    rows=parse_ydniu_history(ydn_history[key].result())
+    feeds[key]=merge_feed(feeds[key],rows,now);ok=True
+   except Exception as exc:print(f"{key} history unavailable: {exc}",flush=True)
+   try:feeds[key]=merge_feed(feeds[key],parse_ydniu(ydn.result(),game),now);ok=True
+   except Exception as exc:print(f"{key} current unavailable: {exc}",flush=True)
+   if not ok:feeds[key].update({"status":"unavailable","checkedAt":now})
  output={**feeds["pinble_fc3d"],"version":2,"feeds":feeds,"checkedAt":now}
  Path(path).write_text(json.dumps(output,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
 if __name__=="__main__":refresh()
