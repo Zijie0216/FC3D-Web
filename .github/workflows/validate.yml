@@ -22,9 +22,13 @@ jobs:
           node --check advanced.js
           node --check smart-dan.js
           node --check strategy-lab.js
+          node --check analytics-extra.js
+          node --check wuxing-double-fly.js
           node --check sw.js
       - name: Check Python syntax
-        run: python -m py_compile sync.py
+        run: |
+          python -m py_compile sync.py
+          python -m unittest test_sync.py
       - name: Validate JSON data files
         run: |
           python -m json.tool draws.json > /dev/null
@@ -50,9 +54,9 @@ jobs:
           app = Path("app.js").read_text(encoding="utf-8")
           workflow = Path(".github/workflows/sync.yml").read_text(encoding="utf-8")
           assert "setInterval(refreshIfDue,60*1000)" in app, "browser data polling must be 60 seconds"
-          assert "setInterval(()=>{if(typeof renderDailyPicks" in app, "daily picks minute recalculation missing"
+          assert 'if(JSON.stringify(draws)!==JSON.stringify(valid)){draws=valid;save()}' in app, "recommendations must rerender when verified history changes"
           assert 'cron: "*/5 * * * *"' in workflow, "backend schedule must remain explicit at five minutes"
-          print("Refresh configuration OK: browser polling 60s; upstream scheduled sync every 5m.")
+          print("Refresh configuration OK: browser polling 60s; recompute only for changed history; upstream scheduled sync every 5m.")
           PY
       - name: Validate referenced local scripts
         run: |
