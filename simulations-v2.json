@@ -1,6 +1,6 @@
 {
   "status": "unavailable",
-  "checkedAt": "2026-12-27T00:10:06+08:00",
+  "checkedAt": "2026-12-27T00:11:39+08:00",
   "draws": [
     {
       "issue": "2026345",
@@ -130,7 +130,7 @@
   "feeds": {
     "pinble_fc3d": {
       "status": "unavailable",
-      "checkedAt": "2026-12-27T00:10:06+08:00",
+      "checkedAt": "2026-12-27T00:11:39+08:00",
       "draws": [
         {
           "issue": "2026345",
@@ -384,7 +384,7 @@
         }
       ],
       "status": "unavailable",
-      "checkedAt": "2026-12-27T00:10:06+08:00",
+      "checkedAt": "2026-12-27T00:11:39+08:00",
       "lastSuccessAt": "2026-12-26T11:58:10+08:00"
     },
     "ydniu_fc3d": {
@@ -899,8 +899,8 @@
           "date": "2026-09-14"
         }
       ],
-      "status": "ok",
-      "checkedAt": "2026-12-27T00:10:06+08:00",
+      "status": "unavailable",
+      "checkedAt": "2026-12-27T00:11:39+08:00",
       "lastSuccessAt": "2026-12-27T00:10:06+08:00"
     },
     "ydniu_pl3": {
@@ -1415,8 +1415,8 @@
           "date": "2026-09-14"
         }
       ],
-      "status": "ok",
-      "checkedAt": "2026-12-27T00:10:06+08:00",
+      "status": "unavailable",
+      "checkedAt": "2026-12-27T00:11:39+08:00",
       "lastSuccessAt": "2026-12-27T00:10:06+08:00"
     },
     "lecai_fc3d": {
@@ -1440,8 +1440,8 @@
           "watch": "529"
         }
       ],
-      "status": "ok",
-      "checkedAt": "2026-12-27T00:10:06+08:00",
+      "status": "unavailable",
+      "checkedAt": "2026-12-27T00:11:39+08:00",
       "lastSuccessAt": "2026-12-27T00:10:06+08:00"
     },
     "lecai_pl3": {
@@ -1516,8 +1516,8 @@
           "date": "2026-12-16"
         }
       ],
-      "status": "ok",
-      "checkedAt": "2026-12-27T00:10:06+08:00",
+      "status": "unavailable",
+      "checkedAt": "2026-12-27T00:11:39+08:00",
       "lastSuccessAt": "2026-12-27T00:10:06+08:00"
     }
   }
