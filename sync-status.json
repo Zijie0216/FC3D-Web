@@ -1,5 +1,5 @@
 {
-  "checkedAt": "2026-12-26T21:48:25+08:00",
+  "checkedAt": "2026-12-26T21:49:23+08:00",
   "nextCheckAt": "2026-12-26T21:50:00+08:00",
   "latestIssue": "2026346",
   "latestConfirmedIssue": "2026346",
@@ -46,14 +46,14 @@
       "recordsCount": 30,
       "latestIssue": "2026346"
     },
+    "yiqicai": {
+      "status": "unavailable",
+      "recordsCount": 0
+    },
     "9011": {
       "status": "ok",
       "recordsCount": 30,
       "latestIssue": "2026346"
-    },
-    "yiqicai": {
-      "status": "unavailable",
-      "recordsCount": 0
     },
     "zhcw": {
       "status": "unavailable",
