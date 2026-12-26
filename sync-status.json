@@ -1,6 +1,6 @@
 {
-  "checkedAt": "2026-12-26T12:03:23+08:00",
-  "nextCheckAt": "2026-12-26T12:05:00+08:00",
+  "checkedAt": "2026-12-26T12:08:35+08:00",
+  "nextCheckAt": "2026-12-26T12:10:00+08:00",
   "latestIssue": "2026345",
   "latestConfirmedIssue": "2026345",
   "pendingIssue": null,
@@ -10,7 +10,7 @@
   "latestNumber": "353",
   "count": 1000,
   "verifiedLatestCount": 5,
-  "schedule": "北京时间21:35计划同步；GitHub Actions每5分钟补偿检查（实际执行可能延迟），网页每分钟读取。",
+  "schedule": "北京时间17:00模拟试机号与关注码同步；21:25后福彩3D及排列三正式开奖核验，目标21:40前刷新；后台每5分钟检查，网页每分钟读取，实际发布可能延迟。",
   "sources": [
     "9011历史档案",
     "19981独立档案",
@@ -27,14 +27,19 @@
       "recordsCount": 7852,
       "latestIssue": "2026345"
     },
-    "9011": {
+    "eastmoney": {
       "status": "ok",
-      "recordsCount": 30,
+      "recordsCount": 5,
       "latestIssue": "2026345"
     },
     "cwl_official": {
       "status": "unavailable",
       "recordsCount": 0
+    },
+    "9011": {
+      "status": "ok",
+      "recordsCount": 30,
+      "latestIssue": "2026345"
     },
     "archive": {
       "status": "ok",
@@ -44,11 +49,6 @@
     "yiqicai": {
       "status": "unavailable",
       "recordsCount": 0
-    },
-    "eastmoney": {
-      "status": "ok",
-      "recordsCount": 5,
-      "latestIssue": "2026345"
     },
     "zhcw": {
       "status": "unavailable",
