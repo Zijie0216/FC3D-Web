@@ -25,8 +25,8 @@ function renderPublishedReview(){
 }
 let trialGame="fc3d";
 const trialSources={
- report_fc3d:{name:"用户提供财神通简报（福）",source:"https://mp.weixin.qq.com/s/LFvEUDOIdfpKhPxsZus2KQ",game:"fc3d"},
- report_pl3:{name:"用户提供财神通简报（体）",source:"https://mp.weixin.qq.com/s/LFvEUDOIdfpKhPxsZus2KQ",game:"pl3"},
+ report_fc3d:{name:"用户提供彩神通简报（福）",source:"https://mp.weixin.qq.com/s/LFvEUDOIdfpKhPxsZus2KQ",game:"fc3d"},
+ report_pl3:{name:"用户提供彩神通简报（体）",source:"https://mp.weixin.qq.com/s/LFvEUDOIdfpKhPxsZus2KQ",game:"pl3"},
  pinble_fc3d:{name:"拼搏历史镜像（福）",source:"https://711kc.com/lottery/FC3DKJH",game:"fc3d"},
  pinble_pl3:{name:"拼搏历史镜像（体）",source:"https://711kc.com/lottery/PL3KJH",game:"pl3"},
  ydniu_fc3d:{name:"一定牛",source:"https://www.ydniu.com/",game:"fc3d"},
@@ -42,8 +42,8 @@ function getTrials(key){
  const history=historyFeed?.draws;
  const byIssue=new Map();
  for(const r of [...(Array.isArray(history)?history:[]),...(Array.isArray(feed.draws)?feed.draws:[])])if(safeDigits(r.issue,7)&&safeDigits(r.num))byIssue.set(r.issue,r);
- const rows=[...byIssue.values()].filter(r=>safeDigits(r.issue,7)&&safeDigits(r.num)).map(r=>({issue:r.issue,num:r.num,watch:(safeDigits(r.watch)||typeof r.watch==="string"&&/^\d,\d$/.test(r.watch))?r.watch:null,gold:safeDigits(r.gold,1)?r.gold:null,correspond:safeDigits(r.correspond)?r.correspond:null})).sort((a,b)=>b.issue.localeCompare(a.issue));
- return {...meta,rows,status:feed.status||historyFeed?.status||"unavailable",checkedAt:typeof feed.checkedAt==="string"?feed.checkedAt:"",publishedAt:typeof historyFeed?.publishedAt==="string"?historyFeed.publishedAt:""};
+ const rows=[...byIssue.values()].filter(r=>safeDigits(r.issue,7)&&safeDigits(r.num)).map(r=>({issue:r.issue,num:r.num,watch:(safeDigits(r.watch)||typeof r.watch==="string"&&/^\d,\d$/.test(r.watch))?r.watch:null,gold:safeDigits(r.gold,1)?r.gold:null,recommend:safeDigits(r.recommend,1)?r.recommend:null,correspond:safeDigits(r.correspond)?r.correspond:null})).sort((a,b)=>b.issue.localeCompare(a.issue));
+ return {...meta,source:typeof historyFeed?.source==="string"&&historyFeed.source.startsWith("https://mp.weixin.qq.com/s/")?historyFeed.source:meta.source,rows,status:feed.status||historyFeed?.status||"unavailable",checkedAt:typeof feed.checkedAt==="string"?feed.checkedAt:"",publishedAt:typeof historyFeed?.publishedAt==="string"?historyFeed.publishedAt:""};
 }
 function trialWaiting(game,issue){
  const latest=game==="fc3d"?draws[0]:publishedPl3?.draws?.[0];if(!latest||!latest.date)return false;
@@ -60,7 +60,7 @@ function renderHomeTrials(){
   providers.sort((a,b)=>b.rows[0].issue.localeCompare(a.rows[0].issue)||(b.status==="ok")-(a.status==="ok"));
   const card=document.createElement("div");card.className="home-trial-card";
   const h=document.createElement("b");h.textContent=game==="fc3d"?"福彩3D":"排列三";card.append(h);
-  if(report.rows.length){const r=report.rows[0],label=document.createElement("small");label.textContent="用户提供简报（来源未核验） · "+r.issue+"期 · "+(report.status==="screenshot"?"截图核对":"来源记录")+(trialWaiting(game,r.issue)?" · 新期待确认":"");card.append(label);const detail=document.createElement("span");detail.textContent="模试 "+r.num+" / 对应 "+(r.correspond||"—")+" / 关注 "+(r.watch||"—")+" / 金 "+(r.gold||"—");card.append(detail);}
+  if(report.rows.length){const r=report.rows[0],label=document.createElement("small");label.textContent="用户提供简报（来源未核验） · "+r.issue+"期 · "+(report.status==="screenshot"?"截图核对":"来源记录")+(trialWaiting(game,r.issue)?" · 新期待确认":"");card.append(label);const detail=document.createElement("span");detail.textContent="模试 "+r.num+" / 对应 "+(r.correspond||"—")+" / 关注 "+(r.watch||"—")+" / "+(r.recommend?"荐 "+r.recommend:"金 "+(r.gold||"—"));card.append(detail);}
   if(!providers.length){if(!report.rows.length)card.append("暂无已核记录");out.append(card);continue}
   const f=providers[0],row=f.rows[0],stamp=document.createElement("small");stamp.textContent=f.name+" · "+row.issue+"期"+(f.status!=="ok"?"（缓存）":"")+(trialWaiting(game,row.issue)?" · 今日待确认":"");card.append(stamp);
   const nums=document.createElement("span");nums.textContent="试机 "+row.num+"  /  关注 "+(row.watch||"未提供");card.append(nums);out.append(card)
@@ -81,9 +81,9 @@ function renderSimulation(){
   if(f.rows.length){
    const p=document.createElement("p");p.className="trial-source-current";const r=f.rows[0];
    p.textContent=r.issue+"期 · 模拟试机号 "+r.num+" · 关注码 "+(r.watch||"该来源未提供")+(trialWaiting(trialGame,r.issue)?" · 今日待确认":"");section.append(p);
-   if(r.gold||r.correspond){const extra=document.createElement("small");extra.textContent="金码 "+(r.gold||"未提供")+" · 对应码 "+(r.correspond||"未提供");section.append(extra)}
+   if(r.gold||r.recommend||r.correspond){const extra=document.createElement("small");extra.textContent=(r.recommend?"荐 "+r.recommend:"金码 "+(r.gold||"未提供"))+" · 对应码 "+(r.correspond||"未提供");section.append(extra)}
    const details=document.createElement("details"),summary=document.createElement("summary");summary.textContent="查看最近"+Math.min(50,f.rows.length)+"期同源记录";details.append(summary);
-   const table=document.createElement("table");table.className="review-table trial-history";table.innerHTML="<thead><tr><th>期号</th><th>模拟号</th><th>关注码</th><th>对应码</th><th>金码</th></tr></thead><tbody>"+f.rows.slice(0,50).map(x=>"<tr><td>"+x.issue+"</td><td>"+x.num+"</td><td>"+(x.watch||"—")+"</td><td>"+(x.correspond||"—")+"</td><td>"+(x.gold||"—")+"</td></tr>").join("")+"</tbody></table>";details.append(table);section.append(details);
+   const table=document.createElement("table");table.className="review-table trial-history";table.innerHTML="<thead><tr><th>期号</th><th>模拟号</th><th>关注码</th><th>对应码</th><th>"+(prefix==="report"?"金/荐":"金码")+"</th></tr></thead><tbody>"+f.rows.slice(0,50).map(x=>"<tr><td>"+x.issue+"</td><td>"+x.num+"</td><td>"+(x.watch||"—")+"</td><td>"+(x.correspond||"—")+"</td><td>"+(x.recommend?"荐 "+x.recommend:x.gold?(prefix==="report"?"金 "+x.gold:x.gold):"—")+"</td></tr>").join("")+"</tbody></table>";details.append(table);section.append(details);
   }
   const link=document.createElement("a");link.href=f.source;link.target="_blank";link.rel="noopener noreferrer";link.textContent="原始来源";section.append(link);out.append(section)
  }
