@@ -101,3 +101,20 @@
 @media(max-width:480px){.wuxing-input-row{grid-template-columns:1fr 1fr}.wuxing-input-row label{grid-column:1/-1}.wuxing-input-row button{min-width:0}.wuxing-number-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 
 .wuxing-model-tag{display:inline-block;margin-bottom:10px;padding:5px 8px;border:1px solid #52647b;border-radius:7px;color:#c5d9f4;font-size:11px;background:#14243a}
+
+/* V4.1 responsive historical chart. */
+[hidden]{display:none!important}
+main,section{min-width:0}
+.chart-scroll{overflow-x:auto;border:1px solid var(--line);border-radius:8px;margin-top:12px;-webkit-overflow-scrolling:touch}
+.lottery-chart{width:max-content;border-collapse:collapse;font-size:11px;white-space:nowrap}
+.lottery-chart td,.lottery-chart th{min-width:23px;padding:5px 4px;text-align:center;border:1px solid var(--line)}
+.lottery-chart th{background:#182b43;color:#c5d9f4}
+.lottery-chart tbody th{position:sticky;left:0;z-index:1}
+.lottery-chart td.hit{background:#90552f;color:#fff;font-weight:800}
+.chart-dist-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin:12px 0}
+.chart-distribution{background:#0d192a;padding:10px;border:1px solid var(--line);border-radius:8px}
+.chart-bar{display:grid;grid-template-columns:24px minmax(0,1fr) 25px;align-items:center;gap:4px;font-size:11px;margin:4px 0}
+.chart-bar i{height:6px;background:#dfb955;border-radius:3px;min-width:0}
+details summary{cursor:pointer;color:#bdd7fb;font-size:14px;margin:10px 0}
+#copy-status textarea{width:100%;min-height:90px}
+@media(max-width:480px){.chart-dist-grid{grid-template-columns:1fr 1fr}.smart-pos-card .smart-dan-chips{gap:3px;flex-wrap:wrap}.position-digits{flex-wrap:wrap}.smart-bt-grid{grid-template-columns:1fr}}
