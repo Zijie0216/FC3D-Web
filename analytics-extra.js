@@ -25,8 +25,8 @@ function renderPublishedReview(){
 }
 let trialGame="fc3d";
 const trialSources={
- report_fc3d:{name:"拼搏在线财神通公众号（福）",source:"https://mp.weixin.qq.com/s/LFvEUDOIdfpKhPxsZus2KQ",game:"fc3d"},
- report_pl3:{name:"拼搏在线财神通公众号（体）",source:"https://mp.weixin.qq.com/s/LFvEUDOIdfpKhPxsZus2KQ",game:"pl3"},
+ report_fc3d:{name:"用户提供财神通简报（福）",source:"https://mp.weixin.qq.com/s/LFvEUDOIdfpKhPxsZus2KQ",game:"fc3d"},
+ report_pl3:{name:"用户提供财神通简报（体）",source:"https://mp.weixin.qq.com/s/LFvEUDOIdfpKhPxsZus2KQ",game:"pl3"},
  pinble_fc3d:{name:"拼搏历史镜像（福）",source:"https://711kc.com/lottery/FC3DKJH",game:"fc3d"},
  pinble_pl3:{name:"拼搏历史镜像（体）",source:"https://711kc.com/lottery/PL3KJH",game:"pl3"},
  ydniu_fc3d:{name:"一定牛",source:"https://www.ydniu.com/",game:"fc3d"},
@@ -60,7 +60,7 @@ function renderHomeTrials(){
   providers.sort((a,b)=>b.rows[0].issue.localeCompare(a.rows[0].issue)||(b.status==="ok")-(a.status==="ok"));
   const card=document.createElement("div");card.className="home-trial-card";
   const h=document.createElement("b");h.textContent=game==="fc3d"?"福彩3D":"排列三";card.append(h);
-  if(report.rows.length){const r=report.rows[0],label=document.createElement("small");label.textContent="拼搏财神通 · "+r.issue+"期 · "+(report.status==="screenshot"?"截图核对":"来源记录")+(trialWaiting(game,r.issue)?" · 新期待确认":"");card.append(label);const detail=document.createElement("span");detail.textContent="模试 "+r.num+" / 对应 "+(r.correspond||"—")+" / 关注 "+(r.watch||"—")+" / 金 "+(r.gold||"—");card.append(detail);}
+  if(report.rows.length){const r=report.rows[0],label=document.createElement("small");label.textContent="用户提供简报（来源未核验） · "+r.issue+"期 · "+(report.status==="screenshot"?"截图核对":"来源记录")+(trialWaiting(game,r.issue)?" · 新期待确认":"");card.append(label);const detail=document.createElement("span");detail.textContent="模试 "+r.num+" / 对应 "+(r.correspond||"—")+" / 关注 "+(r.watch||"—")+" / 金 "+(r.gold||"—");card.append(detail);}
   if(!providers.length){if(!report.rows.length)card.append("暂无已核记录");out.append(card);continue}
   const f=providers[0],row=f.rows[0],stamp=document.createElement("small");stamp.textContent=f.name+" · "+row.issue+"期"+(f.status!=="ok"?"（缓存）":"")+(trialWaiting(game,row.issue)?" · 今日待确认":"");card.append(stamp);
   const nums=document.createElement("span");nums.textContent="试机 "+row.num+"  /  关注 "+(row.watch||"未提供");card.append(nums);out.append(card)
@@ -70,13 +70,13 @@ function renderSimulation(){
  const status=document.getElementById("simulation-status"),out=document.getElementById("simulation-results");if(!status||!out)return;
  out.replaceChildren();
  const title=trialGame==="fc3d"?"福彩3D":"排列三";
- status.textContent=title+" · 历史模拟号与关注码，按来源独立。未发布号码保持空白。";
+ status.textContent=title+" · 拼搏官网暂无法读取（2026-12-26 12:20 查询提示无访问权限）；以下是独立来源或用户截图，不代表拼搏官网实时同步。";
  for(const prefix of ["report","pinble","ydniu","lecai"]){
   const key=prefix+"_"+trialGame,f=getTrials(key);
   const section=document.createElement("section");section.className="trial-source-card";
   const h=document.createElement("h3");h.textContent=f.name;section.append(h);
   const info=document.createElement("p");info.className="hint";
-  info.textContent=(f.status==="screenshot"?"用户提供公众号截图核对；新期需取得新简报，尚未建立自动获取通道"+(f.publishedAt?"｜原文发布："+f.publishedAt:""):f.status==="ok"?"来源同步正常":f.rows.length?"来源当前未确认，显示最近缓存":"来源暂不可用，无已核记录")+(f.checkedAt?"｜最近检查："+f.checkedAt:"");
+  info.textContent=(f.status==="screenshot"?"按用户提供截图录入，公众号官方身份未核验；新期需取得可核验数据"+(f.publishedAt?"｜原文发布："+f.publishedAt:""):f.status==="ok"?"来源同步正常":f.rows.length?"来源当前未确认，显示最近缓存":"来源暂不可用，无已核记录")+(f.checkedAt?"｜最近检查："+f.checkedAt:"");
   section.append(info);
   if(f.rows.length){
    const p=document.createElement("p");p.className="trial-source-current";const r=f.rows[0];
