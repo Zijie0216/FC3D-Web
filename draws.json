@@ -19,9 +19,9 @@
       "status": "unavailable",
       "recordsCount": 0
     },
-    "eastmoney": {
+    "shanghai_official": {
       "status": "ok",
-      "recordsCount": 5,
+      "recordsCount": 100,
       "latestIssue": "2026346"
     },
     "archive": {
@@ -29,9 +29,9 @@
       "recordsCount": 30,
       "latestIssue": "2026346"
     },
-    "shanghai_official": {
+    "eastmoney": {
       "status": "ok",
-      "recordsCount": 100,
+      "recordsCount": 5,
       "latestIssue": "2026346"
     },
     "yiqicai": {
@@ -43,11 +43,11 @@
       "recordsCount": 30,
       "latestIssue": "2026346"
     },
-    "8200": {
+    "zhcw": {
       "status": "unavailable",
       "recordsCount": 0
     },
-    "zhcw": {
+    "8200": {
       "status": "unavailable",
       "recordsCount": 0
     }
@@ -61,9 +61,9 @@
     {
       "issue": "2026346",
       "sources": [
-        "eastmoney",
-        "archive",
         "shanghai_official",
+        "archive",
+        "eastmoney",
         "9011"
       ]
     },
@@ -71,9 +71,9 @@
       "issue": "2026345",
       "sources": [
         "primary",
-        "eastmoney",
-        "archive",
         "shanghai_official",
+        "archive",
+        "eastmoney",
         "9011"
       ]
     },
@@ -81,9 +81,9 @@
       "issue": "2026344",
       "sources": [
         "primary",
-        "eastmoney",
-        "archive",
         "shanghai_official",
+        "archive",
+        "eastmoney",
         "9011"
       ]
     },
@@ -91,9 +91,9 @@
       "issue": "2026343",
       "sources": [
         "primary",
-        "eastmoney",
-        "archive",
         "shanghai_official",
+        "archive",
+        "eastmoney",
         "9011"
       ]
     },
@@ -101,9 +101,9 @@
       "issue": "2026342",
       "sources": [
         "primary",
-        "eastmoney",
-        "archive",
         "shanghai_official",
+        "archive",
+        "eastmoney",
         "9011"
       ]
     }
