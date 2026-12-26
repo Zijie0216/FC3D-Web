@@ -23,16 +23,19 @@ jobs:
           node --check smart-dan.js
           node --check strategy-lab.js
           node --check analytics-extra.js
+          node --check directory.js
           node --check wuxing-double-fly.js
           node --check sw.js
       - name: Check Python syntax
         run: |
           python -m py_compile sync.py
-          python -m unittest test_sync.py
+          python -m unittest test_sync.py test_simulations.py test_pl3.py
       - name: Validate JSON data files
         run: |
           python -m json.tool draws.json > /dev/null
           python -m json.tool sync-status.json > /dev/null
+          python -m json.tool simulations-v2.json > /dev/null
+          python -m json.tool pl3-draws.json > /dev/null
           python - <<'PY'
           import json, re
           from pathlib import Path
@@ -55,7 +58,9 @@ jobs:
           workflow = Path(".github/workflows/sync.yml").read_text(encoding="utf-8")
           assert "setInterval(refreshIfDue,60*1000)" in app, "browser data polling must be 60 seconds"
           assert 'if(JSON.stringify(draws)!==JSON.stringify(valid)){draws=valid;save()}' in app, "recommendations must rerender when verified history changes"
-          assert 'cron: "*/5 * * * *"' in workflow, "backend schedule must remain explicit at five minutes"
+          assert '0,5,10,15,20,25,30,35,40,45,50,55 9 * * *' in workflow, "17:00 Beijing trial schedule missing"
+          assert '0,5,10,15,20,25,30,35,40,45,50,55 13 * * *' in workflow, "21:35/40 Beijing draw schedule missing"
+          assert '*/5 0-8,10-12,14-23 * * *' in workflow, "5-minute fallback missing"
           print("Refresh configuration OK: browser polling 60s; recompute only for changed history; upstream scheduled sync every 5m.")
           PY
       - name: Validate referenced local scripts
