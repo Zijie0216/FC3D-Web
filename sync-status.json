@@ -1,6 +1,6 @@
 {
-  "checkedAt": "2026-12-26T19:39:23+08:00",
-  "nextCheckAt": "2026-12-26T19:40:00+08:00",
+  "checkedAt": "2026-12-26T19:40:25+08:00",
+  "nextCheckAt": "2026-12-26T19:45:00+08:00",
   "latestIssue": "2026345",
   "latestConfirmedIssue": "2026345",
   "pendingIssue": null,
@@ -15,24 +15,26 @@
     "9011历史档案",
     "19981独立档案",
     "东方财富网",
+    "terry2010公开历史镜像",
     "上海福彩官方历史公告"
   ],
   "officialSourceStatus": "unavailable",
   "officialRecordsCount": 0,
   "shanghaiSourceStatus": "ok",
   "sourceDiagnostics": {
-    "cwl_official": {
-      "status": "unavailable",
-      "recordsCount": 0
+    "primary": {
+      "status": "ok",
+      "recordsCount": 7852,
+      "latestIssue": "2026345"
+    },
+    "eastmoney": {
+      "status": "ok",
+      "recordsCount": 5,
+      "latestIssue": "2026345"
     },
     "shanghai_official": {
       "status": "ok",
       "recordsCount": 100,
-      "latestIssue": "2026345"
-    },
-    "9011": {
-      "status": "ok",
-      "recordsCount": 30,
       "latestIssue": "2026345"
     },
     "archive": {
@@ -40,24 +42,24 @@
       "recordsCount": 30,
       "latestIssue": "2026345"
     },
-    "primary": {
-      "status": "unavailable",
-      "recordsCount": 0
-    },
-    "yiqicai": {
-      "status": "unavailable",
-      "recordsCount": 0
-    },
-    "eastmoney": {
+    "9011": {
       "status": "ok",
-      "recordsCount": 5,
+      "recordsCount": 30,
       "latestIssue": "2026345"
+    },
+    "cwl_official": {
+      "status": "unavailable",
+      "recordsCount": 0
+    },
+    "8200": {
+      "status": "unavailable",
+      "recordsCount": 0
     },
     "zhcw": {
       "status": "unavailable",
       "recordsCount": 0
     },
-    "8200": {
+    "yiqicai": {
       "status": "unavailable",
       "recordsCount": 0
     }
