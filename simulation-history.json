@@ -612,32 +612,56 @@
       ]
     },
     "report_fc3d": {
-      "source": "https://mp.weixin.qq.com/s/LFvEUDOIdfpKhPxsZus2KQ",
+      "source": "https://mp.weixin.qq.com/s/zZbVEnMifKkt-8yDmT4dQQ",
       "status": "screenshot",
-      "publishedAt": "2026-12-25 16:57 (北京时间)",
+      "publishedAt": "2026-12-26 16:56 (北京时间)",
       "draws": [
+        {
+          "issue": "2026346",
+          "date": "2026-12-26",
+          "num": "572",
+          "correspond": "266",
+          "watch": "7,3",
+          "recommend": "1",
+          "source": "https://mp.weixin.qq.com/s/zZbVEnMifKkt-8yDmT4dQQ",
+          "publishedAt": "2026-12-26 16:56 (北京时间)"
+        },
         {
           "issue": "2026345",
           "date": "2026-12-25",
           "num": "907",
           "correspond": "006",
           "watch": "1,6",
-          "gold": "5"
+          "gold": "5",
+          "source": "https://mp.weixin.qq.com/s/LFvEUDOIdfpKhPxsZus2KQ",
+          "publishedAt": "2026-12-25 16:57 (北京时间)"
         }
       ]
     },
     "report_pl3": {
-      "source": "https://mp.weixin.qq.com/s/LFvEUDOIdfpKhPxsZus2KQ",
+      "source": "https://mp.weixin.qq.com/s/zZbVEnMifKkt-8yDmT4dQQ",
       "status": "screenshot",
-      "publishedAt": "2026-12-25 16:57 (北京时间)",
+      "publishedAt": "2026-12-26 16:56 (北京时间)",
       "draws": [
+        {
+          "issue": "2026346",
+          "date": "2026-12-26",
+          "num": "024",
+          "correspond": "015",
+          "watch": "4,0",
+          "recommend": "2",
+          "source": "https://mp.weixin.qq.com/s/zZbVEnMifKkt-8yDmT4dQQ",
+          "publishedAt": "2026-12-26 16:56 (北京时间)"
+        },
         {
           "issue": "2026345",
           "date": "2026-12-25",
           "num": "192",
           "correspond": "011",
           "watch": "6,1",
-          "gold": "8"
+          "gold": "8",
+          "source": "https://mp.weixin.qq.com/s/LFvEUDOIdfpKhPxsZus2KQ",
+          "publishedAt": "2026-12-25 16:57 (北京时间)"
         }
       ]
     }
