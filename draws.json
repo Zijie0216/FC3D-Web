@@ -20,9 +20,9 @@
       "recordsCount": 5,
       "latestIssue": "2026346"
     },
-    "archive": {
+    "shanghai_official": {
       "status": "ok",
-      "recordsCount": 30,
+      "recordsCount": 100,
       "latestIssue": "2026346"
     },
     "9011": {
@@ -30,11 +30,16 @@
       "recordsCount": 30,
       "latestIssue": "2026346"
     },
-    "yiqicai": {
+    "cwl_official": {
       "status": "unavailable",
       "recordsCount": 0
     },
-    "cwl_official": {
+    "archive": {
+      "status": "ok",
+      "recordsCount": 30,
+      "latestIssue": "2026346"
+    },
+    "yiqicai": {
       "status": "unavailable",
       "recordsCount": 0
     },
@@ -45,11 +50,6 @@
     "8200": {
       "status": "unavailable",
       "recordsCount": 0
-    },
-    "shanghai_official": {
-      "status": "ok",
-      "recordsCount": 100,
-      "latestIssue": "2026346"
     }
   },
   "officialArticleUrl": "https://www.cwl.gov.cn/ygkj/wqkjgg/fc3d/",
@@ -62,9 +62,9 @@
       "issue": "2026346",
       "sources": [
         "eastmoney",
-        "archive",
+        "shanghai_official",
         "9011",
-        "shanghai_official"
+        "archive"
       ]
     },
     {
@@ -72,9 +72,9 @@
       "sources": [
         "primary",
         "eastmoney",
-        "archive",
+        "shanghai_official",
         "9011",
-        "shanghai_official"
+        "archive"
       ]
     },
     {
@@ -82,9 +82,9 @@
       "sources": [
         "primary",
         "eastmoney",
-        "archive",
+        "shanghai_official",
         "9011",
-        "shanghai_official"
+        "archive"
       ]
     },
     {
@@ -92,9 +92,9 @@
       "sources": [
         "primary",
         "eastmoney",
-        "archive",
+        "shanghai_official",
         "9011",
-        "shanghai_official"
+        "archive"
       ]
     },
     {
@@ -102,9 +102,9 @@
       "sources": [
         "primary",
         "eastmoney",
-        "archive",
+        "shanghai_official",
         "9011",
-        "shanghai_official"
+        "archive"
       ]
     }
   ],
