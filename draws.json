@@ -10,6 +10,15 @@
   "officialSourceStatus": "unavailable",
   "officialRecordsCount": 0,
   "sourceDiagnostics": {
+    "primary": {
+      "status": "ok",
+      "recordsCount": 7853,
+      "latestIssue": "2026346"
+    },
+    "cwl_official": {
+      "status": "unavailable",
+      "recordsCount": 0
+    },
     "eastmoney": {
       "status": "ok",
       "recordsCount": 5,
@@ -20,21 +29,16 @@
       "recordsCount": 30,
       "latestIssue": "2026346"
     },
-    "primary": {
+    "shanghai_official": {
       "status": "ok",
-      "recordsCount": 7853,
+      "recordsCount": 100,
       "latestIssue": "2026346"
     },
     "yiqicai": {
       "status": "unavailable",
       "recordsCount": 0
     },
-    "shanghai_official": {
-      "status": "ok",
-      "recordsCount": 100,
-      "latestIssue": "2026346"
-    },
-    "cwl_official": {
+    "9011": {
       "status": "unavailable",
       "recordsCount": 0
     },
@@ -43,10 +47,6 @@
       "recordsCount": 0
     },
     "8200": {
-      "status": "unavailable",
-      "recordsCount": 0
-    },
-    "9011": {
       "status": "unavailable",
       "recordsCount": 0
     }
@@ -60,45 +60,45 @@
     {
       "issue": "2026346",
       "sources": [
+        "primary",
         "eastmoney",
         "archive",
-        "primary",
         "shanghai_official"
       ]
     },
     {
       "issue": "2026345",
       "sources": [
+        "primary",
         "eastmoney",
         "archive",
-        "primary",
         "shanghai_official"
       ]
     },
     {
       "issue": "2026344",
       "sources": [
+        "primary",
         "eastmoney",
         "archive",
-        "primary",
         "shanghai_official"
       ]
     },
     {
       "issue": "2026343",
       "sources": [
+        "primary",
         "eastmoney",
         "archive",
-        "primary",
         "shanghai_official"
       ]
     },
     {
       "issue": "2026342",
       "sources": [
+        "primary",
         "eastmoney",
         "archive",
-        "primary",
         "shanghai_official"
       ]
     }
