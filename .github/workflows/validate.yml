@@ -26,126 +26,44 @@ jobs:
           node --check directory.js
           node --check wuxing-double-fly.js
           node --check sw.js
-      - name: Test independent five element relationships
+      - name: Test classic yin-yang Hetu five-element model
         run: |
           node <<'JS'
-          const assert = require('node:assert/strict');
-          const m = require('./wuxing-double-fly.js');
-          const expected = ['土','水','火','木','金','土','水','火','木','金'];
-          assert.deepEqual(Array.from({length:10},(_,i)=>m.element(String(i))), expected);
-          const inverse = {'同五行':'同五行','我生':'生我','生我':'我生','我克':'克我','克我':'我克'};
-          for(let a=0;a<10;a++) {
-            const n=String(a), d=m.digit(n);
-            assert.equal(m.digit(d.partner).partner,n);
-            assert.equal(Object.values(d.buckets).flat().sort().join(''),'0123456789');
-            for(const t of m.types){
-              assert.equal(d.buckets[t].length,2);
-              const codes=m.withAnchor(n,t);
-              assert.equal(new Set(codes).size,codes.length);
-              assert.ok(codes.every(s=>s.length===3&&s.includes(n)));
-            }
-            for(let b=0;b<10;b++){
-              const p=m.number(n+b);
-              assert.equal(m.relation(n,String(b)),inverse[m.relation(String(b),n)]);
-              assert.equal(p.variants.length,4);
-              assert.ok(p.variants.includes(n+b));
-            }
-          }
-          for(let i=0;i<1000;i++){
-            const s=String(i).padStart(3,'0'),r=m.number(s);
-            assert.equal(r.variants.length,8);
-            assert.equal(r.pairs.length,3);
-            assert.ok(r.variants.includes(s));
-            assert.ok(r.variants.every(v=>[...v].every((n,p)=>m.element(n)===m.element(s[p]))));
-            assert.equal(new Set(r.allPairs).size,r.allPairs.length);
-          }
-          assert.deepEqual(m.digit('6').buckets,{'同五行':['1','6'],'我生':['3','8'],'生我':['4','9'],'我克':['2','7'],'克我':['0','5']});
-          assert.deepEqual(m.number('824').pairs.map(p=>p.reason),['木生火','金克木','火克金']);
-          assert.throws(()=>m.number('8a4'));
-          assert.throws(()=>m.digit('10'));
-          console.log('10 digits, 100 ordered pairs, 1000 triples: passed.');
-          JS
-      - name: Test dual Hetu and Luoshu model and historical coverage
-        run: |
-          node <<'JS'
-          const assert=require('node:assert/strict');
-          const m=require('./wuxing-double-fly.js').ensemble;
-          assert.deepEqual(Array.from({length:10},(_,i)=>m.element('luoshu',String(i))),['无宫','水','土','木','木','土','金','金','土','火']);
-          assert.equal(m.relation('luoshu','0','1'),'无宫');
-          assert.equal(m.relation('luoshu','6','7'),'同五行');
-          assert.equal(m.relation('hetu','6','7'),'我克');
-          for(const kind of ['same','structure']){
-            for(let i=0;i<1000;i++){
-              const s=String(i).padStart(3,'0'),r=m.analyze(s,kind);
-              for(const k of ['hetu','luoshu','both','union']){
-                assert.ok(r.sets[k].includes(s));
-                assert.equal(new Set(r.sets[k]).size,r.sets[k].length);
-              }
-              assert.ok(r.sets.both.every(x=>r.sets.hetu.includes(x)&&r.sets.luoshu.includes(x)));
-              assert.equal(r.sets.union.length,r.sets.hetu.length+r.sets.luoshu.length-r.sets.both.length);
-              assert.ok(r.sets.luoshu.every(v=>[...v].every((n,p)=>(n==='0')===(s[p]==='0'))));
-            }
-          }
-          assert.deepEqual(m.analyze('824','same').sets.both,['824']);
-          assert.equal(m.analyze('824','same').sets.hetu.length,8);
-          assert.equal(m.analyze('824','same').sets.luoshu.length,18);
-          const rows=[{issue:'2026346',num:'824'},{issue:'2026345',num:'824'},{issue:'2026343',num:'247'}];
-          const r=m.history(rows,100,'same');
-          assert.equal(r.trials,1);assert.equal(r.skipped,1);assert.equal(r.metrics.both.hits,1);assert.equal(r.metrics.both.expected,0.001);
-          assert.equal(r.metrics.hetu.expected,0.008);assert.equal(r.metrics.luoshu.expected,0.018);
-          assert.equal(m.history([],100,'same').size,0);
-          for(let i=0;i<1000;i++){
-            const s=String(i).padStart(3,'0'),f=m.fusion(s);
-            if([...s].filter(n=>n!=="0").length>=2)assert.ok(f.three.includes(s));
-            else {assert.equal(f.structure.length,0);assert.ok(f.two.includes(s));}
-            assert.equal(f.one.length+f.two.length+f.three.length,f.union.length);
-            assert.equal(new Set([...f.one,...f.two,...f.three]).size,f.union.length);
-            assert.ok(f.rows.every(x=>x.score===Number(f.hetu.includes(x.n))+Number(f.luoshu.includes(x.n))+Number(f.structure.includes(x.n))));
-            const a=m.analyze(s,'fusion');
-            assert.equal(a.pairSets.one.length+a.pairSets.two.length+a.pairSets.three.length,a.pairSets.union.length);
-          }
-          const f=m.history(rows,100,'fusion');
-          assert.equal(f.trials,1);
-          assert.equal(f.metrics.three.hits,1);
-          assert.ok(f.metrics.union.expected>=f.metrics.atLeastTwo.expected);
-          console.log('All 1000 triples checked in both base modes and fusion; no-palace zero, disjoint scores, set arithmetic and chronological validation OK.');
-          JS
-      - name: Test next-draw independent five-element transition model
-        run: |
-          node <<'JS'
-          const assert=require('node:assert/strict');
-          const m=require('./wuxing-double-fly.js').next;
-          const rows=Array.from({length:160},(_,i)=>({issue:String(2026001+i),num:String((i*137+29)%1000).padStart(3,'0')}));
-          const p=m.predict(rows,100);
-          assert.equal(p.last.issue,'2026160');
-          assert.equal(p.transitions,100);
-          assert.equal(p.top.length,10);
-          assert.equal(new Set(p.top).size,10);
-          assert.ok(p.top.every(x=>/^\d{3}$/.test(x)));
-          assert.ok(!p.top.includes(p.last.num),'exclude previous draw by display convention');
-          assert.deepEqual(m.predict([...rows].reverse(),100).top,p.top);
-          assert.ok(p.per.every(x=>Math.abs(x.score.reduce((a,b)=>a+b,0)-1)<1e-9));
-          assert.ok(m.predict(rows.slice(0,10)).error);
-          const bt=m.backtest(rows,100,50);
-          assert.equal(bt.trials,50);
-          assert.equal(bt.expected,0.5);
-          let hits=0;
+          const assert=require('node:assert/strict'),m=require('./wuxing-double-fly.js');
+          assert.deepEqual(m.elements,['土','水','火','木','金','土','水','火','木','金']);
+          assert.equal(m.relation('6','3'),'生');assert.equal(m.relation('6','7'),'克');
+          for(let i=0;i<10;i++)assert.equal(new Set(Array.from({length:10},(_,j)=>m.transition(String(i),String(j)))).size,10);
+          assert.deepEqual(m.pairs('001'),['00','01']);
+          assert.deepEqual(m.pairs('123'),['12','13','23']);
+          assert.equal(m.pairBaseline(['00']),28/1000);
+          assert.equal(m.pairBaseline(['12']),54/1000);
+          const rows=Array.from({length:155},(_,i)=>({issue:String(2026001+i),num:String((i*137+29)%1000).padStart(3,'0')}));
+          const p=m.predict(rows,'006','0');
+          assert.equal(p.last.issue,'2026155');
+          assert.equal(p.seed,'006');
+          assert.equal(p.pairPrimary.length,6);
+          assert.equal(p.pairBackup.length,4);
+          assert.equal(new Set([...p.pairPrimary,...p.pairBackup]).size,10);
+          assert.equal(p.primary.length,8);
+          assert.equal(p.backup.length,4);
+          assert.equal(new Set([...p.primary,...p.backup]).size,12);
+          assert.ok([...p.primary,...p.backup].every(x=>x.includes('0')&&x!=='006'));
+          assert.ok(m.predict(rows,'x').error);assert.ok(m.predict(rows,'006','12').error);
+          assert.ok(m.predict(rows.slice(0,20),'006').error);
+          assert.deepEqual(m.predict([...rows].reverse(),'006','0'),p);
+          const bt=m.backtest(rows,'0',50);assert.equal(bt.n,50);
+          assert.ok(bt.pairHits<=bt.pairAnyHits);assert.ok(bt.pairExpected<=bt.pairAnyExpected);
+          let direct=0,pair=0,expected=0;
           for(let i=rows.length-1;i>=rows.length-50;i--){
-            const prior=m.predict(rows.slice(0,i),100);
-            assert.ok(!prior.error);
-            if(prior.top.includes(rows[i].num))hits++;
+            const pred=m.predict(rows.slice(0,i),rows[i-1].num,'0');
+            if([...pred.primary,...pred.backup].includes(rows[i].num))direct++;
+            const actual=m.pairs(rows[i].num);
+            if(actual.some(x=>[...pred.pairPrimary,...pred.pairBackup].includes(x)))pair++;
+            expected+=m.pairBaseline([...pred.pairPrimary,...pred.pairBackup]);
           }
-          assert.equal(bt.hits,hits,'rolling evaluation uses strictly earlier records');
-          const custom=m.predict(rows,100,{seed:'006',anchor:'0'});
-          assert.equal(custom.seed,'006');
-          assert.equal(custom.top.length,10);
-          assert.ok(custom.top.every(n=>n.includes('0')&&n!=='006'));
-          assert.equal(custom.last.issue,'2026160');
-          assert.equal(custom.pairs.length,3);
-          assert.ok(custom.pairs.every(x=>x.codes.length===2&&x.codes.every(n=>/^\d{2}$/.test(n))));
-          assert.ok(m.predict(rows,100,{seed:'x'}).error);
-          assert.ok(m.predict(rows,100,{anchor:'15'}).error);
-          console.log('Independent forward model, custom seed / anchor and no-leakage backtest passed.');
+          assert.equal(bt.anyHits,direct);assert.equal(bt.pairAnyHits,pair);assert.ok(Math.abs(bt.pairAnyExpected-expected)<1e-9);
+          assert.equal(bt.anyExpected,0.6);
+          console.log('Classic double-fly and direct model, exact pair baseline, fixed anchor and chronological test passed.');
           JS
       - name: Test independent one-to-seven dan groups and rolling coverage
         run: |
