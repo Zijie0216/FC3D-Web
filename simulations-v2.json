@@ -1,6 +1,6 @@
 {
   "status": "unavailable",
-  "checkedAt": "2026-12-27T16:57:34+08:00",
+  "checkedAt": "2026-12-27T17:00:28+08:00",
   "draws": [
     {
       "issue": "2026345",
@@ -130,7 +130,7 @@
   "feeds": {
     "pinble_fc3d": {
       "status": "unavailable",
-      "checkedAt": "2026-12-27T16:57:34+08:00",
+      "checkedAt": "2026-12-27T17:00:28+08:00",
       "draws": [
         {
           "issue": "2026345",
@@ -384,7 +384,7 @@
         }
       ],
       "status": "unavailable",
-      "checkedAt": "2026-12-27T16:57:34+08:00",
+      "checkedAt": "2026-12-27T17:00:28+08:00",
       "lastSuccessAt": "2026-12-26T11:58:10+08:00"
     },
     "ydniu_fc3d": {
@@ -392,6 +392,11 @@
       "source": "https://www.ydniu.com/",
       "game": "fc3d",
       "draws": [
+        {
+          "issue": "2026347",
+          "num": "297",
+          "date": "2026-12-27"
+        },
         {
           "issue": "2026346",
           "num": "203",
@@ -892,16 +897,11 @@
           "issue": "2026248",
           "num": "747",
           "date": "2026-09-15"
-        },
-        {
-          "issue": "2026247",
-          "num": "407",
-          "date": "2026-09-14"
         }
       ],
       "status": "ok",
-      "checkedAt": "2026-12-27T16:57:34+08:00",
-      "lastSuccessAt": "2026-12-27T16:57:34+08:00"
+      "checkedAt": "2026-12-27T17:00:28+08:00",
+      "lastSuccessAt": "2026-12-27T17:00:28+08:00"
     },
     "ydniu_pl3": {
       "name": "一定牛",
@@ -1416,8 +1416,8 @@
         }
       ],
       "status": "ok",
-      "checkedAt": "2026-12-27T16:57:34+08:00",
-      "lastSuccessAt": "2026-12-27T16:57:34+08:00"
+      "checkedAt": "2026-12-27T17:00:28+08:00",
+      "lastSuccessAt": "2026-12-27T17:00:28+08:00"
     },
     "lecai_fc3d": {
       "name": "乐彩网",
@@ -1441,14 +1441,20 @@
         }
       ],
       "status": "ok",
-      "checkedAt": "2026-12-27T16:57:34+08:00",
-      "lastSuccessAt": "2026-12-27T16:57:34+08:00"
+      "checkedAt": "2026-12-27T17:00:28+08:00",
+      "lastSuccessAt": "2026-12-27T17:00:28+08:00"
     },
     "lecai_pl3": {
       "name": "乐彩网",
       "source": "https://www.17500.cn/kj/list-pl3.html",
       "game": "pl3",
       "draws": [
+        {
+          "issue": "2026347",
+          "num": "552",
+          "watch": "127",
+          "date": "2026-12-27"
+        },
         {
           "issue": "2026346",
           "num": "505",
@@ -1517,8 +1523,8 @@
         }
       ],
       "status": "ok",
-      "checkedAt": "2026-12-27T16:57:34+08:00",
-      "lastSuccessAt": "2026-12-27T16:57:34+08:00"
+      "checkedAt": "2026-12-27T17:00:28+08:00",
+      "lastSuccessAt": "2026-12-27T17:00:28+08:00"
     }
   }
 }
