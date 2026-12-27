@@ -1,5 +1,5 @@
 {
-  "source": "多源历史数据（19981独立档案、东方财富网、terry2010公开历史镜像、上海福彩官方历史公告）",
+  "source": "多源历史数据（19981独立档案、东方财富网、上海福彩官方历史公告）",
   "yiqicaiSourceUrl": "https://www.yiqicai.com/kj/fc3dkj/",
   "yiqicaiSourceStatus": "unavailable",
   "yiqicaiRecordsCount": 0,
@@ -10,11 +10,6 @@
   "officialSourceStatus": "unavailable",
   "officialRecordsCount": 0,
   "sourceDiagnostics": {
-    "primary": {
-      "status": "ok",
-      "recordsCount": 7853,
-      "latestIssue": "2026346"
-    },
     "eastmoney": {
       "status": "ok",
       "recordsCount": 5,
@@ -38,7 +33,7 @@
       "status": "unavailable",
       "recordsCount": 0
     },
-    "9011": {
+    "primary": {
       "status": "unavailable",
       "recordsCount": 0
     },
@@ -47,6 +42,10 @@
       "recordsCount": 0
     },
     "8200": {
+      "status": "unavailable",
+      "recordsCount": 0
+    },
+    "9011": {
       "status": "unavailable",
       "recordsCount": 0
     }
@@ -60,7 +59,6 @@
     {
       "issue": "2026346",
       "sources": [
-        "primary",
         "eastmoney",
         "shanghai_official",
         "archive"
@@ -69,7 +67,6 @@
     {
       "issue": "2026345",
       "sources": [
-        "primary",
         "eastmoney",
         "shanghai_official",
         "archive"
@@ -78,7 +75,6 @@
     {
       "issue": "2026344",
       "sources": [
-        "primary",
         "eastmoney",
         "shanghai_official",
         "archive"
@@ -87,7 +83,6 @@
     {
       "issue": "2026343",
       "sources": [
-        "primary",
         "eastmoney",
         "shanghai_official",
         "archive"
@@ -96,7 +91,6 @@
     {
       "issue": "2026342",
       "sources": [
-        "primary",
         "eastmoney",
         "shanghai_official",
         "archive"
