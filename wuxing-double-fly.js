@@ -86,7 +86,7 @@ function classicUI(m){
    if(manual)status("已按输入独胆计算下期演示；每组均含该胆。");return true
  }
  function calcTriple(force=false){
-   const ctx=context(),out=$("wuxing-triple-result"),key=ctx.game+":"+ctx.seed+":"+String(ctx.latest?.issue)+":"+String(ctx.latest?.num)+":"+ctx.rows.length;
+   const ctx=context(),out=$("wuxing-triple-result"),key=ctx.game+":"+ctx.seed+":"+String(ctx.latest?.issue)+":"+String(ctx.latest?.num)+":"+syncFreshness.historyKey(ctx.rows);
    if(!force&&lastKey===key)return;lastKey=key;
    const p=m.predict(ctx.rows,ctx.seed);
    if(p.error){out.innerHTML='<p class="hint">'+p.error+'</p>';if(force)status(p.error);return}
@@ -106,8 +106,8 @@ function classicUI(m){
    const field=$(button.dataset.classicCopy);if(!field)return;
    try{if(!navigator.clipboard)throw Error();await navigator.clipboard.writeText(field.value);status("已复制全部号码。")}catch{field.hidden=false;field.focus();field.select();status("请长按复制。")}
  });
- function refresh(){if(location.hash==="#wuxing"&&useLive&&rowsFor($("wuxing-game").value).latest)calcTriple(false)}
- window.addEventListener("hashchange",refresh);setInterval(refresh,60000);Promise.resolve().then(refresh);
+ function refresh(){if(location.hash==="#wuxing"&&(useLive||lastKey)&&rowsFor($("wuxing-game").value).latest)calcTriple(false)}
+ window.addEventListener("hashchange",refresh);window.addEventListener("fc3d:data-updated",refresh);window.addEventListener("fc3d:extras-updated",refresh);setInterval(refresh,60000);Promise.resolve().then(refresh);
 }
 const classicFiveElement=createClassicFiveElement();
 if(typeof module!=='undefined'&&module.exports)module.exports=classicFiveElement;
