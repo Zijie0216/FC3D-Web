@@ -147,6 +147,38 @@ jobs:
           assert.ok(m.predict(rows,100,{anchor:'15'}).error);
           console.log('Independent forward model, custom seed / anchor and no-leakage backtest passed.');
           JS
+      - name: Test independent one-to-seven dan groups and rolling coverage
+        run: |
+          node --check next-demo.js
+          node <<'JS'
+          const assert=require('node:assert/strict');
+          const m=require('./next-demo.js');
+          const history=Array.from({length:155},(_,i)=>({issue:String(2026155-i),num:String((i*137+23)%1000).padStart(3,'0'),date:'2026-01-01'}));
+          const p=m.demoModel(history);
+          assert.equal(p.groups.length,7);
+          p.groups.forEach((g,i)=>{
+            assert.equal(g.k,i+1);assert.equal(g.nums.length,g.k);
+            assert.equal(new Set(g.nums).size,g.k);
+            assert.ok(g.nums.every(n=>/^\d$/.test(n)));
+            assert.ok(Math.abs(g.baselineAny-(1-(1-g.k/10)**3))<1e-10);
+            assert.ok(Math.abs(g.baselineFull-(g.k/10)**3)<1e-10);
+          });
+          assert.equal(p.dan,p.groups[0].nums[0]);assert.equal(p.picks.length,10);
+          assert.ok(p.picks.every(n=>n.includes(p.dan)));
+          assert.equal(m.demoModel(history.slice(0,49)),null);
+          const bt=m.demoBacktest(history);
+          assert.equal(bt.total,100);assert.equal(bt.danHits,bt.groups[0].anyHits);
+          bt.groups.forEach(g=>{assert.ok(g.anyHits<=bt.total&&g.fullHits<=g.anyHits)});
+          const actual=Array.from({length:7},()=>({any:0,full:0}));
+          for(let i=0;i<100;i++){
+            const prev=m.demoModel(history.slice(i+1)),n=history[i].num;
+            prev.groups.forEach((g,k)=>{if([...n].some(d=>g.nums.includes(d)))actual[k].any++;if([...n].every(d=>g.nums.includes(d)))actual[k].full++});
+          }
+          assert.deepEqual(bt.groups.map(g=>({any:g.anyHits,full:g.fullHits})),actual);
+          const gap=m.demoBacktest([history[0],...history.slice(2)]);
+          assert.ok(gap.skipped>=1);
+          console.log('All seven subset sizes and strictly chronological coverage checks passed.');
+          JS
       - name: Check Python syntax
         run: |
           python -m py_compile sync.py
