@@ -126,7 +126,7 @@ function generateDan(){
 if($("generate"))$("generate").onclick=generateDan;
 function refreshPreviouslyRunViews(){
  const view=location.hash.slice(1),key=syncFreshness.historyKey(draws);if(!key)return;
- const rerun=(id,fn)=>{const e=$(id);if(e?.dataset.historyKey&&e.dataset.historyKey!==key&&typeof fn==="function")try{fn()}catch(err){e.textContent="重新计算失败："+err.message}};
+ const rerun=(id,fn)=>{const e=$(id);if(e?.dataset.historyKey&&e.dataset.historyKey!==key&&typeof fn==="function")try{Promise.resolve(fn()).catch(err=>{e.textContent="重新计算失败："+err.message})}catch(err){e.textContent="重新计算失败："+err.message}};
  if(view==="dan"){
   const out=$("dan-result"),current=$("danma")?.value.trim();
   if(out?.dataset.lastInput===current&&/^[0-9]{1,3}$/.test(current))rerun("dan-result",generateDan);
