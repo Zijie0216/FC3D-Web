@@ -27,9 +27,20 @@ function demoDanGroups(history){
       c.score+=w*(0.55*smAny+0.25*(1-miss)+0.20*smFull);
     }
   }
-  const best=Array(7).fill(null);
-  for(const c of masks){const slot=c.k-1,b=best[slot];if(!b||c.score>b.score+1e-12||(Math.abs(c.score-b.score)<=1e-12&&c.mask<b.mask))best[slot]=c}
-  return best.map(c=>({k:c.k,nums:c.ds.map(String),mask:c.mask,baselineAny:c.baselineAny,baselineFull:c.baselineFull}));
+  // Choose the best single digit first. At each subsequent step only consider
+  // supersets of the preceding set with one new digit, retaining insertion order.
+  const result=[];let priorMask=0,ordered=[];
+  for(let k=1;k<=7;k++){
+    let best=null;
+    for(const c of masks){
+      if(c.k!==k||(c.mask&priorMask)!==priorMask)continue;
+      if(!best||c.score>best.score+1e-12||(Math.abs(c.score-best.score)<=1e-12&&c.mask<best.mask))best=c;
+    }
+    const add=best.ds.find(d=>!(priorMask&(1<<d)));
+    ordered=[...ordered,String(add)];priorMask=best.mask;
+    result.push({k,nums:ordered.slice(),mask:priorMask,baselineAny:best.baselineAny,baselineFull:best.baselineFull});
+  }
+  return result;
 }
 function demoModel(history){
  if(history.length<50)return null;
@@ -86,9 +97,9 @@ function renderNextDemo(id,rows,source){
  if(demoCache.get(id)===key)return;
  const m=demoModel(rows),bt=demoBacktest(rows),latest=rows[0],target=demoTarget(latest);
  const highlights=num=>num.split("").map(d=>d===m.dan?"<mark>"+d+"</mark>":d).join("");
- const groupHtml=m.groups.map((g,i)=>"<div class='demo-dan-card'><div><b>"+demoDanNames[i]+"</b><span>"+g.nums.join(" ")+"</span></div><small>"+(bt.total?"历史至少一胆 "+bt.groups[i].anyHits+"/"+bt.total+" · 随机 "+demoPct(g.baselineAny):"历史样本不足")+"</small></div>").join("");
- const table="<details class='demo-dan-details'><summary>展开七码分层回测 · "+bt.total+"期</summary><p class='next-demo-meta'>至少一胆=开奖号码任一位含该组数字；全覆盖=三位都在该组数字内（允许重复）。理论基准随组内码数变化。跳过缺期及跨年 "+bt.skipped+" 次。</p><div class='demo-dan-table-wrap'><table class='demo-dan-table'><thead><tr><th>胆组</th><th>至少一胆<br>实际 / 基准</th><th>三位全覆盖<br>实际 / 基准</th></tr></thead><tbody>"+bt.groups.map((g,i)=>"<tr><td>"+demoDanNames[i]+"</td><td>"+(bt.total?g.anyHits+"/"+bt.total+" ("+demoPct(g.anyHits/bt.total)+")":"—")+"<br><small>"+demoPct(g.baselineAny)+"</small></td><td>"+(bt.total?g.fullHits+"/"+bt.total+" ("+demoPct(g.fullHits/bt.total)+")":"—")+"<br><small>"+demoPct(g.baselineFull)+"</small></td></tr>").join("")+"</tbody></table></div><p class='next-demo-meta'>历史回测逐期只用此前数据；多码覆盖高不代表预测更准。每组通过所有等大小集合独立计算，并非从七胆简单截取。</p></details>";
- box.innerHTML="<h3>"+target+"期 · 下期号码演示</h3><p class='next-demo-meta'>截至 "+latest.issue+"期 "+latest.num+" · "+m.sample+"期正式开奖历史<br>"+source+" · 30/100/全量独立统计</p><h3>独胆至七胆</h3><div class='demo-dan-grid'>"+groupHtml+"</div>"+table+"<h3>10组直选演示（包含独胆 "+m.dan+"）</h3><div class='next-demo-picks'>"+m.picks.map(n=>"<span>"+highlights(n)+"</span>").join("")+"</div><p class='next-demo-meta'>直选滚动检验 "+bt.directHits+"/"+bt.total+"，公平随机基准1%。未证明增加实际中奖概率。</p>";
+ const groupHtml=m.groups.map((g,i)=>"<div class='demo-dan-card'><div><b>"+demoDanNames[i]+"</b><span>"+g.nums.join("")+"</span></div><small>"+(bt.total?"历史至少一胆 "+bt.groups[i].anyHits+"/"+bt.total+" · 随机 "+demoPct(g.baselineAny):"历史样本不足")+"</small></div>").join("");
+ const table="<details class='demo-dan-details'><summary>展开七码分层回测 · "+bt.total+"期</summary><p class='next-demo-meta'>至少一胆=开奖号码任一位含该组数字；全覆盖=三位都在该组数字内（允许重复）。理论基准随组内码数变化。跳过缺期及跨年 "+bt.skipped+" 次。</p><div class='demo-dan-table-wrap'><table class='demo-dan-table'><thead><tr><th>胆组</th><th>至少一胆<br>实际 / 基准</th><th>三位全覆盖<br>实际 / 基准</th></tr></thead><tbody>"+bt.groups.map((g,i)=>"<tr><td>"+demoDanNames[i]+"</td><td>"+(bt.total?g.anyHits+"/"+bt.total+" ("+demoPct(g.anyHits/bt.total)+")":"—")+"<br><small>"+demoPct(g.baselineAny)+"</small></td><td>"+(bt.total?g.fullHits+"/"+bt.total+" ("+demoPct(g.fullHits/bt.total)+")":"—")+"<br><small>"+demoPct(g.baselineFull)+"</small></td></tr>").join("")+"</tbody></table></div><p class='next-demo-meta'>历史回测逐期只用此前数据；多码覆盖高不代表预测更准。逐级计算：先确定独胆，再固定前一级胆组，从剩余数字中按历史覆盖与位置走势评分选择一位追加。</p></details>";
+ box.innerHTML="<h3>"+target+"期 · 下期号码演示</h3><p class='next-demo-meta'>截至 "+latest.issue+"期 "+latest.num+" · "+m.sample+"期正式开奖历史<br>"+source+" · 30/100/全量走势统计 · 逐级累加</p><h3>独胆至七胆（逐级累加）</h3><div class='demo-dan-grid'>"+groupHtml+"</div>"+table+"<h3>10组直选演示（包含独胆 "+m.dan+"）</h3><div class='next-demo-picks'>"+m.picks.map(n=>"<span>"+highlights(n)+"</span>").join("")+"</div><p class='next-demo-meta'>直选滚动检验 "+bt.directHits+"/"+bt.total+"，公平随机基准1%。未证明增加实际中奖概率。</p>";
  demoCache.set(id,key);
 }
 function renderNextDrawDemos(fc3d,pl3,archive){
