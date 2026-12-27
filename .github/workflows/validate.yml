@@ -136,7 +136,16 @@ jobs:
             if(prior.top.includes(rows[i].num))hits++;
           }
           assert.equal(bt.hits,hits,'rolling evaluation uses strictly earlier records');
-          console.log('Independent forward transition model and chronological no-leakage backtest passed.');
+          const custom=m.predict(rows,100,{seed:'006',anchor:'0'});
+          assert.equal(custom.seed,'006');
+          assert.equal(custom.top.length,10);
+          assert.ok(custom.top.every(n=>n.includes('0')&&n!=='006'));
+          assert.equal(custom.last.issue,'2026160');
+          assert.equal(custom.pairs.length,3);
+          assert.ok(custom.pairs.every(x=>x.codes.length===2&&x.codes.every(n=>/^\d{2}$/.test(n))));
+          assert.ok(m.predict(rows,100,{seed:'x'}).error);
+          assert.ok(m.predict(rows,100,{anchor:'15'}).error);
+          console.log('Independent forward model, custom seed / anchor and no-leakage backtest passed.');
           JS
       - name: Check Python syntax
         run: |
