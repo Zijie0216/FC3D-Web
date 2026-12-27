@@ -10,6 +10,11 @@ try{
  publishedPl3=syncFreshness.mergeRows([c.pl3],true,500);
  if(Array.isArray(c.demo))demoPl3Archive=syncFreshness.mergeRows([{draws:c.demo}],true,1000)?.draws||[];
 }catch(e){console.warn("辅助数据缓存不可读",e)}
+function clearExtraCache(){
+ publishedReviews=[];publishedSimulation=publishedSimulationHistory=publishedPl3=null;demoPl3Archive=[];extraHealth={};
+ try{localStorage.removeItem(extraCacheKey)}catch{}
+ renderPublishedReview();renderSimulation();renderPl3Draw();refreshNextDemos();
+}
 function persistExtras(){
  try{localStorage.setItem(extraCacheKey,JSON.stringify({review:publishedReviews,sim:publishedSimulation,history:publishedSimulationHistory,pl3:publishedPl3,demo:demoPl3Archive}))}catch(e){console.warn("辅助数据缓存不可写",e)}
 }
@@ -20,7 +25,7 @@ function refreshNextDemos(){
 function updateDataHealth(){
  const el=document.getElementById("data-continuity-status");if(!el)return;
  const fc=draws[0],pl=publishedPl3?.draws?.[0],rev=publishedReviews[0];
- const labels={ok:"已联网读取",cached:"联网失败，保留缓存",waiting:"等待联网"};
+ const labels={ok:"已联网读取",cached:"联网失败，保留缓存",stale:"镜像较旧，保留较新记录",waiting:"等待联网"};
  const state=k=>labels[extraHealth[k]||"waiting"];
  const rows=[["福彩正式开奖",fc?.issue||"无"],["排列三正式开奖",pl?.issue||"无",state("pl3-draws.json")],["开奖自动复盘（留档）",rev?.baseIssue||"无",state("recommendations.json")],["下期号码演示（福彩/排列三）",(fc?demoTarget(fc):"—")+" / "+(pl?demoTarget(pl):"—")]];
  for(const game of ["fc3d","pl3"])for(const prefix of ["ydniu","lecai","pinble","report"]){
@@ -155,7 +160,7 @@ function renderPl3Draw(){
  const balls=document.getElementById("pl3-balls"),heading=document.getElementById("pl3-latest"),status=document.getElementById("pl3-status"),history=document.getElementById("pl3-history");
  if(balls){balls.replaceChildren();for(const digit of (latest?.num||"---")){const el=document.createElement("span");el.textContent=digit;balls.append(el)}}
  if(heading)heading.textContent=latest?latest.issue+"期 · "+latest.date:"等待已核数据";
- if(status){const labels={ok:"已取得核验记录",waiting_for_confirmation:"新期等待多源核验",waiting_for_today_draw:"今日正式开奖仍待核验",unavailable:"来源暂不可用，保留已核历史"};status.textContent=(extraHealth["pl3-draws.json"]==="cached"?"联网失败，保留已核历史":labels[publishedPl3?.status]||"等待同步")+"｜实际"+rows.length+"期"+(publishedPl3?.checkedAt?"｜最近检查："+publishedPl3.checkedAt:"")+(Array.isArray(latest?.sources)?"｜核对："+latest.sources.join("、"):"")}
+ if(status){const labels={ok:"已取得核验记录",waiting_for_confirmation:"新期等待多源核验",waiting_for_today_draw:"今日正式开奖仍待核验",unavailable:"来源暂不可用，保留已核历史"};status.textContent=(extraHealth["pl3-draws.json"]==="cached"?"联网失败，保留已核历史":extraHealth["pl3-draws.json"]==="stale"?"镜像滞后，保留较新核验数据":labels[publishedPl3?.status]||"等待同步")+"｜实际"+rows.length+"期"+(publishedPl3?.checkedAt?"｜最近检查："+publishedPl3.checkedAt:"")+(Array.isArray(latest?.sources)?"｜核对："+latest.sources.join("、"):"")}
  if(history)history.innerHTML=rows.slice(0,20).map(r=>"<div class='draw'><small>"+r.issue+"</small><b>"+r.num+"</b></div>").join("");
 }
 async function refreshExtraData(){
@@ -168,7 +173,8 @@ async function refreshExtraData(){
    if(!res.ok)throw Error("HTTP "+res.status);
    return await res.json();
   }));
-  const values=responses.filter(r=>r.status==="fulfilled"&&r.value&&typeof r.value==="object").map(r=>r.value);
+  const isUsable=v=>name==="recommendations.json"?Array.isArray(v?.records):name==="simulations-v2.json"||name==="simulation-history.json"?v?.feeds&&typeof v.feeds==="object":Array.isArray(v?.draws)&&v.draws.some(r=>syncFreshness.validRow(r,true));
+  const values=responses.filter(r=>r.status==="fulfilled"&&isUsable(r.value)).map(r=>r.value);
   extraHealth[name]=values.length?"ok":"cached";return values;
  };
  const [reviews,sims,pl3s,histories,archives]=await Promise.all([get("recommendations.json"),get("simulations-v2.json"),get("pl3-draws.json"),get("simulation-history.json"),get("pl3-demo-history.json")]);
@@ -176,7 +182,9 @@ async function refreshExtraData(){
  publishedSimulationHistory=syncFreshness.mergeFeeds([...histories,publishedSimulationHistory])||publishedSimulationHistory;
  publishedReviews=syncFreshness.mergeReviews([{records:publishedReviews},...reviews]);
  publishedSimulation=syncFreshness.mergeFeeds([...sims,publishedSimulation])||publishedSimulation;
+ const onlinePl3=syncFreshness.mergeRows(pl3s,true,500);
  publishedPl3=syncFreshness.mergeRows([...pl3s,publishedPl3],true,500)||publishedPl3;
+ if(onlinePl3&&publishedPl3?.draws?.[0]?.issue>onlinePl3.draws[0].issue)extraHealth["pl3-draws.json"]="stale";
  persistExtras();
  for(const render of [renderPublishedReview,renderSimulation,renderPl3Draw,refreshNextDemos]){
   try{render()}catch(e){console.error("辅助模块刷新失败",render.name,e)}
