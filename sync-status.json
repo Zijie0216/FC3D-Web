@@ -1,6 +1,6 @@
 {
-  "checkedAt": "2026-12-28T03:03:21+08:00",
-  "nextCheckAt": "2026-12-28T03:05:00+08:00",
+  "checkedAt": "2026-12-28T03:06:35+08:00",
+  "nextCheckAt": "2026-12-28T03:10:00+08:00",
   "latestIssue": "2026347",
   "latestConfirmedIssue": "2026347",
   "pendingIssue": null,
@@ -28,11 +28,6 @@
       "recordsCount": 7853,
       "latestIssue": "2026346"
     },
-    "eastmoney": {
-      "status": "ok",
-      "recordsCount": 5,
-      "latestIssue": "2026347"
-    },
     "cwl_official": {
       "status": "unavailable",
       "recordsCount": 0
@@ -52,11 +47,17 @@
       "recordsCount": 10,
       "latestIssue": "2026347"
     },
-    "yiqicai": {
-      "status": "unavailable",
-      "recordsCount": 0
+    "shanghai_official": {
+      "status": "ok",
+      "recordsCount": 100,
+      "latestIssue": "2026347"
     },
-    "8200": {
+    "eastmoney": {
+      "status": "ok",
+      "recordsCount": 5,
+      "latestIssue": "2026347"
+    },
+    "yiqicai": {
       "status": "unavailable",
       "recordsCount": 0
     },
@@ -68,10 +69,9 @@
       "status": "unavailable",
       "recordsCount": 0
     },
-    "shanghai_official": {
-      "status": "ok",
-      "recordsCount": 100,
-      "latestIssue": "2026347"
+    "8200": {
+      "status": "unavailable",
+      "recordsCount": 0
     }
   },
   "officialArticleUrl": "https://www.cwl.gov.cn/ygkj/wqkjgg/fc3d/",
