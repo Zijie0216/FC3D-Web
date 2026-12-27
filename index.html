@@ -4,7 +4,7 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#101827"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="福彩3D分析">
 <link rel="manifest" href="./manifest.webmanifest"><link rel="apple-touch-icon" href="./icon.svg">
-<title>福彩3D走势分析</title><link rel="stylesheet" href="./style.css?v=51">
+<title>福彩3D走势分析</title><link rel="stylesheet" href="./style.css?v=52">
 </head>
 <body><header><div class="brand">福彩3D <span>走势分析</span></div><div class="sub">公开数据镜像同步 · 走势观察 · 理性参考</div></header>
 <main data-current-view="home">
@@ -28,23 +28,26 @@
 <div class="smart-bt-section"><div class="section-head"><h3>智能金胆逐期滚动回测</h3><button id="run-smart-dan-backtest" class="ghost">运行金胆回测</button></div><div id="smart-dan-backtest-meta" class="dan-meta">点击运行，使用真实历史开奖逐期检验。</div><div id="smart-dan-backtest-results"></div></div>
 </section>
 <section class="panel" id="wuxing-double-fly" data-view="wuxing" hidden>
-<div class="section-head"><h2>五行双飞综合计算</h2><span class="hint">V4.0 · 下期独立演示</span></div>
-<p class="hint">融合A河图同元素、B洛书同元素、C双模型生克结构，按符合1/2/3项分层，用历史真实开奖逐期检验。不会把传统文化关系冒充中奖概率。</p>
-<details class="wuxing-output"><summary>查看规则与0–9对应表</summary>
+<div class="section-head"><h2>五行双飞</h2><span class="hint">融合统计模型 V4.1</span></div>
+<div class="wuxing-input-row"><label>彩种<select id="wuxing-next-game"><option value="fc3d">福彩3D</option><option value="pl3">排列三</option></select></label></div>
+<div class="wuxing-input-row"><label>上期三位开奖号码<input id="wuxing-seed" inputmode="numeric" maxlength="3" placeholder="自动填入最新开奖号"></label><button id="wuxing-use-live" class="ghost" type="button">使用最新开奖</button><button id="wuxing-run-next" type="button">计算双飞</button></div>
+<div id="wuxing-next-result" class="wuxing-output" aria-live="polite"><p class="hint">等待上期开奖号码，点击计算双飞。</p></div>
+<div class="wuxing-divider"></div>
+<div class="wuxing-input-row"><label>本期独胆（0–9）<input id="wuxing-next-dan" inputmode="numeric" maxlength="1" placeholder="例如 6"></label><button id="wuxing-run-dan-next" type="button">计算独胆直选</button></div>
+<div id="wuxing-dan-next-result" class="wuxing-output" aria-live="polite"><p class="hint">输入自选独胆后，生成含该数字的10组下期演示。</p></div>
+<div id="wuxing-status" class="dan-meta" role="status">等待输入。</div>
+<p class="hint">统计演示仅供参考。10组不同直选的公平随机覆盖率为1%；不表示具备中奖优势。</p>
+<details class="wuxing-output"><summary>模型设置及历史验证</summary>
+<p class="hint">使用河图、洛书和生克关系的历史期际变化独立生成下期号码。默认固定等权融合，排除输入原号仅为展示，不表示开奖不能重复。手动输入起点以最新历史训练，不是历史回测。</p>
+<div class="wuxing-input-row"><label>训练窗口<select id="wuxing-next-window"><option value="100">近100次变化</option><option value="300" selected>近300次变化</option><option value="1000">近1000次变化</option></select></label></div>
+<div id="wuxing-next-validation" aria-live="polite"><p class="hint">计算后显示独立滚动历史检验。</p></div>
+</details>
+<details class="wuxing-output"><summary>高级工具：五行对应关系及计算依据</summary><details class="wuxing-output"><summary>查看规则与0–9对应表</summary>
 <h3>河图数字五行</h3><div class="wuxing-chips"><span>水 1 6</span><span>木 3 8</span><span>火 2 7</span><span>土 0 5</span><span>金 4 9</span></div>
 <h3>洛书九宫（后天八卦）</h3><div class="wuxing-chips"><span>水 1</span><span>木 3 4</span><span>火 9</span><span>土 2 5 8</span><span>金 6 7</span><span>0 无宫</span></div>
 <p class="hint">河图的10用尾数0表示；洛书只有1–9，0保留原位、不参与生克，避免凭空指定属性。相生：水→木→火→土→金→水；相克：水→火→金→木→土→水。</p>
 <div id="wuxing-combined-map" class="wuxing-rel-grid"></div>
-<p class="hint">传统来源：<a href="https://www.cdwumu.com/kinfo_95.html" target="_blank" rel="noopener noreferrer">河图洛书概述</a>、<a href="https://hhl.cnkgraph.com/Book/子部/类书类/钦定古今图书集成.博物汇编.艺术典/14367/KR7a0017_703" target="_blank" rel="noopener noreferrer">古今图书集成·九宫数</a>。本工具的数字换码、结构匹配和交集为自定义数学规则。</p></details>
-<div class="wuxing-output" id="wuxing-next-panel">
-<div class="section-head"><h3>下期直选演示（独立统计模型）</h3><span class="hint">10组 · 不复制上期</span></div>
-<p class="hint">以最新正式开奖号为起点，学习历史上每期至下一期的河图分组转移、洛书分组转移和生克方向变化，按固定等权融合进行下一期演示。与下方上期对应关系计算不同。</p>
-<div class="wuxing-input-row"><label>彩种<select id="wuxing-next-game"><option value="fc3d">福彩3D</option><option value="pl3">排列三</option></select></label><label>训练窗口<select id="wuxing-next-window"><option value="100">近100次变化</option><option value="300" selected>近300次变化</option><option value="1000">近1000次变化</option></select></label><button id="wuxing-run-next">计算下一期</button></div>
-<div id="wuxing-next-result" aria-live="polite"><p class="hint">等待正式开奖数据。可点击计算下一期。</p></div>
-<p class="hint">仅供统计演示；排除上期原号是展示约定，不表示开奖不能重复。公平随机下，10个不同的三位直选覆盖率为1%。</p>
-</div>
-<div class="wuxing-divider"></div>
-<div class="section-head"><h3>上期五行对应关系（非下期预测）</h3><span class="hint">保留原号是关系计算规则</span></div>
+<p class="hint">传统来源：<a href="https://www.cdwumu.com/kinfo_95.html" target="_blank" rel="noopener noreferrer">河图洛书概述</a>、<a href="https://hhl.cnkgraph.com/Book/子部/类书类/钦定古今图书集成.博物汇编.艺术典/14367/KR7a0017_703" target="_blank" rel="noopener noreferrer">古今图书集成·九宫数</a>。本工具的数字换码、结构匹配和交集为自定义数学规则。</p></details><div class="section-head"><h3>上期五行对应关系（非下期预测）</h3><span class="hint">保留原号是关系计算规则</span></div>
 <div class="wuxing-input-row"><label>选择模型<select id="wuxing-model-mode"><option value="cross">综合交叉（河图＋洛书）</option><option value="hetu">河图单独计算</option><option value="luoshu">洛书单独计算</option></select></label><label>计算方式<select id="wuxing-calc-mode"><option value="fusion" selected>三规则融合（默认）</option><option value="same">同元素逐位换码</option><option value="structure">五行生克结构匹配</option></select></label></div>
 <div class="wuxing-input-row"><label>输入1–3位数字<input id="wuxing-last" inputmode="numeric" maxlength="3" placeholder="例如 824、06、6"></label><button id="wuxing-use-latest" class="ghost">最新福彩</button><button id="wuxing-use-pl3" class="ghost">最新排列三</button><button id="wuxing-run-triple">计算输入号码关系</button></div>
 <div id="wuxing-triple-result" class="wuxing-output" aria-live="polite"><p class="hint">输入号码的关系与换码列表，不作为下一期推荐。</p></div>
@@ -52,9 +55,7 @@
 <div class="section-head"><h3>历史开奖逐期验证</h3><span class="hint">按实际可用期数</span></div>
 <p class="hint">用每期已经开奖的号码计算下一期的关系组合，比较下一期实际结果及同样组合数量的均匀随机覆盖基准。仅使用本APP已同步的历史数据，不补造期号，不使用未来结果选择规则。</p>
 <div class="wuxing-input-row"><label>彩种<select id="wuxing-history-game"><option value="fc3d">福彩3D</option><option value="pl3">排列三</option></select></label><label>最近期数<select id="wuxing-history-limit"><option value="50">50期</option><option value="100" selected>100期</option><option value="300">300期</option><option value="1000">1000期</option></select></label><button id="wuxing-run-history">运行历史检验</button></div>
-<div id="wuxing-history-result" class="wuxing-output" aria-live="polite"><p class="hint">展示实际样本、交集与并集覆盖量、历史命中与随机基准；结果不构成中奖保证。</p></div>
-<div id="wuxing-status" class="dan-meta" role="status">等待输入。</div>
-<p class="hint">双模型一致仅表示传统分类结果相符，不等于更可能中奖。请将本工具作为数字关系和历史统计演示。</p>
+<div id="wuxing-history-result" class="wuxing-output" aria-live="polite"><p class="hint">展示实际样本、交集与并集覆盖量、历史命中与随机基准；结果不构成中奖保证。</p></div></details>
 </section>
 <section class="panel" id="dan-section" data-view="dan" hidden><h2>胆码智能推演</h2><p class="hint">输入1–3个不同胆码（0–9），系统根据历史百、十、个位频次及整体频次，对包含全部胆码的直选组合进行排序。</p><div class="entry dan-entry"><input id="danma" inputmode="numeric" maxlength="3" placeholder="输入胆码，例如 25"><button id="generate">生成直选推荐</button></div><div id="dan-result" class="dan-result">录入至少5期真实历史数据后，可生成走势参考组合。</div><p class="hint">排名是历史数据的统计筛选，不代表未来中奖概率；样本不足时请谨慎解读。</p></section><section class="panel" id="shrink-tool" data-view="shrink" hidden><h2>胆码跨度缩水工具</h2><p class="hint">输入1–3个不同胆码，并选择一个固定跨度值，筛选包含全部胆码且跨度完全相同的直选组合。</p><div class="shrink-controls"><label>胆码（必填，1–3个）<input id="shrink-dan" inputmode="numeric" maxlength="3" placeholder="例如 258"></label><label>指定跨度<select id="shrink-span"><option value="">请选择跨度</option><option value="0">0</option><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option><option value="6">6</option><option value="7">7</option><option value="8">8</option><option value="9">9</option></select></label><button id="run-shrink">开始缩水</button></div><button id="copy-shrink" class="ghost" hidden>一键复制全部符合号码</button><div id="copy-status" class="hint" aria-live="polite"></div><div id="shrink-result" class="insights">输入胆码并选择一个跨度后开始筛选。</div></section><section class="panel" id="advanced" data-view="kill" hidden><h2>遗漏与筛选分析</h2><div class="entry"><label>统计期数 <select id="sample-size"><option value="30">近30期</option><option value="50">近50期</option><option value="100" selected>近100期</option><option value="200">近200期</option><option value="500">近500期</option><option value="1000">近1000期</option></select></label><label>和值范围 <select id="sum-min"><option value="0">和值最小0</option><option value="5">5</option><option value="8">8</option><option value="10">10</option></select> <select id="sum-max"><option value="27" selected>最大27</option><option value="22">22</option><option value="20">20</option><option value="18">18</option></select></label><label>跨度范围 <select id="span-min"><option value="0">跨度最小0</option><option value="2">2</option><option value="4">4</option></select> <select id="span-max"><option value="9" selected>最大9</option><option value="7">7</option><option value="6">6</option><option value="5">5</option></select></label></div><div id="omissions" class="insights">正在计算遗漏值…</div><div class="ai-subpanel" id="ai-kill-tool"><h3>智能 AI 杀号分析</h3><p class="hint">按百位、十位、个位分别分析低频与近期表现，给出需要重点观察的排除候选；不是实际 AI 大模型预测。</p><div class="entry dan-entry"><span class="hint">固定杀号数量：百位5个 · 十位5个 · 个位5个（每位保留5个）</span><button id="run-ai-kill">开始分析</button></div><div id="ai-kill-result" class="insights">同步至少5期数据后开始分析。</div><div class="entry dan-entry"><button id="run-ai-kill-backtest">运行历史回测</button></div><div id="ai-kill-backtest-result" class="insights">回测将按时间顺序逐期验证，只使用目标期之前已经开奖的数据。</div></div><p class="hint">遗漏值表示某数字在对应位置距最近一次出现的期数，仅为历史描述，不代表下一期更容易出现。</p></section>
 
@@ -62,4 +63,4 @@
 <section class="panel" id="smart-analysis" data-view="stats" hidden><h2>智能统计分析</h2><p class="hint">以下分析基于已同步的历史数据，描述历史分布，不代表未来开奖概率。</p><div class="filter-controls"><h3>百位 / 十位 / 个位冷热位置分析（近100期）</h3><div id="hot-cold" class="mini-list">等待历史数据。</div></div><div class="smart-grid"><div><h3>两码组合频次</h3><div id="pair-stats"></div></div></div><div class="filter-controls"><h3>直选组合筛选</h3><label>奇数个数 <select id="odd-filter"><option value="any">不限</option><option value="0">0个</option><option value="1">1个</option><option value="2">2个</option><option value="3">3个</option></select></label><label>大小比例 <select id="size-filter"><option value="any">不限</option><option value="small">小号(0–4)较多</option><option value="big">大号(5–9)较多</option><option value="equal">一小两大</option></select></label><button id="filter-combos">筛选组合</button><div id="combo-results" class="hint">设置条件后点击筛选。</div></div></section><section class="panel" id="backtest" data-view="backtest" hidden><h2>历史滚动回测</h2><p class="hint">逐期只使用该期之前的数据，验证首页实际10组算法及其他模型；与随机选号基准比较。历史表现不保证未来表现。</p><div class="section-head"><span id="backtest-count" class="hint">等待数据</span><button id="run-backtest">运行回测</button></div><div id="backtest-results"></div></section><section class="panel" id="model-lab" data-view="model" hidden><h2>多模型交叉分析</h2><p class="hint">分别比较位置频次、整体频次和综合排名。模型意见一致仅表示历史统计重合，不代表下一期概率更高。</p><div id="model-results" class="insights">等待历史数据。</div></section><section class="panel" id="review" data-view="review" hidden><h2>开奖自动复盘</h2><p class="hint">后台在开奖前按期留档首页10组参考，并在后续正式开奖后核对；从新版启用时起积累，不补造旧记录。</p><div id="review-results" class="hint">暂无推荐记录。</div></section><section class="panel" data-view="latest" hidden><h2>组合观察</h2><div id="insights" class="insights">录入数据后生成统计摘要。</div><p class="hint">以上为历史频次描述，不代表下一期开奖概率；彩票开奖结果具有随机性，请理性参与。</p></section>
 
 <section class="panel" data-view="settings" hidden><div class="section-head"><h2>数据管理</h2><button class="danger" id="clear">清空本机数据</button></div><p class="hint">开奖数据优先接入<a href="https://www.cwl.gov.cn/ygkj/wqkjgg/fc3d/" target="_blank" rel="noopener">中国福彩网官方开奖公告</a>及官方开奖接口、上海福彩官方开奖档案，并与独立历史档案交叉核验。若官方接口暂时不可用，保留已核验数据并继续重试。不再提供手动录入或CSV导入。</p></section>
-</main><footer>福彩3D走势分析 · 个人统计工具</footer><script src="./app.js?v=51"></script><script src="./advanced.js?v=12"></script><script src="./smart-dan.js?v=5"></script><script src="./wuxing-double-fly.js?v=7"></script><script src="./next-demo.js?v=1"></script><script src="./analytics-extra.js?v=7"></script><script src="./sum-riddle.js?v=1"></script><script src="./directory.js?v=1"></script></body></html>
+</main><footer>福彩3D走势分析 · 个人统计工具</footer><script src="./app.js?v=51"></script><script src="./advanced.js?v=12"></script><script src="./smart-dan.js?v=5"></script><script src="./wuxing-double-fly.js?v=8"></script><script src="./next-demo.js?v=1"></script><script src="./analytics-extra.js?v=7"></script><script src="./sum-riddle.js?v=1"></script><script src="./directory.js?v=1"></script></body></html>
