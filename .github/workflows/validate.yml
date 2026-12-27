@@ -131,6 +131,34 @@ jobs:
           assert.ok(gap.skipped>=1);
           console.log('All seven nested subset sizes, fixed prefix, monotonic coverage, and strictly chronological checks passed.');
           JS
+      - name: Test comprehensive trend rules and exact chance coverage
+        run: |
+          node --check comprehensive-demo.js
+          node <<'JS'
+          const assert=require('node:assert/strict'),c=require('./comprehensive-demo.js'),d=require('./next-demo.js');
+          const g=c.groupSplit('824');assert.deepEqual(g,{A:['8','2','4'],B:['3','7','9'],C:['0','1','5','6']});assert.ok(Math.abs(c.breakBaseline(g)-.784)<1e-10);
+          const overlap=c.groupSplit('055');assert.deepEqual(overlap,{A:['0','5'],B:[],C:['1','2','3','4','6','7','8','9']});assert.equal(c.breakBaseline(overlap),1);
+          for(let i=0;i<1000;i+=17){const split=c.groupSplit(String(i).padStart(3,'0'));assert.equal(new Set([...split.A,...split.B,...split.C]).size,10);const hits=Array.from({length:1000},(_,j)=>String(j).padStart(3,'0')).filter(x=>c.breakPass(split,x)).length;assert.ok(Math.abs(hits/1000-c.breakBaseline(split))<1e-10);}
+          assert.deepEqual(c.classify('909'),{T:['9','0'],N:['8','1'],L:['2','3','4','5','6','7']});
+          assert.equal(c.structure(c.classify('909'),'981'),'120');
+          assert.deepEqual(c.allPairs('824',1).sort(),['12','23','34','45','78','89']);
+          assert.deepEqual(c.allPairs('824',3).sort(),['14','25','47','58']);
+          const f=c.fiveElement('1');assert.equal(f.element,'水');assert.equal(f.primary,'38');assert.equal(f.backup,'49');assert.equal(f.codes.length,12);assert.ok(f.codes.includes('138')&&f.codes.includes('149'));
+          for(const x of '0123456789'){const y=c.fiveElement(x);assert.equal(y.codes.length,12);assert.equal(new Set(y.codes).size,12);assert.ok(y.codes.every(n=>n.includes(x)));}
+          const rows=Array.from({length:155},(_,i)=>({issue:String(2026155-i),num:String((i*137+23)%1000).padStart(3,'0'),date:'2026-01-01'}));
+          const m=d.demoModel(rows),z=m.comprehensive;assert.equal(z.top.num,m.picks[0]);assert.equal(m.picks.length,10);assert.equal(new Set(m.picks).size,10);assert.ok(m.picks.every(n=>n.includes(m.dan)));
+          assert.equal(z.meta.fiveDigits.join(''),m.groups[4].nums.join(''));assert.equal(z.meta.position.length,3);assert.ok(z.meta.position.every(p=>p.picks.length===3));assert.ok(z.meta.position.every(p=>p.rows.reduce((n,r)=>n+r.n30,0)===30));assert.equal(z.meta.routeCounts.reduce((n,x)=>n+x,0),90);assert.equal(z.meta.neighborN,29);assert.equal(z.meta.gate.n,100);
+          if(z.meta.gate.enabled)assert.ok(m.picks.every(n=>c.breakPass(z.meta.split,n)));
+          assert.ok(z.top.score>=0&&z.top.score<=100+1e-9);
+          const checks=c.assess(z,z.top.num);assert.equal(checks.find(r=>r.key==='combined').hit,1);assert.equal(checks.find(r=>r.key==='combined').p,.001);assert.equal(checks.find(r=>r.key==='top10').p,.01);assert.ok(checks.every(r=>r.p>=0&&r.p<=1));
+          const bt=d.demoBacktest(rows);assert.equal(bt.total,100);assert.equal(bt.metrics.combined.n,100);assert.equal(bt.metrics.top10.hits,bt.directHits);assert.ok(Math.abs(bt.metrics.combined.expected-0.1)<1e-10);
+          assert.ok(Object.values(bt.metrics).every(x=>x.hits<=x.n&&x.expected<=x.n+1e-10));
+          const independent={};for(let i=0;i<100;i++){const p=d.demoModel(rows.slice(i+1));c.accumulate(independent,c.assess(p.comprehensive,rows[i].num))}
+          assert.deepEqual(bt.metrics,independent);
+          const tiny=c.breakEvidence(rows.slice(0,10));assert.equal(tiny.enabled,false);
+          const forced=Array.from({length:35},(_,i)=>({issue:String(2026100-i),num:'000',date:'2026-01-01'}));assert.equal(c.breakEvidence(forced).enabled,true);
+          console.log('All comprehensive model, exact random baseline and rolling no-lookahead tests passed.');
+          JS
       - name: Check Python syntax
         run: |
           python -m py_compile sync.py

@@ -1,4 +1,5 @@
 /* Standalone retrospective demonstration: no calls to daily recommendation code. */
+const nextComprehensive=typeof module!=="undefined"&&module.exports?require('./comprehensive-demo.js'):comprehensiveDemo;
 let demoPl3Archive=[];
 const demoCache=new Map();
 const nextDemoDigits=Array.from({length:10},(_,i)=>String(i));
@@ -42,32 +43,12 @@ function demoDanGroups(history,ranking=demoDanRanking(history)){
 function demoModel(history){
  if(history.length<30)return null;
  const ranking=demoDanRanking(history);if(!ranking)return null;
- const wins=[{n:Math.min(30,history.length),w:.2},{n:Math.min(100,history.length),w:.3},{n:history.length,w:.5}];
- const pos=Array.from({length:3},()=>Array(10).fill(0));
- const sum=Array(28).fill(0),span=Array(10).fill(0);
- for(const {n,w} of wins){
-  const pc=Array.from({length:3},()=>Array(10).fill(0)),sc=Array(28).fill(0),sp=Array(10).fill(0);
-  for(const r of history.slice(0,n)){
-   const ds=r.num.split("").map(Number);
-   ds.forEach((d,p)=>pc[p][d]++);
-   sc[ds.reduce((a,b)=>a+b,0)]++;sp[Math.max(...ds)-Math.min(...ds)]++;
-  }
-  for(let d=0;d<10;d++){for(let p=0;p<3;p++)pos[p][d]+=w*(pc[p][d]+1)/(n+10);span[d]+=w*(sp[d]+1)/(n+10)}
-  for(let s=0;s<28;s++)sum[s]+=w*(sc[s]+1)/(n+28);
- }
  const groups=demoDanGroups(history,ranking),dan=groups[0].nums[0];
- const picks=[];
- for(let i=0;i<1000;i++){
-  const num=String(i).padStart(3,"0");if(!num.includes(dan))continue;
-  const d=num.split("").map(Number),s=d.reduce((a,b)=>a+b,0),p=Math.max(...d)-Math.min(...d);
-  const score=pos[0][d[0]]*pos[1][d[1]]*pos[2][d[2]]*Math.pow(sum[s]*span[p],.15);
-  picks.push({num,score});
- }
- picks.sort((a,b)=>b.score-a.score||a.num.localeCompare(b.num));
- return {dan,groups,picks:picks.slice(0,10).map(x=>x.num),sample:history.length,ranking,kill:ranking.slice(7).map(r=>r.digit),danHistoricalScore:ranking[0].score};
+ const comprehensive=nextComprehensive.build(history,ranking);if(!comprehensive)return null;
+ return {dan,groups,picks:comprehensive.picks,sample:history.length,ranking,kill:ranking.slice(7).map(r=>r.digit),danHistoricalScore:ranking[0].score,comprehensive};
 }
 function demoBacktest(rows){
- let total=0,danHits=0,directHits=0,skipped=0;
+ let total=0,danHits=0,directHits=0,skipped=0;const metrics={};
  const groups=Array.from({length:7},(_,i)=>({k:i+1,anyHits:0,fullHits:0,baselineAny:1-Math.pow(1-(i+1)/10,3),baselineFull:Math.pow((i+1)/10,3)}));
  // Each evaluation uses strictly older results only; skip missing issues and year boundaries.
  for(let i=0;i<rows.length-30&&total<100;i++){
@@ -78,8 +59,9 @@ function demoBacktest(rows){
   pred.groups.forEach((g,j)=>{if(actual&g.mask)groups[j].anyHits++;if((actual&g.mask)===actual)groups[j].fullHits++});
   if(target.num.includes(pred.dan))danHits++;
   if(pred.picks.includes(target.num))directHits++;
+  nextComprehensive.accumulate(metrics,nextComprehensive.assess(pred.comprehensive,target.num));
  }
- return {total,danHits,directHits,groups,skipped};
+ return {total,danHits,directHits,groups,skipped,metrics};
 }
 function demoTarget(r){
  const yy=Number(r.issue.slice(0,4)),seq=Number(r.issue.slice(4));
@@ -96,7 +78,7 @@ function renderNextDemo(id,rows,source){
  const highlights=num=>num.split("").map(d=>d===m.dan?"<mark>"+d+"</mark>":d).join("");
  const groupHtml=m.groups.map((g,i)=>"<div class='demo-dan-card'><div><b>"+demoDanNames[i]+"</b><span>"+g.nums.join("")+"</span></div><small>"+(bt.total?"历史至少一胆 "+bt.groups[i].anyHits+"/"+bt.total+" · 随机 "+demoPct(g.baselineAny):"历史样本不足")+"</small></div>").join("");
  const table="<details class='demo-dan-details'><summary>展开七码分层回测 · "+bt.total+"期</summary><p class='next-demo-meta'>至少一胆=开奖号码任一位含该组数字；全覆盖=三位都在该组数字内（允许重复）。理论基准随组内码数变化。跳过缺期及跨年 "+bt.skipped+" 次。</p><div class='demo-dan-table-wrap'><table class='demo-dan-table'><thead><tr><th>胆组</th><th>至少一胆<br>实际 / 基准</th><th>三位全覆盖<br>实际 / 基准</th></tr></thead><tbody>"+bt.groups.map((g,i)=>"<tr><td>"+demoDanNames[i]+"</td><td>"+(bt.total?g.anyHits+"/"+bt.total+" ("+demoPct(g.anyHits/bt.total)+")":"—")+"<br><small>"+demoPct(g.baselineAny)+"</small></td><td>"+(bt.total?g.fullHits+"/"+bt.total+" ("+demoPct(g.fullHits/bt.total)+")":"—")+"<br><small>"+demoPct(g.baselineFull)+"</small></td></tr>").join("")+"</tbody></table></div><p class='next-demo-meta'>历史回测逐期只用此前数据；多码覆盖高不代表预测更准。胆码排序采用近30期整体遗漏30分、最大定位遗漏25分、冷偏离20分、近10期动量15分、012路与奇偶热度10分。所有数字统一降序，平分时整体遗漏长者优先。</p></details>";
- box.innerHTML="<h3>"+target+"期 · 下期号码演示</h3><p class='next-demo-meta'>截至 "+latest.issue+"期 "+latest.num+" · "+m.sample+"期正式开奖历史<br>"+source+" · 胆码：近30期／动量近10期 · 五项评分</p><h3>独胆至七胆（逐级累加）</h3><div class='demo-dan-grid'>"+groupHtml+"</div><p class='next-demo-meta'>排名末三位（杀码参考） "+m.kill.join("")+"</p>"+table+"<h3>10组直选演示（包含独胆 "+m.dan+"）</h3><div class='next-demo-picks'>"+m.picks.map(n=>"<span>"+highlights(n)+"</span>").join("")+"</div><p class='next-demo-meta'>直选滚动检验 "+bt.directHits+"/"+bt.total+"，公平随机基准1%。未证明增加实际中奖概率。</p>";
+ box.innerHTML="<h3>"+target+"期 · 下期号码演示</h3><p class='next-demo-meta'>截至 "+latest.issue+"期 "+latest.num+" · "+m.sample+"期正式开奖历史<br>"+source+" · 胆码：近30期／动量近10期 · 五项评分</p><h3>独胆至七胆（逐级累加）</h3><div class='demo-dan-grid'>"+groupHtml+"</div><p class='next-demo-meta'>排名末三位（杀码参考） "+m.kill.join("")+"</p>"+table+nextComprehensive.html(m.comprehensive,bt)+"<h3>综合前10组直选演示（包含独胆 "+m.dan+"）</h3><div class='next-demo-picks'>"+m.picks.map(n=>"<span>"+highlights(n)+"</span>").join("")+"</div><p class='next-demo-meta'>直选滚动检验 "+bt.directHits+"/"+bt.total+"，公平随机基准1%。未证明增加实际中奖概率。</p>";
  demoCache.set(id,key);
 }
 function renderNextDrawDemos(fc3d,pl3,archive){
