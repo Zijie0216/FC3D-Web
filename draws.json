@@ -30,14 +30,14 @@
       "recordsCount": 10,
       "latestIssue": "2026347"
     },
-    "cwl_official": {
-      "status": "unavailable",
-      "recordsCount": 0
-    },
     "archive": {
       "status": "ok",
       "recordsCount": 30,
       "latestIssue": "2026347"
+    },
+    "cwl_official": {
+      "status": "unavailable",
+      "recordsCount": 0
     },
     "shanghai_official": {
       "status": "ok",
