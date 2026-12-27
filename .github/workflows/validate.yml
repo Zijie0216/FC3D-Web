@@ -147,7 +147,7 @@ jobs:
           for(const x of '0123456789'){const y=c.fiveElement(x);assert.equal(y.codes.length,12);assert.equal(new Set(y.codes).size,12);assert.ok(y.codes.every(n=>n.includes(x)));}
           const rows=Array.from({length:155},(_,i)=>({issue:String(2026155-i),num:String((i*137+23)%1000).padStart(3,'0'),date:'2026-01-01'}));
           const m=d.demoModel(rows),z=m.comprehensive;assert.equal(z.top.num,m.picks[0]);assert.equal(m.picks.length,10);assert.equal(new Set(m.picks).size,10);assert.ok(m.picks.every(n=>n.includes(m.dan)));
-          assert.equal(z.meta.fiveDigits.join(''),m.groups[4].nums.join(''));assert.equal(z.meta.position.length,3);assert.ok(z.meta.position.every(p=>p.picks.length===3));assert.ok(z.meta.position.every(p=>p.rows.reduce((n,r)=>n+r.n30,0)===30));assert.equal(z.meta.routeCounts.reduce((n,x)=>n+x,0),90);
+          assert.equal(z.meta.fiveDigits.join(''),m.groups[4].nums.join(''));assert.equal(z.meta.position.length,3);assert.ok(z.meta.position.every(p=>p.picks.length===3));assert.ok(z.meta.position.every(p=>p.rows.reduce((n,r)=>n+r.n30,0)===30));assert.equal(z.meta.routeCounts.reduce((n,x)=>n+x,0),90);assert.equal(z.meta.neighborN,29);assert.equal(z.meta.gate.n,100);
           if(z.meta.gate.enabled)assert.ok(m.picks.every(n=>c.breakPass(z.meta.split,n)));
           assert.ok(z.top.score>=0&&z.top.score<=100+1e-9);
           const checks=c.assess(z,z.top.num);assert.equal(checks.find(r=>r.key==='combined').hit,1);assert.equal(checks.find(r=>r.key==='combined').p,.001);assert.equal(checks.find(r=>r.key==='top10').p,.01);assert.ok(checks.every(r=>r.p>=0&&r.p<=1));
