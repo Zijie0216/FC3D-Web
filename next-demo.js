@@ -71,18 +71,19 @@ const demoDanNames=["独胆","双胆","三胆","四胆","五胆","六胆","七�
 const demoPct=x=>(100*x).toFixed(1)+"%";
 function renderNextDemo(id,rows,source){
  const box=document.getElementById(id);if(!box)return;
- const key=rows.map(r=>r.issue+":"+r.num).join("|");
+ const key=rows.map(r=>r.issue+":"+r.num+":"+r.date).join("|");
  if(rows.length<30){box.textContent="下期号码演示：至少需要30期历史开奖记录，目前 "+rows.length+" 期。";demoCache.delete(id);return}
  if(demoCache.get(id)===key)return;
  const m=demoModel(rows),bt=demoBacktest(rows),latest=rows[0],target=demoTarget(latest);
+ if(!m){box.textContent="计算数据不完整，请等待下一次历史同步。";demoCache.delete(id);return}
+ box.dataset.historyIssue=latest.issue;
  const highlights=num=>num.split("").map(d=>d===m.dan?"<mark>"+d+"</mark>":d).join("");
  const groupHtml=m.groups.map((g,i)=>"<div class='demo-dan-card'><div><b>"+demoDanNames[i]+"</b><span>"+g.nums.join("")+"</span></div><small>"+(bt.total?"历史至少一胆 "+bt.groups[i].anyHits+"/"+bt.total+" · 随机 "+demoPct(g.baselineAny):"历史样本不足")+"</small></div>").join("");
  const table="<details class='demo-dan-details'><summary>展开七码分层回测 · "+bt.total+"期</summary><p class='next-demo-meta'>至少一胆=开奖号码任一位含该组数字；全覆盖=三位都在该组数字内（允许重复）。理论基准随组内码数变化。跳过缺期及跨年 "+bt.skipped+" 次。</p><div class='demo-dan-table-wrap'><table class='demo-dan-table'><thead><tr><th>胆组</th><th>至少一胆<br>实际 / 基准</th><th>三位全覆盖<br>实际 / 基准</th></tr></thead><tbody>"+bt.groups.map((g,i)=>"<tr><td>"+demoDanNames[i]+"</td><td>"+(bt.total?g.anyHits+"/"+bt.total+" ("+demoPct(g.anyHits/bt.total)+")":"—")+"<br><small>"+demoPct(g.baselineAny)+"</small></td><td>"+(bt.total?g.fullHits+"/"+bt.total+" ("+demoPct(g.fullHits/bt.total)+")":"—")+"<br><small>"+demoPct(g.baselineFull)+"</small></td></tr>").join("")+"</tbody></table></div><p class='next-demo-meta'>历史回测逐期只用此前数据；多码覆盖高不代表预测更准。胆码排序采用近30期整体遗漏30分、最大定位遗漏25分、冷偏离20分、近10期动量15分、012路与奇偶热度10分。所有数字统一降序，平分时整体遗漏长者优先。</p></details>";
- box.innerHTML="<h3>"+target+"期 · 下期号码演示</h3><p class='next-demo-meta'>截至 "+latest.issue+"期 "+latest.num+" · "+m.sample+"期正式开奖历史<br>"+source+" · 胆码：近30期／动量近10期 · 五项评分</p><h3>独胆至七胆（逐级累加）</h3><div class='demo-dan-grid'>"+groupHtml+"</div><p class='next-demo-meta'>排名末三位（杀码参考） "+m.kill.join("")+"</p>"+table+nextComprehensive.html(m.comprehensive,bt)+"<h3>综合前10组直选演示（包含独胆 "+m.dan+"）</h3><div class='next-demo-picks'>"+m.picks.map(n=>"<span>"+highlights(n)+"</span>").join("")+"</div><p class='next-demo-meta'>直选滚动检验 "+bt.directHits+"/"+bt.total+"，公平随机基准1%。未证明增加实际中奖概率。</p>";
+ box.innerHTML="<h3>"+target+"期 · 下期号码演示</h3><p class='next-demo-meta'>截至 "+latest.issue+"期 "+latest.num+" · "+m.sample+"期正式开奖历史<br>"+source+" · 胆码：近30期／动量近10期 · 五项评分<br>已按 "+latest.issue+"期重算；评分排名相同的号码可保持不变。</p><h3>独胆至七胆（逐级累加）</h3><div class='demo-dan-grid'>"+groupHtml+"</div><p class='next-demo-meta'>排名末三位（杀码参考） "+m.kill.join("")+"</p>"+table+nextComprehensive.html(m.comprehensive,bt)+"<h3>综合前10组直选演示（包含独胆 "+m.dan+"）</h3><div class='next-demo-picks'>"+m.picks.map(n=>"<span>"+highlights(n)+"</span>").join("")+"</div><p class='next-demo-meta'>直选滚动检验 "+bt.directHits+"/"+bt.total+"，公平随机基准1%。未证明增加实际中奖概率。</p>";
  demoCache.set(id,key);
 }
 function renderNextDrawDemos(fc3d,pl3,archive){
- renderNextDemo("next-demo-fc3d",demoRows(fc3d),"福彩3D独立历史");
- renderNextDemo("next-demo-pl3",demoRows(pl3,archive),"体彩实时历史＋一定牛补充档案");
+ for(const [id,rows,source] of [["next-demo-fc3d",demoRows(fc3d),"福彩3D独立历史"],["next-demo-pl3",demoRows(pl3,archive),"体彩实时历史＋一定牛补充档案"]]){try{renderNextDemo(id,rows,source)}catch(e){console.error("下期演示重算失败",id,e);const box=document.getElementById(id);if(box)box.textContent="重算失败，等待下一次同步。";demoCache.delete(id)}}
 }
 if(typeof module!=="undefined")module.exports={demoRows,demoModel,demoDanRanking,demoDanGroups,demoBacktest,demoTarget,renderNextDemo};

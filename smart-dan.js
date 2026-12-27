@@ -118,6 +118,7 @@
    '<div class="hint">随机基准：'+baselines[size].toFixed(1)+'%</div></div>'
   ).join("");
   const recent=details.slice(-10).reverse().map(x=>'<tr><td>'+x.issue+'</td><td>'+x.actual+'</td><td>'+x.train+'期</td><td>'+x.weights.map(v=>Math.round(v*100)).join("/")+'%</td><td>'+x.picks.adaptive[1][0]+'</td><td>'+x.picks.adaptive[2].join("")+'</td><td>'+x.picks.adaptive[3].join("")+'</td></tr>').join("");
+  out.dataset.historyKey=syncFreshness.historyKey(data());
   meta.textContent="真实历史数据回测 "+details.length+" 期｜数据截至 "+rows[0].issue+"｜嵌套滚动验证，无目标期数据泄漏";
   out.innerHTML='<div class="smart-bt-grid">'+cards+'</div><p class="hint">自动调权与固定权重均在同一批目标期上比较；调权只在每期训练集内部进行。随机基准按独立均匀开奖计算：一码27.1%、二码5.4%、三码0.6%。</p><h3>最近10期逐期核对</h3><div class="smart-bt-table-wrap"><table class="smart-bt-table"><thead><tr><th>期号</th><th>开奖号</th><th>训练样本</th><th>权重(10/30/100)</th><th>一码</th><th>二码</th><th>三码</th></tr></thead><tbody>'+recent+'</tbody></table></div><p class="hint">回测只反映这段历史样本，不是未来命中率保证；如果自动调权未稳定超过固定权重及随机基准，不应把它视为有效提升。</p>';
  };

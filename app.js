@@ -1,4 +1,4 @@
-const KEY="fc3d_draws_v1";let draws=[];try{const cached=JSON.parse(localStorage.getItem(KEY)||"[]");if(Array.isArray(cached))draws=cached.filter(x=>x&&/^\d{7,8}$/.test(String(x.issue))&&/^\d{3}$/.test(String(x.num))).map(x=>({...x,issue:String(x.issue),num:String(x.num)}));}catch(e){console.warn("本机缓存无法解析，等待联网数据恢复",e)}const $=id=>document.getElementById(id);function save(){try{localStorage.setItem(KEY,JSON.stringify(draws))}catch(e){console.warn('本机缓存不可写',e)}render();if(typeof renderOmissions==="function")renderOmissions();if(typeof renderAiKill==="function")renderAiKill();if(typeof renderAdvanced==="function")renderAdvanced();if(typeof renderTrendCharts==="function")renderTrendCharts()}function digits(n){return String(n).padStart(3,"0").split("").map(Number)}function counts(a){return Array.from({length:10},(_,d)=>a.filter(x=>x===d).length)}function bars(el,arr){const max=Math.max(1,...arr);el.innerHTML=arr.map((v,i)=>'<div class="barrow"><span>'+i+'</span><div class="bar"><i style="width:'+(v/max*100)+'%"></i></div><strong>'+v+'</strong></div>').join("")}function render(){draws.sort((a,b)=>b.issue.localeCompare(a.issue));$("count").innerHTML=draws.length+' <em>期</em>';$("latest").textContent=draws[0]?'最近一期：'+draws[0].issue+' · '+draws[0].num:'尚未录入开奖数据';const recent=draws.slice(0,30);$("draws").className="draws"+(draws.length?"":" empty");$("draws").innerHTML=draws.slice(0,12).map(x=>'<div class="draw"><small>'+x.issue+'</small><b>'+x.num+'</b></div>').join("")||"暂无数据，请联网更新。";const all=recent.flatMap(x=>digits(x.num));const c=counts(all);if(recent.length){const hot=c.map((v,i)=>({i,v})).sort((a,b)=>b.v-a.v).slice(0,3).map(x=>x.i);const latest=digits(recent[0].num);$("insights").innerHTML='<p>近'+recent.length+'期整体出现较多的数字：<b>'+hot.join("、")+'</b>。</p><p>最近一期和值：<b>'+latest.reduce((a,b)=>a+b,0)+'</b>；跨度：<b>'+ (Math.max(...latest)-Math.min(...latest))+'</b>。</p><p>当前统计样本仅'+recent.length+'期，样本较小时波动较大。</p>'}else $("insights").textContent="录入数据后生成统计摘要。";if(typeof renderDailyPicks==="function"){try{renderDailyPicks()}catch(e){const m=$("daily-meta");if(m)m.textContent="推荐计算失败："+e.message}}if(typeof renderSmartDan==="function"){try{renderSmartDan()}catch(e){console.warn("智能胆码计算失败",e)}}} $("clear").onclick=()=>{if(confirm("确定清空本机保存的全部数据？")){draws=[];save()}};$("export").onclick=()=>{const csv="期号,开奖号码\n"+draws.map(x=>x.issue+","+x.num).join("\n");const a=document.createElement("a");a.href=URL.createObjectURL(new Blob(["\ufeff"+csv],{type:"text/csv"}));a.download="福彩3D历史数据.csv";a.click();URL.revokeObjectURL(a.href)};render();
+const KEY="fc3d_draws_v1";let draws=[];try{const cached=JSON.parse(localStorage.getItem(KEY)||"[]");if(Array.isArray(cached))draws=cached.filter(x=>x&&/^\d{7,8}$/.test(String(x.issue))&&/^\d{3}$/.test(String(x.num))).map(x=>({...x,issue:String(x.issue),num:String(x.num)}));}catch(e){console.warn("本机缓存无法解析，等待联网数据恢复",e)}const $=id=>document.getElementById(id);function save(){try{localStorage.setItem(KEY,JSON.stringify(draws))}catch(e){console.warn('本机缓存不可写',e)}for(const fn of [render,typeof renderOmissions==="function"?renderOmissions:null,typeof renderAiKill==="function"?renderAiKill:null,typeof renderAdvanced==="function"?renderAdvanced:null,typeof renderTrendCharts==="function"?renderTrendCharts:null]){if(fn)try{fn()}catch(e){console.error("开奖更新模块异常",fn.name,e)}}window.dispatchEvent(new Event("fc3d:data-updated"))}function digits(n){return String(n).padStart(3,"0").split("").map(Number)}function counts(a){return Array.from({length:10},(_,d)=>a.filter(x=>x===d).length)}function bars(el,arr){const max=Math.max(1,...arr);el.innerHTML=arr.map((v,i)=>'<div class="barrow"><span>'+i+'</span><div class="bar"><i style="width:'+(v/max*100)+'%"></i></div><strong>'+v+'</strong></div>').join("")}function render(){draws.sort((a,b)=>b.issue.localeCompare(a.issue));$("count").innerHTML=draws.length+' <em>期</em>';$("latest").textContent=draws[0]?'最近一期：'+draws[0].issue+' · '+draws[0].num:'尚未录入开奖数据';const recent=draws.slice(0,30);$("draws").className="draws"+(draws.length?"":" empty");$("draws").innerHTML=draws.slice(0,12).map(x=>'<div class="draw"><small>'+x.issue+'</small><b>'+x.num+'</b></div>').join("")||"暂无数据，请联网更新。";const all=recent.flatMap(x=>digits(x.num));const c=counts(all);if(recent.length){const hot=c.map((v,i)=>({i,v})).sort((a,b)=>b.v-a.v).slice(0,3).map(x=>x.i);const latest=digits(recent[0].num);$("insights").innerHTML='<p>近'+recent.length+'期整体出现较多的数字：<b>'+hot.join("、")+'</b>。</p><p>最近一期和值：<b>'+latest.reduce((a,b)=>a+b,0)+'</b>；跨度：<b>'+ (Math.max(...latest)-Math.min(...latest))+'</b>。</p><p>当前统计样本仅'+recent.length+'期，样本较小时波动较大。</p>'}else $("insights").textContent="录入数据后生成统计摘要。";if(typeof renderDailyPicks==="function"){try{renderDailyPicks()}catch(e){const m=$("daily-meta");if(m)m.textContent="推荐计算失败："+e.message}}if(typeof renderSmartDan==="function"){try{renderSmartDan()}catch(e){console.warn("智能胆码计算失败",e)}}} $("clear").onclick=()=>{if(confirm("确定清空本机保存的全部数据？")){draws=[];if(typeof clearExtraCache==="function")clearExtraCache();save()}};$("export").onclick=()=>{const csv="期号,开奖号码\n"+draws.map(x=>x.issue+","+x.num).join("\n");const a=document.createElement("a");a.href=URL.createObjectURL(new Blob(["\ufeff"+csv],{type:"text/csv"}));a.download="福彩3D历史数据.csv";a.click();URL.revokeObjectURL(a.href)};render();
 // Single source of truth for rendered picks and chronological backtests.
 function rankDailyPicks(rows){
  if(rows.length<10)return {picks:[],positionPicks:[]};
@@ -88,8 +88,8 @@ function runAiKillBacktest(){
  if(!trials){out.textContent="可用历史期数不足。至少需要"+(minTrain+1)+"期，建议选择100期以上样本。";return}
  const names=["百位","十位","个位"];
  const rows=names.map((n,k)=>"<p>"+n+"：误杀 "+positionHits[k]+"/"+positionTrials[k]+"（"+(100*positionHits[k]/positionTrials[k]).toFixed(1)+"%）</p>").join("");
- const rate=100*totalHits/trials,expected=10*killed;
- out.innerHTML="<p>严格时间顺序回测｜训练窗口最多"+windowSize+"期｜每位置杀号"+killed+"码｜有效位置测试"+trials+"次。</p>"+rows+"<div class='metric-row'><div class='metric'><b>"+rate.toFixed(1)+"%</b><small>历史误杀率</small></div><div class='metric'><b>"+expected+"%</b><small>随机误杀参考值</small></div></div><p class='hint'>三位同时保留："+allKept+"/"+periods+"（"+(100*allKept/periods).toFixed(1)+"%）；随机保留5码/位理论基准12.5%。误杀率越高，错误排除越多。随机排除k码的理论参考值为"+expected+"%。该回测只反映这段历史，不保证未来表现，也不能证明号码可预测。</p>";
+ const rate=100*totalHits/trials,expected=10*killed;out.dataset.historyKey=syncFreshness.historyKey(draws);
+ out.innerHTML="<p>严格时间顺序回测｜数据截至 "+data[0].issue+" 期｜训练窗口最多"+windowSize+"期｜每位置杀号"+killed+"码｜有效位置测试"+trials+"次。</p>"+rows+"<div class='metric-row'><div class='metric'><b>"+rate.toFixed(1)+"%</b><small>历史误杀率</small></div><div class='metric'><b>"+expected+"%</b><small>随机误杀参考值</small></div></div><p class='hint'>三位同时保留："+allKept+"/"+periods+"（"+(100*allKept/periods).toFixed(1)+"%）；随机保留5码/位理论基准12.5%。误杀率越高，错误排除越多。随机排除k码的理论参考值为"+expected+"%。该回测只反映这段历史，不保证未来表现，也不能证明号码可预测。</p>";
 }
 
 function generateDan(){
@@ -118,11 +118,26 @@ function generateDan(){
  }
  scored.sort((a,b)=>b.score-a.score||a.s.localeCompare(b.s));
  const top=scored.slice(0,10);
- $("dan-result").innerHTML='<div class="dan-meta">胆码：<b>'+dan.join("、")+'</b>　样本：近'+sample.length+'期　筛选后：'+scored.length+'组　和值：'+sumMin+'–'+sumMax+'　跨度：'+spanMin+'–'+spanMax+'</div>'+(top.length?'<div class="dan-grid">'+top.map((x,i)=>'<div class="dan-card"><small>第'+(i+1)+'位</small><b>'+x.s+'</b><span>和值 '+x.sum+' · 跨度 '+x.span+'</span></div>').join("")+'</div>':"<p>当前筛选条件下没有符合的直选组合，请放宽范围。</p>")+'<p class="hint">排序依据：百十个位历史频次70% + 整体数字频次30%。这是历史统计排序，不是中奖概率预测。</p>';
+ $("dan-result").dataset.historyKey=syncFreshness.historyKey(draws);$("dan-result").dataset.lastInput=raw;
+ $("dan-result").innerHTML='<div class="dan-meta">胆码：<b>'+dan.join("、")+'</b>　样本：近'+sample.length+'期 · 截至 '+draws[0].issue+'期　筛选后：'+scored.length+'组　和值：'+sumMin+'–'+sumMax+'　跨度：'+spanMin+'–'+spanMax+'</div>'+(top.length?'<div class="dan-grid">'+top.map((x,i)=>'<div class="dan-card"><small>第'+(i+1)+'位</small><b>'+x.s+'</b><span>和值 '+x.sum+' · 跨度 '+x.span+'</span></div>').join("")+'</div>':"<p>当前筛选条件下没有符合的直选组合，请放宽范围。</p>")+'<p class="hint">排序依据：百十个位历史频次70% + 整体数字频次30%。这是历史统计排序，不是中奖概率预测。</p>';
  
 }
 
 if($("generate"))$("generate").onclick=generateDan;
+function refreshPreviouslyRunViews(){
+ const view=location.hash.slice(1),key=syncFreshness.historyKey(draws);if(!key)return;
+ const rerun=(id,fn)=>{const e=$(id);if(e?.dataset.historyKey&&e.dataset.historyKey!==key&&typeof fn==="function")try{fn()}catch(err){e.textContent="重新计算失败："+err.message}};
+ if(view==="dan"){
+  const out=$("dan-result"),current=$("danma")?.value.trim();
+  if(out?.dataset.lastInput===current&&/^[0-9]{1,3}$/.test(current))rerun("dan-result",generateDan);
+  else if(out?.dataset.historyKey&&out.dataset.historyKey!==key){out.textContent="开奖数据已更新，请按当前输入重新生成。";delete out.dataset.historyKey}
+ }
+ if(view==="kill")rerun("ai-kill-backtest-result",runAiKillBacktest);
+ if(view==="backtest")rerun("backtest-results",typeof runBacktest==="function"?runBacktest:null);
+ if(view==="gold")rerun("smart-dan-backtest-results",window.runSmartDanBacktest);
+}
+window.addEventListener("fc3d:data-updated",refreshPreviouslyRunViews);
+window.addEventListener("hashchange",refreshPreviouslyRunViews);
 if($("run-ai-kill"))$("run-ai-kill").onclick=renderAiKill;
 if($("run-ai-kill-backtest"))$("run-ai-kill-backtest").onclick=runAiKillBacktest;
 ["sample-size","sum-min","sum-max","span-min","span-max"].forEach(id=>{if($(id))$(id).onchange=()=>{renderOmissions();renderAiKill();if($("danma")?.value)generateDan()}});
@@ -171,13 +186,16 @@ async function refreshOfficial(){
   if(payload.updatedAt)statusText+="｜数据生成："+payload.updatedAt;
   statusText+=payload.officialSourceStatus==="ok"?"｜中国福彩网官方接口已参与":"｜中国福彩网官方接口未参与";if(payload.shanghaiSourceStatus==="ok")statusText+="｜上海福彩官方档案已参与";else statusText+="｜上海福彩官方档案暂不可用";
   try{
-   let sr;try{sr=await timedFetch("./sync-status.json?ts="+Date.now(),{cache:"no-store"});if(!sr.ok)throw Error("状态请求失败")}catch{sr=await timedFetch(rawBase+"sync-status.json?ts="+Date.now(),{cache:"no-store"})}
-   if(sr.ok){const info=await sr.json();
+   const statusUrls=["./sync-status.json",rawBase+"sync-status.json"];
+   const statuses=await Promise.allSettled(statusUrls.map(async u=>{const r=await timedFetch(u+"?ts="+Date.now(),{cache:"no-store"});if(!r.ok)throw Error("HTTP "+r.status);return await r.json()}));
+   const info=statuses.filter(r=>r.status==="fulfilled"&&r.value?.checkedAt).map(r=>r.value).sort((a,b)=>String(b.latestConfirmedIssue||b.latestIssue||"").localeCompare(String(a.latestConfirmedIssue||a.latestIssue||""))||String(b.checkedAt).localeCompare(String(a.checkedAt)))[0];
+   if(info&&String(info.latestConfirmedIssue||info.latestIssue||"")>=draws[0].issue){
     if(info.status&&info.status!=="ok")statusText="同步未完成："+({waiting_for_confirmation:"新期开奖等待多源核验",waiting_for_today_draw:"已过开奖时间，等待新数据",sources_unavailable:"数据源暂不可用，保留核验数据"}[info.status]||info.status)+"｜当前已核验 "+draws[0].issue+" "+draws[0].num;
     if(info.checkedAt)statusText+="｜最近实际检查 "+info.checkedAt;
     if(info.nextCheckAt)statusText+="｜预计下次检查 "+info.nextCheckAt;
     if(info.schedule)statusText+="｜"+info.schedule;
-   }
+   }else if(!info)statusText+="｜检查状态暂不可用";else statusText+="｜状态文件滞后，采用较新的已核验开奖";
+
   }catch{statusText+="｜检查状态暂不可用"}
   const china=new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Shanghai",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date());
   const hhmm=new Intl.DateTimeFormat("en-GB",{timeZone:"Asia/Shanghai",hour:"2-digit",minute:"2-digit",hour12:false}).format(new Date());
@@ -185,7 +203,7 @@ async function refreshOfficial(){
   if(status)status.textContent=statusText;
  }catch(error){
   if(status)status.textContent="同步失败："+(error?.message||String(error))+"；本机保留 "+draws.length+" 期缓存，稍后自动重试。";
- }finally{if(button)button.disabled=false;if(typeof refreshExtraData==="function")refreshExtraData()}
+ }finally{if(typeof refreshExtraData==="function")try{await refreshExtraData()}catch(e){console.error("辅助数据同步失败",e)}if(button)button.disabled=false}
 }
 if($("refresh"))$("refresh").onclick=refreshOfficial;
 refreshOfficial();
@@ -204,6 +222,9 @@ async function refreshIfDue(){
 }
 setInterval(refreshIfDue,60*1000);
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)refreshIfDue()});
+window.addEventListener("pageshow",()=>refreshIfDue());
+window.addEventListener("focus",()=>refreshIfDue());
+window.addEventListener("online",()=>{lastBrowserSync=0;refreshIfDue()});
 
 if("serviceWorker" in navigator && location.protocol==="https:"){window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(e=>console.warn("离线缓存注册失败",e)));}
 

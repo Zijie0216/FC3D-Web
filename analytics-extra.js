@@ -1,5 +1,39 @@
 /* Descriptive charts and independently published histories. */
 let publishedReviews=[],publishedSimulation=null,publishedSimulationHistory=null,publishedPl3=null,extraLoading=false;
+let extraHealth={};
+const extraCacheKey="fc3d_extra_verified_v2";
+try{
+ const c=JSON.parse(localStorage.getItem(extraCacheKey)||"{}");
+ publishedReviews=syncFreshness.mergeReviews([{records:c.review}]);
+ publishedSimulation=syncFreshness.mergeFeeds([c.sim]);
+ publishedSimulationHistory=syncFreshness.mergeFeeds([c.history]);
+ publishedPl3=syncFreshness.mergeRows([c.pl3],true,500);
+ if(Array.isArray(c.demo))demoPl3Archive=syncFreshness.mergeRows([{draws:c.demo}],true,1000)?.draws||[];
+}catch(e){console.warn("辅助数据缓存不可读",e)}
+function clearExtraCache(){
+ publishedReviews=[];publishedSimulation=publishedSimulationHistory=publishedPl3=null;demoPl3Archive=[];extraHealth={};
+ try{localStorage.removeItem(extraCacheKey)}catch{}
+ renderPublishedReview();renderSimulation();renderPl3Draw();refreshNextDemos();
+}
+function persistExtras(){
+ try{localStorage.setItem(extraCacheKey,JSON.stringify({review:publishedReviews,sim:publishedSimulation,history:publishedSimulationHistory,pl3:publishedPl3,demo:demoPl3Archive}))}catch(e){console.warn("辅助数据缓存不可写",e)}
+}
+function refreshNextDemos(){
+ renderNextDrawDemos(draws,publishedPl3?.draws||[],demoPl3Archive);
+ updateDataHealth();
+}
+function updateDataHealth(){
+ const el=document.getElementById("data-continuity-status");if(!el)return;
+ const fc=draws[0],pl=publishedPl3?.draws?.[0],rev=publishedReviews[0];
+ const labels={ok:"已联网读取",cached:"联网失败，保留缓存",stale:"镜像较旧，保留较新记录",waiting:"等待联网"};
+ const state=k=>labels[extraHealth[k]||"waiting"];
+ const rows=[["福彩正式开奖",fc?.issue||"无"],["排列三正式开奖",pl?.issue||"无",state("pl3-draws.json")],["开奖自动复盘（留档）",rev?.baseIssue||"无",state("recommendations.json")],["下期号码演示（福彩/排列三）",(fc?demoTarget(fc):"—")+" / "+(pl?demoTarget(pl):"—")]];
+ for(const game of ["fc3d","pl3"])for(const prefix of ["ydniu","lecai","pinble","report"]){
+  const f=getTrials(prefix+"_"+game);rows.push([f.name+"（"+(game==="fc3d"?"福":"体")+"）",f.rows[0]?.issue||"无",f.status==="ok"?state("simulations-v2.json"):f.status==="screenshot"?"截图资料": "最近缓存/未核验"]);
+ }
+ el.replaceChildren(...rows.map(([name,issue,status])=>{const p=document.createElement("p");p.textContent=name+"："+issue+(status?" · "+status:"");return p}));
+}
+window.addEventListener("fc3d:data-updated",refreshNextDemos);
 function renderTrendCharts(){
  const meta=document.getElementById("chart-meta"),grid=document.getElementById("chart-grid"),dist=document.getElementById("chart-distributions");
  if(!meta||!grid||!dist)return;
@@ -43,7 +77,7 @@ function getTrials(key){
  const byIssue=new Map();
  for(const r of [...(Array.isArray(history)?history:[]),...(Array.isArray(feed.draws)?feed.draws:[])])if(safeDigits(r.issue,7)&&safeDigits(r.num))byIssue.set(r.issue,r);
  const rows=[...byIssue.values()].filter(r=>safeDigits(r.issue,7)&&safeDigits(r.num)).map(r=>({issue:r.issue,num:r.num,watch:(safeDigits(r.watch)||typeof r.watch==="string"&&/^\d,\d$/.test(r.watch))?r.watch:null,gold:safeDigits(r.gold,1)?r.gold:null,recommend:safeDigits(r.recommend,1)?r.recommend:null,correspond:safeDigits(r.correspond)?r.correspond:null})).sort((a,b)=>b.issue.localeCompare(a.issue));
- return {...meta,source:typeof historyFeed?.source==="string"&&historyFeed.source.startsWith("https://mp.weixin.qq.com/s/")?historyFeed.source:meta.source,rows,status:feed.status||historyFeed?.status||"unavailable",checkedAt:typeof feed.checkedAt==="string"?feed.checkedAt:"",publishedAt:typeof historyFeed?.publishedAt==="string"?historyFeed.publishedAt:""};
+ return {...meta,source:typeof historyFeed?.source==="string"&&historyFeed.source.startsWith("https://mp.weixin.qq.com/s/")?historyFeed.source:meta.source,rows,status:extraHealth["simulations-v2.json"]==="cached"&&feed.status==="ok"?"unavailable":feed.status||historyFeed?.status||"unavailable",checkedAt:typeof feed.checkedAt==="string"?feed.checkedAt:"",publishedAt:typeof historyFeed?.publishedAt==="string"?historyFeed.publishedAt:""};
 }
 function trialWaiting(game,issue){
  const latest=game==="fc3d"?draws[0]:publishedPl3?.draws?.[0];if(!latest||!latest.date)return false;
@@ -104,7 +138,7 @@ function renderTrialTrend(){
  if(!meta||!out||!chart)return;
  const selection=document.getElementById("trial-source-choice")?.value||"auto";
  const feeds=["pinble","ydniu","lecai"].map(k=>({key:k,...getTrials(k+"_"+trialGame)}));
- const f=feeds.find(x=>x.key===selection)||feeds.slice().sort((a,b)=>Math.min(50,b.rows.length)-Math.min(50,a.rows.length))[0];
+ const f=feeds.find(x=>x.key===selection)||feeds.slice().sort((a,b)=>String(b.rows[0]?.issue||"").localeCompare(String(a.rows[0]?.issue||""))||Math.min(50,b.rows.length)-Math.min(50,a.rows.length))[0];
  const {sample,positions}=computeTrialStatistics(f.rows);
  const n=sample.length;
  meta.textContent=f.name+" · 实际 "+n+"/50 期"+(n?" · "+sample.at(-1).issue+"—"+sample[0].issue:"")+(n<50?" · 数据不足50期，保持真实记录":"")+(f.status!=="ok"?" · 历史缓存":"")+"；仅统计该来源的模拟试机号。";
@@ -126,26 +160,36 @@ function renderPl3Draw(){
  const balls=document.getElementById("pl3-balls"),heading=document.getElementById("pl3-latest"),status=document.getElementById("pl3-status"),history=document.getElementById("pl3-history");
  if(balls){balls.replaceChildren();for(const digit of (latest?.num||"---")){const el=document.createElement("span");el.textContent=digit;balls.append(el)}}
  if(heading)heading.textContent=latest?latest.issue+"期 · "+latest.date:"等待已核数据";
- if(status){const labels={ok:"已取得核验记录",waiting_for_confirmation:"新期等待多源核验",waiting_for_today_draw:"今日正式开奖仍待核验",unavailable:"来源暂不可用，保留已核历史"};status.textContent=(labels[publishedPl3?.status]||"等待同步")+"｜实际"+rows.length+"期"+(publishedPl3?.checkedAt?"｜最近检查："+publishedPl3.checkedAt:"")+(Array.isArray(latest?.sources)?"｜核对："+latest.sources.join("、"):"")}
+ if(status){const labels={ok:"已取得核验记录",waiting_for_confirmation:"新期等待多源核验",waiting_for_today_draw:"今日正式开奖仍待核验",unavailable:"来源暂不可用，保留已核历史"};status.textContent=(extraHealth["pl3-draws.json"]==="cached"?"联网失败，保留已核历史":extraHealth["pl3-draws.json"]==="stale"?"镜像滞后，保留较新核验数据":labels[publishedPl3?.status]||"等待同步")+"｜实际"+rows.length+"期"+(publishedPl3?.checkedAt?"｜最近检查："+publishedPl3.checkedAt:"")+(Array.isArray(latest?.sources)?"｜核对："+latest.sources.join("、"):"")}
  if(history)history.innerHTML=rows.slice(0,20).map(r=>"<div class='draw'><small>"+r.issue+"</small><b>"+r.num+"</b></div>").join("");
 }
 async function refreshExtraData(){
  if(extraLoading)return;extraLoading=true;
  try{
  const get=async name=>{
-  for(const prefix of ["./","https://raw.githubusercontent.com/Zijie0216/FC3D-Web/main/"]){
-   try{const res=await timedFetch(prefix+name+"?ts="+Date.now(),{cache:"no-store"},9000);if(res.ok)return await res.json()}catch{}
-  }return null;
+  const prefixes=["./","https://raw.githubusercontent.com/Zijie0216/FC3D-Web/main/"];
+  const responses=await Promise.allSettled(prefixes.map(async prefix=>{
+   const res=await timedFetch(prefix+name+"?ts="+Date.now(),{cache:"no-store"},9000);
+   if(!res.ok)throw Error("HTTP "+res.status);
+   return await res.json();
+  }));
+  const isUsable=v=>name==="recommendations.json"?Array.isArray(v?.records):name==="simulations-v2.json"||name==="simulation-history.json"?v?.feeds&&typeof v.feeds==="object":Array.isArray(v?.draws)&&v.draws.some(r=>syncFreshness.validRow(r,true));
+  const values=responses.filter(r=>r.status==="fulfilled"&&isUsable(r.value)).map(r=>r.value);
+  extraHealth[name]=values.length?"ok":"cached";return values;
  };
- const [review,sim,pl3,history,demoArchive]=await Promise.all([get("recommendations.json"),get("simulations-v2.json"),get("pl3-draws.json"),get("simulation-history.json"),get("pl3-demo-history.json")]);
- if(Array.isArray(demoArchive?.draws))demoPl3Archive=demoArchive.draws;
- if(history?.feeds)publishedSimulationHistory=history;
- if(Array.isArray(review?.records)){
-  publishedReviews=review.records.filter(r=>/^20\d{5}$/.test(String(r.baseIssue))&&Array.isArray(r.picks)&&r.picks.length===10&&r.picks.every(n=>/^\d{3}$/.test(n)));
+ const [reviews,sims,pl3s,histories,archives]=await Promise.all([get("recommendations.json"),get("simulations-v2.json"),get("pl3-draws.json"),get("simulation-history.json"),get("pl3-demo-history.json")]);
+ demoPl3Archive=syncFreshness.mergeRows([...archives,{draws:demoPl3Archive}],true,1000)?.draws||[];
+ publishedSimulationHistory=syncFreshness.mergeFeeds([...histories,publishedSimulationHistory])||publishedSimulationHistory;
+ publishedReviews=syncFreshness.mergeReviews([{records:publishedReviews},...reviews]);
+ publishedSimulation=syncFreshness.mergeFeeds([...sims,publishedSimulation])||publishedSimulation;
+ const onlinePl3=syncFreshness.mergeRows(pl3s,true,500);
+ publishedPl3=syncFreshness.mergeRows([...pl3s,publishedPl3],true,500)||publishedPl3;
+ if(onlinePl3&&publishedPl3?.draws?.[0]?.issue>onlinePl3.draws[0].issue)extraHealth["pl3-draws.json"]="stale";
+ persistExtras();
+ for(const render of [renderPublishedReview,renderSimulation,renderPl3Draw,refreshNextDemos]){
+  try{render()}catch(e){console.error("辅助模块刷新失败",render.name,e)}
  }
- if(sim&&(sim.feeds||Array.isArray(sim.draws)))publishedSimulation=sim;
- if(pl3&&Array.isArray(pl3.draws))publishedPl3=pl3;
- renderPublishedReview();renderSimulation();renderPl3Draw();renderNextDrawDemos(draws,publishedPl3?.draws||[],demoPl3Archive);
+ window.dispatchEvent(new Event("fc3d:extras-updated"));
  }finally{extraLoading=false}
 }
 document.getElementById("chart-window")?.addEventListener("change",renderTrendCharts);
@@ -154,4 +198,4 @@ document.getElementById("copy-shrink")?.addEventListener("click",async()=>{
  try{await navigator.clipboard.writeText(value);msg.textContent="已复制 "+window.lastShrinkMatches.length+" 组。"}
  catch{const field=document.createElement("textarea");field.value=value;field.readOnly=true;msg.replaceChildren(field);field.select();msg.append("请长按复制。")}
 });
-renderTrendCharts();renderPublishedReview();renderSimulation();renderHomeTrials();refreshExtraData();
+renderTrendCharts();renderPublishedReview();renderSimulation();renderHomeTrials();renderPl3Draw();refreshNextDemos();refreshExtraData();
