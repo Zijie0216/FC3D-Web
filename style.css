@@ -263,3 +263,14 @@ main[data-current-view="home"] .hero,main[data-current-view="latest"] .hero{disp
 #wuxing-double-fly .wuxing-grid-table{width:100%;border-collapse:collapse;font-size:12px}
 #wuxing-double-fly .wuxing-grid-table th,#wuxing-double-fly .wuxing-grid-table td{border-bottom:1px solid var(--line);padding:7px 3px;text-align:center;overflow-wrap:anywhere}
 @media(max-width:420px){#wuxing-double-fly .wuxing-matrix,#wuxing-double-fly .wuxing-history-row{grid-template-columns:1fr}}
+
+/* Compact default Five Elements UI; diagnostics are available in disclosures. */
+#wuxing-double-fly .wuxing-input-row:has(#wuxing-next-game){margin:6px 0}
+#wuxing-double-fly .wuxing-copy-mini{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:8px}
+#wuxing-double-fly .wuxing-copy-mini details{flex:1 1 160px}
+#wuxing-double-fly .wuxing-copy-mini textarea{display:block;width:100%;box-sizing:border-box;margin-top:5px;min-height:54px;padding:7px;background:#0b1525;color:var(--text);border:1px solid var(--line);border-radius:8px;font-size:16px}
+#wuxing-double-fly .wuxing-pair-line{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin:7px 0}
+#wuxing-double-fly .wuxing-pair-line b{min-width:42px;font-size:12px;color:var(--muted)}
+#wuxing-double-fly .wuxing-number-grid{grid-template-columns:repeat(5,minmax(0,1fr))}
+#wuxing-double-fly .wuxing-number-grid span{padding:8px 3px;font-size:16px;letter-spacing:.5px}
+@media(max-width:360px){#wuxing-double-fly .wuxing-number-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
