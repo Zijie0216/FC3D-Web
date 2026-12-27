@@ -1,5 +1,5 @@
 {
-  "checkedAt": "2026-12-27T21:18:24+08:00",
+  "checkedAt": "2026-12-27T21:19:23+08:00",
   "nextCheckAt": "2026-12-27T21:20:00+08:00",
   "latestIssue": "2026346",
   "latestConfirmedIssue": "2026346",
@@ -14,24 +14,16 @@
   "sources": [
     "19981独立档案",
     "东方财富网",
+    "terry2010公开历史镜像",
     "上海福彩官方历史公告"
   ],
   "officialSourceStatus": "unavailable",
   "officialRecordsCount": 0,
   "shanghaiSourceStatus": "ok",
   "sourceDiagnostics": {
-    "eastmoney": {
+    "primary": {
       "status": "ok",
-      "recordsCount": 5,
-      "latestIssue": "2026346"
-    },
-    "cwl_official": {
-      "status": "unavailable",
-      "recordsCount": 0
-    },
-    "shanghai_official": {
-      "status": "ok",
-      "recordsCount": 100,
+      "recordsCount": 7853,
       "latestIssue": "2026346"
     },
     "archive": {
@@ -43,9 +35,14 @@
       "status": "unavailable",
       "recordsCount": 0
     },
-    "primary": {
+    "cwl_official": {
       "status": "unavailable",
       "recordsCount": 0
+    },
+    "shanghai_official": {
+      "status": "ok",
+      "recordsCount": 100,
+      "latestIssue": "2026346"
     },
     "zhcw": {
       "status": "unavailable",
@@ -58,6 +55,11 @@
     "9011": {
       "status": "unavailable",
       "recordsCount": 0
+    },
+    "eastmoney": {
+      "status": "ok",
+      "recordsCount": 5,
+      "latestIssue": "2026346"
     }
   },
   "officialArticleUrl": "https://www.cwl.gov.cn/ygkj/wqkjgg/fc3d/",

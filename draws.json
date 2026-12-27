@@ -1,5 +1,5 @@
 {
-  "source": "多源历史数据（19981独立档案、东方财富网、上海福彩官方历史公告）",
+  "source": "多源历史数据（19981独立档案、东方财富网、terry2010公开历史镜像、上海福彩官方历史公告）",
   "yiqicaiSourceUrl": "https://www.yiqicai.com/kj/fc3dkj/",
   "yiqicaiSourceStatus": "unavailable",
   "yiqicaiRecordsCount": 0,
@@ -10,18 +10,9 @@
   "officialSourceStatus": "unavailable",
   "officialRecordsCount": 0,
   "sourceDiagnostics": {
-    "eastmoney": {
+    "primary": {
       "status": "ok",
-      "recordsCount": 5,
-      "latestIssue": "2026346"
-    },
-    "cwl_official": {
-      "status": "unavailable",
-      "recordsCount": 0
-    },
-    "shanghai_official": {
-      "status": "ok",
-      "recordsCount": 100,
+      "recordsCount": 7853,
       "latestIssue": "2026346"
     },
     "archive": {
@@ -33,9 +24,14 @@
       "status": "unavailable",
       "recordsCount": 0
     },
-    "primary": {
+    "cwl_official": {
       "status": "unavailable",
       "recordsCount": 0
+    },
+    "shanghai_official": {
+      "status": "ok",
+      "recordsCount": 100,
+      "latestIssue": "2026346"
     },
     "zhcw": {
       "status": "unavailable",
@@ -48,6 +44,11 @@
     "9011": {
       "status": "unavailable",
       "recordsCount": 0
+    },
+    "eastmoney": {
+      "status": "ok",
+      "recordsCount": 5,
+      "latestIssue": "2026346"
     }
   },
   "officialArticleUrl": "https://www.cwl.gov.cn/ygkj/wqkjgg/fc3d/",
@@ -59,41 +60,46 @@
     {
       "issue": "2026346",
       "sources": [
-        "eastmoney",
+        "primary",
+        "archive",
         "shanghai_official",
-        "archive"
+        "eastmoney"
       ]
     },
     {
       "issue": "2026345",
       "sources": [
-        "eastmoney",
+        "primary",
+        "archive",
         "shanghai_official",
-        "archive"
+        "eastmoney"
       ]
     },
     {
       "issue": "2026344",
       "sources": [
-        "eastmoney",
+        "primary",
+        "archive",
         "shanghai_official",
-        "archive"
+        "eastmoney"
       ]
     },
     {
       "issue": "2026343",
       "sources": [
-        "eastmoney",
+        "primary",
+        "archive",
         "shanghai_official",
-        "archive"
+        "eastmoney"
       ]
     },
     {
       "issue": "2026342",
       "sources": [
-        "eastmoney",
+        "primary",
+        "archive",
         "shanghai_official",
-        "archive"
+        "eastmoney"
       ]
     }
   ],
