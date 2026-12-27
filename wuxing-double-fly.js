@@ -97,11 +97,12 @@ function ensembleUI(m){
  function latest(game){const row=getRows(game)[0];if(!row||!/^\d{3}$/.test(String(row.num))){status("该彩种开奖数据暂未读取，请手动输入。");return}$("wuxing-last").value=String(row.num);run();status("已导入 "+(game==="fc3d"?"福彩3D":"排列三")+" "+row.issue+"期正式开奖号 "+row.num+"。")}
  function history(){
    const game=$("wuxing-history-game").value,limit=Number($("wuxing-history-limit").value);
-   const r=m.history(getRows(game),limit,kind()),out=$("wuxing-history-result");
+   const primary=getRows(game),archive=game==="pl3"&&typeof demoPl3Archive!=="undefined"&&Array.isArray(demoPl3Archive)?demoPl3Archive:[];
+   const r=m.history([...primary,...archive],limit,kind()),out=$("wuxing-history-result");
    if(r.size<2){out.innerHTML='<p class="hint">当前历史数据不足，请联网同步后再试。</p>';return}
    const fmt=n=>n.toFixed(2),pct=n=>fmt(n*100)+"%";
    let hist='<div class="wuxing-model-tag">'+(game==="fc3d"?"福彩3D":"排列三")+' · '+kinds[kind()]+'</div><p>实际 '+r.size+' 期（'+r.first+'—'+r.last+'） · 可验证连续期 '+r.trials+' 次；跳过缺期/跨年 '+r.skipped+' 次。</p>';
-   hist+='<h3>历史生克关系分布</h3><table class="wuxing-grid-table"><thead><tr><th>关系</th><th>河图次数</th><th>洛书次数</th></tr></thead><tbody>'+m.types.map(t=>'<tr><td>'+t+'</td><td>'+r.frequencies.hetu[t]+'</td><td>'+r.frequencies.luoshu[t]+'</td></tr>').join("")+'</tbody></table><p class="hint">可比较关系 '+r.compared+' 对，其中两个模型结论一致 '+r.agree+' 对（'+(r.compared?pct(r.agree/r.compared):"—")+'）；这一比例不是预测命中率。</p>';
+   hist+='<p class="hint">资料来源：'+(game==="fc3d"?"APP已同步福彩正式开奖号":"体彩实时正式开奖号"+(archive.length?"＋一定牛既有补充档案（较早期单一公开来源）":""))+'</p>';hist+='<h3>历史生克关系分布</h3><table class="wuxing-grid-table"><thead><tr><th>关系</th><th>河图次数</th><th>洛书次数</th></tr></thead><tbody>'+m.types.map(t=>'<tr><td>'+t+'</td><td>'+r.frequencies.hetu[t]+'</td><td>'+r.frequencies.luoshu[t]+'</td></tr>').join("")+'</tbody></table><p class="hint">可比较关系 '+r.compared+' 对，其中两个模型结论一致 '+r.agree+' 对（'+(r.compared?pct(r.agree/r.compared):"—")+'）；这一比例不是预测命中率。</p>';
    hist+='<h3>逐期三位组合覆盖检验</h3>';
    if(r.trials){hist+='<div class="wuxing-history-row">'+Object.entries(r.metrics).map(([k,v])=>'<div class="wuxing-rel-card"><h3>'+names[k]+'</h3><p>实际覆盖 '+v.hits+' / '+r.trials+'（'+pct(v.hits/r.trials)+'）</p><p>均匀随机基准 '+fmt(v.expected)+' 次（'+pct(v.expected/r.trials)+'）</p><p>每期平均组合 '+fmt(v.totalCodes/r.trials)+' 组</p></div>').join("")+'</div><p class="hint">基准=每期规则组合数÷1000后求和。覆盖只是回看历史，不调整规则、不宣称未来有优势；组合越多，随机覆盖率也越高。</p>'}else hist+='<p class="hint">没有连续两期，无法做逐期覆盖比较。</p>';
    out.innerHTML=hist;status("已完成 "+r.size+" 期历史关系及 "+r.trials+" 次逐期检验。");
