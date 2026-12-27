@@ -34,6 +34,8 @@ if(typeof document!=="undefined"&&document.getElementById("bozhong-formula")){
   $("bozhong-latest").addEventListener("click",()=>{auto=true;refresh(true)});
   $("bozhong-run").addEventListener("click",calculate);
   window.addEventListener("hashchange",()=>{if(location.hash==="#bozhong")refresh(true)});
+  window.addEventListener("fc3d:data-updated",()=>{if(location.hash==="#bozhong")refresh()});
+  window.addEventListener("fc3d:extras-updated",()=>{if(location.hash==="#bozhong")refresh()});
   setInterval(()=>{if(location.hash==="#bozhong")refresh()},60000);
   Promise.resolve().then(()=>{if(location.hash==="#bozhong")refresh(true)});
 }
