@@ -159,6 +159,44 @@ jobs:
           const forced=Array.from({length:35},(_,i)=>({issue:String(2026100-i),num:'000',date:'2026-01-01'}));assert.equal(c.breakEvidence(forced).enabled,true);
           console.log('All comprehensive model, exact random baseline and rolling no-lookahead tests passed.');
           JS
+      - name: Verify synchronization continuity and model refresh inputs
+        run: |
+          node --check sync-freshness.js
+          node --check analytics-extra.js
+          node <<'JS'
+          const assert=require('node:assert/strict'),f=require('./sync-freshness.js'),m=require('./next-demo.js'),fs=require('node:fs');
+          const row=(issue,num,date='2026-12-27')=>({issue,num,date});
+          const old={checkedAt:'2026-12-27T21:40:00+08:00',draws:[row('2026346','824','2026-12-26')]};
+          const fresh={checkedAt:'2026-12-27T22:06:00+08:00',draws:[row('2026347','333')]};
+          const lateOld={...old,checkedAt:'2026-12-27T22:10:00+08:00'};
+          assert.deepEqual(f.mergeRows([old,fresh,lateOld]).draws.map(x=>x.issue),['2026347','2026346']);
+          assert.equal(f.mergeRows([fresh,lateOld]).draws[0].num,'333');
+          assert.equal(f.mergeRows([fresh,{checkedAt:'2026-12-27T22:12:00+08:00',draws:[row('2026347','003')]}]).draws[0].num,'003');
+          assert.equal(f.mergeRows([{draws:[row('2026347','--')]}]),null);
+          const sim=f.mergeFeeds([{feeds:{ydniu_fc3d:old,lecai_fc3d:fresh}},{feeds:{ydniu_fc3d:fresh,lecai_fc3d:lateOld}}]);
+          assert.equal(sim.feeds.ydniu_fc3d.draws[0].issue,'2026347');
+          assert.equal(sim.feeds.lecai_fc3d.draws[0].issue,'2026347');
+          assert.equal(sim.feeds.ydniu_fc3d.draws.length,2);
+          const record={baseIssue:'2026346',picks:Array.from({length:10},(_,i)=>String(i).padStart(3,'0')),result:null};
+          const finished={...record,result:{issue:'2026347',num:'333',hit:false}};
+          assert.deepEqual(f.mergeReviews([{records:[record]},{records:[finished]},{records:[record]}])[0].result,finished.result);
+          const fc=JSON.parse(fs.readFileSync('draws.json')).draws;
+          const pl=m.demoRows(JSON.parse(fs.readFileSync('pl3-draws.json')).draws,JSON.parse(fs.readFileSync('pl3-demo-history.json')).draws);
+          for(const history of [fc,pl]){
+            const before=history.slice(1),after=history;
+            assert.notEqual(f.historyKey(before),f.historyKey(after));
+            assert.equal(+m.demoTarget(before[0]),+after[0].issue);
+            assert.equal(+m.demoTarget(after[0]),+after[0].issue+1);
+            for(const h of [before,after]){
+              const d=m.demoModel(h);
+              assert.equal(d.groups.length,7);
+              d.groups.forEach((g,i)=>{assert.equal(g.nums.length,i+1);if(i)assert.deepEqual(g.nums.slice(0,i),d.groups[i-1].nums)});
+              assert.equal(d.picks.length,10);
+              assert.equal(m.demoBacktest(h).total,100);
+            }
+          }
+          console.log('Freshness, same-feed preservation, stale mirrors, completed review, two-game recalculation and backtest checks passed.');
+          JS
       - name: Check Python syntax
         run: |
           python -m py_compile sync.py
