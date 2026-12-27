@@ -6,9 +6,13 @@
   const cards=Array.from(document.querySelectorAll(".directory-card[data-open]"));
   const panels=Array.from(document.querySelectorAll("main [data-view]"));
   const labels=new Map(cards.map(card=>[card.dataset.open,card.dataset.title]));
+  const pageSize=9,prev=document.getElementById("directory-prev"),next=document.getElementById("directory-next"),pageLabel=document.getElementById("directory-page-label");
+  const totalPages=Math.ceil(cards.length/pageSize);let page=0;
+  function setPage(n){page=Math.max(0,Math.min(totalPages-1,n));cards.forEach((c,i)=>{c.hidden=Math.floor(i/pageSize)!==page});prev.disabled=page===0;next.disabled=page===totalPages-1;pageLabel.textContent="第 "+(page+1)+" / "+totalPages+" 页"}
+  prev.addEventListener("click",()=>setPage(page-1));next.addEventListener("click",()=>setPage(page+1));setPage(0);
   const normalize=id=>id==="home"||labels.has(id)?id:"home";
   function renderView(id,shouldScroll=true){
-    id=normalize(id);main.dataset.currentView=id;
+    id=normalize(id);if(id!=="home"){const i=cards.findIndex(c=>c.dataset.open===id);if(i>=0)setPage(Math.floor(i/pageSize));}main.dataset.currentView=id;
     panels.forEach(panel=>{panel.hidden=!panel.dataset.view.split(/\s+/).includes(id)});
     nav.hidden=id==="home";title.textContent=labels.get(id)||"";
     document.title=id==="home"?"福彩3D走势分析":labels.get(id)+" · 福彩3D走势分析";

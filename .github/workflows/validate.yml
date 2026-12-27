@@ -26,6 +26,16 @@ jobs:
           node --check directory.js
           node --check wuxing-double-fly.js
           node --check sw.js
+          node --check bozhong-formula.js
+      - name: Test documented Bozhong formulas
+        run: |
+          node <<'JS'
+          const assert=require('node:assert/strict'), calc=require('./bozhong-formula.js');
+          assert.deepEqual(calc('824'),{number:'824',A:8,B:2,C:4,H:14,HW:4,K:6,tailSpan:0,weightedTail:16,modFive:1});
+          assert.deepEqual(calc('006'),{number:'006',A:0,B:0,C:6,H:6,HW:6,K:6,tailSpan:2,weightedTail:18,modFive:1});
+          assert.equal(calc('000').tailSpan,0);assert.equal(calc('999').weightedTail,45);
+          for(const x of ['','8','82','1000','a24',824])assert.equal(calc(x),null);
+          JS
       - name: Test classic yin-yang Hetu five-element model
         run: |
           node <<'JS'
