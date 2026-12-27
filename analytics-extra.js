@@ -29,7 +29,7 @@ function updateDataHealth(){
  const state=k=>labels[extraHealth[k]||"waiting"];
  const rows=[["福彩正式开奖",fc?.issue||"无"],["排列三正式开奖",pl?.issue||"无",state("pl3-draws.json")],["开奖自动复盘（留档）",rev?.baseIssue||"无",state("recommendations.json")],["下期号码演示（福彩/排列三）",(fc?demoTarget(fc):"—")+" / "+(pl?demoTarget(pl):"—")]];
  for(const game of ["fc3d","pl3"])for(const prefix of ["ydniu","lecai","pinble","report"]){
-  const f=getTrials(prefix+"_"+game);rows.push([f.name+"（"+(game==="fc3d"?"福":"体")+"）",f.rows[0]?.issue||"无",f.status==="ok"?state("simulations-v2.json"):f.status==="screenshot"?"截图资料": "最近缓存/未核验"]);
+  const f=getTrials(prefix+"_"+game);rows.push([f.name+(f.name.endsWith("）")?"":"（"+(game==="fc3d"?"福":"体")+"）"),f.rows[0]?.issue||"无",f.status==="ok"?state("simulations-v2.json"):f.status==="screenshot"?"截图资料": "最近缓存/未核验"]);
  }
  el.replaceChildren(...rows.map(([name,issue,status])=>{const p=document.createElement("p");p.textContent=name+"："+issue+(status?" · "+status:"");return p}));
 }

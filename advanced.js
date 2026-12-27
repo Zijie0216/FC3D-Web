@@ -58,10 +58,13 @@ function renderTrendSumSpan(){
 
 function renderAdvanced(){if(typeof draws==="undefined")return;renderTrendSumSpan();const sample=hist(100),hot=document.getElementById("hot-cold");if(hot)hot.innerHTML=!sample.length?"等待历史数据。":[0,1,2].map(k=>{const f=counts(sample.map(x=>digits(x.num)[k])),o=f.map((v,d)=>({d,v})).sort((a,b)=>b.v-a.v||a.d-b.d);return "<div class='mini-row'><b>"+["百位","十位","个位"][k]+"</b><span>热码 "+o.slice(0,3).map(x=>x.d).join("、")+"</span><span>冷码 "+o.slice(-3).reverse().map(x=>x.d).join("、")+"</span></div>"}).join("");const pairs={};sample.forEach(x=>{const d=digits(x.num);[[d[0],d[1]],[d[1],d[2]]].forEach(p=>pairs[p.join("")]=(pairs[p.join("")]||0)+1)});const pe=document.getElementById("pair-stats");if(pe)pe.innerHTML=Object.entries(pairs).sort((a,b)=>b[1]-a[1]).slice(0,8).map(([p,n])=>"<div class='mini-row'><b>"+p+"</b><span>"+n+"次</span></div>").join("");const bc=document.getElementById("backtest-count");if(bc)bc.textContent="当前历史样本："+draws.length+"期"+(draws[0]?"｜截至 "+draws[0].issue+"期":"");const statsMeta=document.getElementById("stats-data-meta");if(statsMeta)statsMeta.textContent=draws[0]?"统计截至 "+draws[0].issue+"期 · "+draws[0].num:"等待历史数据";renderReview();renderModelLab()}
 function renderModelLab(){const el=document.getElementById("model-results");if(!el)return;if(draws.length<5){el.textContent="至少需要5期真实开奖数据。";return}const specs=[["近30期",30],["近50期",50],["近100期",100],["近200期",200]].filter(x=>draws.length>=x[1]);const models=specs.map(([name,n])=>({name,nums:rankCandidates(hist(n)).slice(0,20).map(x=>x.s)}));const consensus=models.length?models[0].nums.filter(s=>models.every(m=>m.nums.includes(s))):[];el.innerHTML="<p class='hint'>数据截至 "+draws[0].issue+"期</p><p><b>可用观察窗口：</b>"+models.map(m=>m.name).join("、")+"</p><p><b>多周期共同入选：</b>"+(consensus.slice(0,10).join("、")||"暂无共同号码")+"</p><p class='hint'>仅保留共同候选，减少重复列表。模型按历史位置频次、整体频次和近30期频次排名；一致性不代表中奖率。</p>"}
-function runBacktest(){
+let historicalBacktestVersion=0;
+async function runBacktest(){
  const out=document.getElementById("backtest-results");if(!out)return;
+ const version=++historicalBacktestVersion,historyKey=syncFreshness.historyKey(draws);
  const data=draws.slice().sort((a,b)=>b.issue.localeCompare(a.issue));
  if(data.length<35){out.textContent="至少需要35期历史数据，才能使用至少30期训练样本进行滚动回测；当前"+data.length+"期。";return}
+ out.dataset.historyKey=historyKey;out.textContent="正在逐期回测… 数据截至 "+data[0].issue+"期。";
  const models=[
   {key:"daily",name:"首页实际10组算法",rank:h=>rankDailyPicks(h).picks},
   {key:"position",name:"位置频次模型",rank:rankPosition},
@@ -73,6 +76,8 @@ function runBacktest(){
  let tested=0;
  // draws is newest-first. For target index i, only indices > i are older and eligible for training.
  for(let i=Math.min(199,data.length-31);i>=0;i--){
+  if(version!==historicalBacktestVersion)return;
+  if(tested%5===0){out.textContent="正在逐期回测 "+tested+" 期 · 截至 "+data[0].issue;await new Promise(resolve=>setTimeout(resolve,0));if(version!==historicalBacktestVersion)return}
   const train=data.slice(i+1,i+101);
   if(train.length<30)continue;
   const actual=data[i].num;
@@ -86,7 +91,8 @@ function runBacktest(){
  if(!tested){out.textContent="没有足够的历史测试样本。";return}
  const pct=n=>(100*n/tested).toFixed(2)+"%";
  const rows=models.map(m=>"<tr><td>"+m.name+"</td><td>"+stats[m.key].top10+"/"+tested+"（"+pct(stats[m.key].top10)+"）</td><td>"+stats[m.key].top20+"/"+tested+"（"+pct(stats[m.key].top20)+"）</td></tr>").join("");
- out.dataset.historyKey=syncFreshness.historyKey(draws);out.innerHTML="<p>截至 "+data[0].issue+"期｜严格时间顺序滚动回测｜测试期数："+tested+"｜每期训练窗口：目标期之前最多100期（至少30期）。</p><div class='metric-row'><div class='metric'><b>1.00%</b><small>随机10组理论基准</small></div><div class='metric'><b>2.00%</b><small>随机20组理论基准</small></div></div><div style='overflow-x:auto'><table class='review-table'><thead><tr><th>模型</th><th>前10组直选命中</th><th>前20组直选命中</th></tr></thead><tbody>"+rows+"</tbody></table></div><p class='hint'>每个目标期只使用当时之前已经开奖的数据；随机基准是等概率随机选取不同直选号码的理论命中率。模型表现若未在足够长的样本中稳定超过基准，不应称为提高中奖率；短期领先也可能只是随机波动。</p>";
+ if(version!==historicalBacktestVersion)return;
+ out.dataset.historyKey=historyKey;out.innerHTML="<p>截至 "+data[0].issue+"期｜严格时间顺序滚动回测｜测试期数："+tested+"｜每期训练窗口：目标期之前最多100期（至少30期）。</p><div class='metric-row'><div class='metric'><b>1.00%</b><small>随机10组理论基准</small></div><div class='metric'><b>2.00%</b><small>随机20组理论基准</small></div></div><div style='overflow-x:auto'><table class='review-table'><thead><tr><th>模型</th><th>前10组直选命中</th><th>前20组直选命中</th></tr></thead><tbody>"+rows+"</tbody></table></div><p class='hint'>每个目标期只使用当时之前已经开奖的数据；随机基准是等概率随机选取不同直选号码的理论命中率。模型表现若未在足够长的样本中稳定超过基准，不应称为提高中奖率；短期领先也可能只是随机波动。</p>";
 }
 
 function renderReview(){

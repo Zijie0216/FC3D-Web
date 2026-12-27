@@ -197,6 +197,24 @@ jobs:
           }
           console.log('Freshness, same-feed preservation, stale mirrors, completed review, two-game recalculation and backtest checks passed.');
           JS
+      - name: Test responsive smart-dan rolling calculation
+        run: |
+          node <<'JS'
+          const vm=require('node:vm'),fs=require('node:fs'),assert=require('node:assert/strict'),f=require('./sync-freshness.js');
+          const elements=new Map(),el=id=>{if(!elements.has(id))elements.set(id,{innerHTML:'',textContent:'',dataset:{},addEventListener(){}});return elements.get(id)};
+          const rows=Array.from({length:300},(_,i)=>({issue:String(2026347-i),num:String((i*137+23)%1000).padStart(3,'0')}));
+          const ctx={document:{getElementById:el},window:{},draws:rows,syncFreshness:f,setTimeout};
+          vm.createContext(ctx);vm.runInContext(fs.readFileSync('smart-dan.js','utf8'),ctx);
+          (async()=>{
+            const p=ctx.window.runSmartDanBacktest();
+            assert.match(el('smart-dan-backtest-meta').textContent,/正在/);
+            await p;
+            assert.match(el('smart-dan-backtest-meta').textContent,/200 期.*2026347/);
+            assert.equal(el('smart-dan-backtest-results').dataset.historyKey,f.historyKey(rows));
+            assert.match(el('smart-dan-backtest-results').innerHTML,/2026347/);
+            console.log('Responsive calculation finished, correct history key and 200 evaluations.');
+          })().catch(e=>{console.error(e);process.exitCode=1});
+          JS
       - name: Check Python syntax
         run: |
           python -m py_compile sync.py

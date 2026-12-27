@@ -93,7 +93,7 @@ function classicUI(m){
    const bt=m.backtest(ctx.rows,null,100),title=ctx.latest?.num===ctx.seed?ctx.latest.issue+"期 "+ctx.seed:"自定义起点 "+ctx.seed;
    out.innerHTML='<div class="wuxing-model-tag">'+ctx.label+' · '+title+' · 下期演示</div><h3>正选双飞 · 6组</h3>'+chips(p.pairPrimary)+'<h3>备选双飞 · 4组</h3>'+chips(p.pairBackup)+copyPanel([...p.pairPrimary,...p.pairBackup],"wuxing-copy-pairs","复制10组")+'<p class="hint">双飞回测（不定位，重复数字按次数，最多100期）<br>正选 '+setLine(bt.pairHits,bt.n,bt.pairExpected)+'<br>合计 '+setLine(bt.pairAnyHits,bt.n,bt.pairAnyExpected)+'</p>';
    if(danActive)calcDan(ctx,false);
-   if(force)status("已计算下期双飞；训练 "+p.n+" 次连续开奖变化。");
+   status((force?"已计算":"已自动重算")+"下期双飞 · "+(ctx.latest?"历史截至 "+ctx.latest.issue+"期 · ":"")+"训练 "+p.n+" 次连续开奖变化。");
  }
  $("wuxing-run-triple").addEventListener("click",()=>calcTriple(true));
  $("wuxing-use-latest").addEventListener("click",()=>{useLive=true;$("wuxing-last").value="";calcTriple(true)});

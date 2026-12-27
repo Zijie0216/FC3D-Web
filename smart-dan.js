@@ -6,33 +6,42 @@
  const count=a=>Array.from({length:10},(_,d)=>a.filter(x=>x===d).length);
  const windows=rows=>[10,30,100].map(n=>rows.slice(0,Math.min(n,rows.length)));
  const rate=(arr,d)=>arr[d]/Math.max(1,arr.reduce((a,b)=>a+b,0));
- const makeModel=(rows,weights=[.5,.3,.2])=>{
-  const ws=windows(rows);
-  const pos=ws.map(w=>[0,1,2].map(k=>count(w.map(x=>digs(x.num)[k]))));
-  const overall=ws.map(w=>count(w.flatMap(x=>digs(x.num))));
+ const prepareStats=rows=>{
+  const ws=windows(rows).map(w=>w.map(r=>digs(r.num)));
+  const pos=ws.map(w=>{const p=[0,1,2].map(()=>Array(10).fill(0));w.forEach(ds=>ds.forEach((d,k)=>p[k][d]++));return p});
+  const overall=pos.map(p=>Array.from({length:10},(_,d)=>p[0][d]+p[1][d]+p[2][d]));
+  return {ws,pos,overall};
+ };
+ const makeModel=(rows,weights=[.5,.3,.2],prepared=null)=>{
+  const {ws,pos,overall}=prepared||prepareStats(rows);
   const digitScore=(d,k)=>weights.reduce((sum,w,i)=>sum+w*rate(pos[i][k],d),0);
   const allScore=d=>weights.reduce((sum,w,i)=>sum+w*rate(overall[i],d),0);
+  const pairCache=new Map();
   const pairScore=(a,b)=>{
-   const vals=ws.map(w=>!w.length?0:w.filter(x=>{const ds=digs(x.num);return ds.includes(a)&&ds.includes(b)}).length/w.length);
-   return weights.reduce((sum,w,i)=>sum+w*vals[i],0);
+   const key=a*10+b;
+   if(!pairCache.has(key)){
+    const vals=ws.map(w=>!w.length?0:w.filter(ds=>ds.includes(a)&&ds.includes(b)).length/w.length);
+    pairCache.set(key,weights.reduce((sum,w,i)=>sum+w*vals[i],0));
+   }
+   return pairCache.get(key);
   };
   const singleScore=d=>.55*allScore(d)+.45*([0,1,2].reduce((s,k)=>s+digitScore(d,k),0)/3);
   return {digitScore,singleScore,pairScore};
  };
  const calibrateWeights=rows=>{
-  // 内层滚动验证只使用传入训练集；外层目标期完全留作独立检验。
+  // Evaluate all four choices on identical prepared counts. Same chronological
+  // windows and scoring; no target draw is used in the training sample.
   const candidates=[[.5,.3,.2],[.6,.25,.15],[.4,.35,.25],[.7,.2,.1]];
-  const scores=candidates.map(weights=>{
-   let hits=0,tested=0;
-   for(let i=0;i+10<rows.length&&tested<40;i++){
-    const older=rows.slice(i+1,i+101);
-    if(older.length<10)continue;
-    const pick=rankDigits(makeModel(older,weights))[0].digits[0];
-    if(digs(rows[i].num).includes(pick))hits++;
-    tested++;
-   }
-   return {weights,rate:tested?hits/tested:0,tested};
-  });
+  const scores=candidates.map(weights=>({weights,hits:0,tested:0}));
+  for(let i=0;i+10<rows.length&&scores[0].tested<40;i++){
+    const older=rows.slice(i+1,i+101);if(older.length<10)continue;
+    const prepared=prepareStats(older),actual=digs(rows[i].num);
+    for(const item of scores){
+      const pick=rankDigits(makeModel(older,item.weights,prepared))[0].digits[0];
+      if(actual.includes(pick))item.hits++;item.tested++;
+    }
+  }
+  for(const item of scores)item.rate=item.tested?item.hits/item.tested:0;
   if(scores.every(x=>x.tested<10))return candidates[0];
   scores.sort((a,b)=>b.rate-a.rate||candidates.indexOf(a.weights)-candidates.indexOf(b.weights));
   return scores[0].weights;
@@ -83,16 +92,21 @@
    '<h3>百位 / 十位 / 个位位置参考</h3><div class="smart-pos-grid">'+posHtml+'</div>'+
    '<p class="hint">模型构成：近10/30/100期，当前自动权重 '+activeWeights.map(w=>Math.round(w*100)+'%').join('/')+'；组合评分另加入同期开奖中数字共同出现的历史频次。评分是候选之间的相对排序，不是概率、命中率或投注建议。</p>';
  };
- const runBacktest=()=>{
+ let backtestVersion=0;
+ const runBacktest=async()=>{
   const out=$("smart-dan-backtest-results"),meta=$("smart-dan-backtest-meta");
   if(!out||!meta)return;
+  const version=++backtestVersion,historyKey=syncFreshness.historyKey(data());
   const rows=data().slice(0,300);
   const minTrain=10;
   if(rows.length<=minTrain){meta.textContent="历史样本不足：至少需要11期数据。";out.innerHTML='<p class="hint">积累至少11期真实开奖数据后才能进行逐期回测。</p>';return}
+  out.dataset.historyKey=historyKey;out.innerHTML="";meta.textContent="正在计算… 数据截至 "+rows[0].issue+" 期。";
   const stats={adaptive:{1:0,2:0,3:0},fixed:{1:0,2:0,3:0}};
   const details=[];
   // 外层目标期严格留出；内层校准只接收目标期之前的训练数据。
   for(let i=Math.min(199,rows.length-minTrain-1);i>=0;i--){
+   if(version!==backtestVersion)return;
+   if(details.length%5===0){meta.textContent="正在逐期回测 "+details.length+" 期 · 截至 "+rows[0].issue;await new Promise(resolve=>setTimeout(resolve,0));if(version!==backtestVersion)return}
    const train=rows.slice(i+1,i+101);
    if(train.length<minTrain)continue;
    const target=rows[i],actual=digs(target.num);
@@ -118,7 +132,8 @@
    '<div class="hint">随机基准：'+baselines[size].toFixed(1)+'%</div></div>'
   ).join("");
   const recent=details.slice(-10).reverse().map(x=>'<tr><td>'+x.issue+'</td><td>'+x.actual+'</td><td>'+x.train+'期</td><td>'+x.weights.map(v=>Math.round(v*100)).join("/")+'%</td><td>'+x.picks.adaptive[1][0]+'</td><td>'+x.picks.adaptive[2].join("")+'</td><td>'+x.picks.adaptive[3].join("")+'</td></tr>').join("");
-  out.dataset.historyKey=syncFreshness.historyKey(data());
+  if(version!==backtestVersion)return;
+  out.dataset.historyKey=historyKey;
   meta.textContent="真实历史数据回测 "+details.length+" 期｜数据截至 "+rows[0].issue+"｜嵌套滚动验证，无目标期数据泄漏";
   out.innerHTML='<div class="smart-bt-grid">'+cards+'</div><p class="hint">自动调权与固定权重均在同一批目标期上比较；调权只在每期训练集内部进行。随机基准按独立均匀开奖计算：一码27.1%、二码5.4%、三码0.6%。</p><h3>最近10期逐期核对</h3><div class="smart-bt-table-wrap"><table class="smart-bt-table"><thead><tr><th>期号</th><th>开奖号</th><th>训练样本</th><th>权重(10/30/100)</th><th>一码</th><th>二码</th><th>三码</th></tr></thead><tbody>'+recent+'</tbody></table></div><p class="hint">回测只反映这段历史样本，不是未来命中率保证；如果自动调权未稳定超过固定权重及随机基准，不应把它视为有效提升。</p>';
  };
