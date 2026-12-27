@@ -291,3 +291,10 @@ main[data-current-view="home"] .hero,main[data-current-view="latest"] .hero{disp
 .demo-dan-table th,.demo-dan-table td{padding:6px 3px;border-bottom:1px solid #ffffff22;line-height:1.3}
 .demo-dan-table small{font-size:11px;color:#a9b9cb}
 @media(max-width:380px){.demo-dan-card{padding:6px}.demo-dan-card span{font-size:15px}.demo-dan-card>div{gap:3px}}
+
+/* Classic five-element layout: nothing except two input/output blocks. */
+#wuxing-double-fly .wuxing-input-row:has(#wuxing-game){margin:6px 0}
+#wuxing-double-fly .wuxing-number-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+#wuxing-double-fly .wuxing-output>.hint:last-child{margin:9px 0 0;font-size:12px;line-height:1.6}
+#wuxing-double-fly .wuxing-copy-mini textarea[hidden]{display:none}
+@media(max-width:350px){#wuxing-double-fly .wuxing-number-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
