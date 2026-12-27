@@ -26,6 +26,45 @@ jobs:
           node --check directory.js
           node --check wuxing-double-fly.js
           node --check sw.js
+      - name: Test independent five element relationships
+        run: |
+          node <<'JS'
+          const assert = require('node:assert/strict');
+          const m = require('./wuxing-double-fly.js');
+          const expected = ['土','水','火','木','金','土','水','火','木','金'];
+          assert.deepEqual(Array.from({length:10},(_,i)=>m.element(String(i))), expected);
+          const inverse = {'同五行':'同五行','我生':'生我','生我':'我生','我克':'克我','克我':'我克'};
+          for(let a=0;a<10;a++) {
+            const n=String(a), d=m.digit(n);
+            assert.equal(m.digit(d.partner).partner,n);
+            assert.equal(Object.values(d.buckets).flat().sort().join(''),'0123456789');
+            for(const t of m.types){
+              assert.equal(d.buckets[t].length,2);
+              const codes=m.withAnchor(n,t);
+              assert.equal(new Set(codes).size,codes.length);
+              assert.ok(codes.every(s=>s.length===3&&s.includes(n)));
+            }
+            for(let b=0;b<10;b++){
+              const p=m.number(n+b);
+              assert.equal(m.relation(n,String(b)),inverse[m.relation(String(b),n)]);
+              assert.equal(p.variants.length,4);
+              assert.ok(p.variants.includes(n+b));
+            }
+          }
+          for(let i=0;i<1000;i++){
+            const s=String(i).padStart(3,'0'),r=m.number(s);
+            assert.equal(r.variants.length,8);
+            assert.equal(r.pairs.length,3);
+            assert.ok(r.variants.includes(s));
+            assert.ok(r.variants.every(v=>[...v].every((n,p)=>m.element(n)===m.element(s[p]))));
+            assert.equal(new Set(r.allPairs).size,r.allPairs.length);
+          }
+          assert.deepEqual(m.digit('6').buckets,{'同五行':['1','6'],'我生':['3','8'],'生我':['4','9'],'我克':['2','7'],'克我':['0','5']});
+          assert.deepEqual(m.number('824').pairs.map(p=>p.reason),['木生火','金克木','火克金']);
+          assert.throws(()=>m.number('8a4'));
+          assert.throws(()=>m.digit('10'));
+          console.log('10 digits, 100 ordered pairs, 1000 triples: passed.');
+          JS
       - name: Check Python syntax
         run: |
           python -m py_compile sync.py

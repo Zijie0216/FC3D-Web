@@ -238,3 +238,18 @@ main[data-current-view="home"] .hero,main[data-current-view="latest"] .hero{disp
 .riddle-clue:last-child{padding-bottom:0}
 .riddle-clue b{font-size:13px;color:#ffda85;overflow-wrap:anywhere}
 @media(max-width:370px){.calc-inputs{gap:7px}.calc-number-grid{grid-template-columns:repeat(auto-fill,minmax(42px,1fr))}}
+
+/* Five element independent model: compact, responsive relationship tiles. */
+#wuxing-double-fly .wuxing-input-row{display:flex;flex-wrap:wrap;align-items:end}
+#wuxing-double-fly .wuxing-input-row label{flex:1 1 180px}
+#wuxing-double-fly .wuxing-input-row button{flex:0 1 auto;white-space:normal}
+#wuxing-double-fly select{width:100%;box-sizing:border-box;padding:10px;background:#0b1525;color:var(--text);border:1px solid var(--line);border-radius:9px;font-size:16px}
+#wuxing-double-fly .wuxing-rel-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px;margin:8px 0}
+#wuxing-double-fly .wuxing-rel-card{padding:10px;border:1px solid var(--line);border-radius:9px;background:#0b1525;min-width:0}
+#wuxing-double-fly .wuxing-rel-card h3{margin:0 0 6px;color:#ffd36a}
+#wuxing-double-fly .wuxing-rel-card p{margin:4px 0;font-size:13px;line-height:1.6}
+#wuxing-double-fly .wuxing-rel-card .wuxing-chips span{padding:5px 8px}
+#wuxing-double-fly summary{padding:9px 0;color:#c5d9f4;cursor:pointer}
+#wuxing-double-fly .wuxing-copy{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:10px 0}
+#wuxing-double-fly .wuxing-copy textarea{flex:1 1 180px;width:100%;min-width:0;box-sizing:border-box;min-height:56px;padding:8px;background:#0b1525;color:var(--text);border:1px solid var(--line);border-radius:8px;font-size:16px;resize:vertical}
+@media(max-width:480px){#wuxing-double-fly .wuxing-input-row label{flex-basis:100%}#wuxing-double-fly .wuxing-input-row button{flex:1 1 120px}}
