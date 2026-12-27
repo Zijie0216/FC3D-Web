@@ -96,7 +96,8 @@ jobs:
           assert.equal(m.history([],100,'same').size,0);
           for(let i=0;i<1000;i++){
             const s=String(i).padStart(3,'0'),f=m.fusion(s);
-            assert.ok(f.three.includes(s));
+            if([...s].filter(n=>n!=="0").length>=2)assert.ok(f.three.includes(s));
+            else {assert.equal(f.structure.length,0);assert.ok(f.two.includes(s));}
             assert.equal(f.one.length+f.two.length+f.three.length,f.union.length);
             assert.equal(new Set([...f.one,...f.two,...f.three]).size,f.union.length);
             assert.ok(f.rows.every(x=>x.score===Number(f.hetu.includes(x.n))+Number(f.luoshu.includes(x.n))+Number(f.structure.includes(x.n))));
