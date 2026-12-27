@@ -123,12 +123,12 @@ def parse_lecai_fc3d():
     text = read_public(LECAI_FC3D_URL)
     # The next three columns may be absent; their tokens cannot shift into
     # the winning-result column. In particular, a pending '-' never votes.
-    token = r"(?:[0-9]{3}|[-—]{1,3})"
+    token = r"(?:[0-9](?:\s*[0-9]){2}|[-—]{1,3})"
     pattern = re.compile(
-        r"(20\d{5})\s+(20\d{2}-\d{2}-\d{2})\s+([0-9]{3})\s+"
+        r"(20\d{5})\s+(20\d{2}-\d{2}-\d{2})\s+([0-9](?:\s*[0-9]){2})\s+"
         + token + r"\s+" + token + r"\s+" + token + r"(?=\s|$)"
     )
-    result = {issue: {"issue": issue, "date": date, "num": num}
+    result = {issue: {"issue": issue, "date": date, "num": re.sub(r"\s+", "", num)}
               for issue, date, num in pattern.findall(text)}
     if not result:
         raise ValueError("No Lecai FC3D winning-result history")
