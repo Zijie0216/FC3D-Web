@@ -65,6 +65,37 @@ jobs:
           assert.throws(()=>m.digit('10'));
           console.log('10 digits, 100 ordered pairs, 1000 triples: passed.');
           JS
+      - name: Test dual Hetu and Luoshu model and historical coverage
+        run: |
+          node <<'JS'
+          const assert=require('node:assert/strict');
+          const m=require('./wuxing-double-fly.js').ensemble;
+          assert.deepEqual(Array.from({length:10},(_,i)=>m.element('luoshu',String(i))),['无宫','水','土','木','木','土','金','金','土','火']);
+          assert.equal(m.relation('luoshu','0','1'),'无宫');
+          assert.equal(m.relation('luoshu','6','7'),'同五行');
+          assert.equal(m.relation('hetu','6','7'),'我克');
+          for(const kind of ['same','structure']){
+            for(let i=0;i<1000;i++){
+              const s=String(i).padStart(3,'0'),r=m.analyze(s,kind);
+              for(const k of ['hetu','luoshu','both','union']){
+                assert.ok(r.sets[k].includes(s));
+                assert.equal(new Set(r.sets[k]).size,r.sets[k].length);
+              }
+              assert.ok(r.sets.both.every(x=>r.sets.hetu.includes(x)&&r.sets.luoshu.includes(x)));
+              assert.equal(r.sets.union.length,r.sets.hetu.length+r.sets.luoshu.length-r.sets.both.length);
+              assert.ok(r.sets.luoshu.every(v=>[...v].every((n,p)=>(n==='0')===(s[p]==='0'))));
+            }
+          }
+          assert.deepEqual(m.analyze('824','same').sets.both,['824']);
+          assert.equal(m.analyze('824','same').sets.hetu.length,8);
+          assert.equal(m.analyze('824','same').sets.luoshu.length,18);
+          const rows=[{issue:'2026346',num:'824'},{issue:'2026345',num:'824'},{issue:'2026343',num:'247'}];
+          const r=m.history(rows,100,'same');
+          assert.equal(r.trials,1);assert.equal(r.skipped,1);assert.equal(r.metrics.both.hits,1);assert.equal(r.metrics.both.expected,0.001);
+          assert.equal(r.metrics.hetu.expected,0.008);assert.equal(r.metrics.luoshu.expected,0.018);
+          assert.equal(m.history([],100,'same').size,0);
+          console.log('All 1000 triples × 2 rule types checked; no-palace zero, set arithmetic, and chronological validation OK.');
+          JS
       - name: Check Python syntax
         run: |
           python -m py_compile sync.py
