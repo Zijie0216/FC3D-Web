@@ -25,7 +25,7 @@ class SyncTests(unittest.TestCase):
     def test_fast_lecai_only_winning_column(self):
         sample = ("期号 开奖日期 开奖号 开机号 模拟试机号 关注码 投注总额 "
                   "2026348 2026-12-28 - - 123 456 0 "
-                  "2026347 2026-12-27 333 901 435 603 0 "
+                  "2026347 2026-12-27 3 3 3 9 0 1 4 3 5 6 0 3 0 "
                   "2026346 2026-12-26 824 179 394 824 101,653,332 "
                   "2026345 2026-12-25 012 - - - 111,098,256")
         with patch("sync_simulations.read_public",return_value=sample) as reader:
