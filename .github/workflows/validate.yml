@@ -110,6 +110,34 @@ jobs:
           assert.ok(f.metrics.union.expected>=f.metrics.atLeastTwo.expected);
           console.log('All 1000 triples checked in both base modes and fusion; no-palace zero, disjoint scores, set arithmetic and chronological validation OK.');
           JS
+      - name: Test next-draw independent five-element transition model
+        run: |
+          node <<'JS'
+          const assert=require('node:assert/strict');
+          const m=require('./wuxing-double-fly.js').next;
+          const rows=Array.from({length:160},(_,i)=>({issue:String(2026001+i),num:String((i*137+29)%1000).padStart(3,'0')}));
+          const p=m.predict(rows,100);
+          assert.equal(p.last.issue,'2026160');
+          assert.equal(p.transitions,100);
+          assert.equal(p.top.length,10);
+          assert.equal(new Set(p.top).size,10);
+          assert.ok(p.top.every(x=>/^\d{3}$/.test(x)));
+          assert.ok(!p.top.includes(p.last.num),'exclude previous draw by display convention');
+          assert.deepEqual(m.predict([...rows].reverse(),100).top,p.top);
+          assert.ok(p.per.every(x=>Math.abs(x.score.reduce((a,b)=>a+b,0)-1)<1e-9));
+          assert.ok(m.predict(rows.slice(0,10)).error);
+          const bt=m.backtest(rows,100,50);
+          assert.equal(bt.trials,50);
+          assert.equal(bt.expected,0.5);
+          let hits=0;
+          for(let i=rows.length-1;i>=rows.length-50;i--){
+            const prior=m.predict(rows.slice(0,i),100);
+            assert.ok(!prior.error);
+            if(prior.top.includes(rows[i].num))hits++;
+          }
+          assert.equal(bt.hits,hits,'rolling evaluation uses strictly earlier records');
+          console.log('Independent forward transition model and chronological no-leakage backtest passed.');
+          JS
       - name: Check Python syntax
         run: |
           python -m py_compile sync.py
