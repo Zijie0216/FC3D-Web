@@ -14,6 +14,8 @@ import math
 MIRROR_URL = "https://raw.githubusercontent.com/terry2010/china-lottery-caipiao-data/main/data/sd.json"
 CHECK_URL = "https://www.19981.com/tools/lottery/fc3d/history"
 EASTMONEY_URL = "https://caipiao.eastmoney.com/Result/Category/fc3d?id=2014171&type=fc3d"
+YDNIU_FC3D_URL = "https://www.ydniu.com/open/sd-100.html"
+LECAI_FC3D_URL = "https://www.17500.cn/kj/list-3d.html"
 CWL_HOME_URL = "https://www.cwl.gov.cn/ygkj/wqkjgg/fc3d/"
 CWL_API_URL = "https://www.cwl.gov.cn/cwl_admin/front/cwlkj/search/kjxx/findDrawNotice?name=3d&issueCount=&issueStart=&issueEnd=&dayStart=&dayEnd=&pageNo=1&pageSize=100&week=&systemType=PC"
 CWL_ARTICLE_URL = CWL_HOME_URL
@@ -105,6 +107,51 @@ def parse_yiqicai():
         raise RuntimeError("Yiqicai page exposed no three-digit official result.")
     issue, date = latest.groups()
     return {issue: {"issue": issue, "date": date, "num": numbers[0]}}
+
+
+def parse_ydniu_fc3d():
+    """Same public history reader as PL3; only the winning-result column."""
+    from sync_simulations import read_public
+    from sync_pl3 import parse_ydniu_draws
+    rows = parse_ydniu_draws(read_public(YDNIU_FC3D_URL))
+    return {row["issue"]: row for row in rows}
+
+
+def parse_lecai_fc3d():
+    """Public FC3D results table: issue, date, winning digits, startup, trial, watch."""
+    from sync_simulations import read_public
+    text = read_public(LECAI_FC3D_URL)
+    # The next three columns may be absent; their tokens cannot shift into
+    # the winning-result column. In particular, a pending '-' never votes.
+    token = r"(?:[0-9]{3}|[-—]{1,3})"
+    pattern = re.compile(
+        r"(20\d{5})\s+(20\d{2}-\d{2}-\d{2})\s+([0-9]{3})\s+"
+        + token + r"\s+" + token + r"\s+" + token + r"(?=\s|$)"
+    )
+    result = {issue: {"issue": issue, "date": date, "num": num}
+              for issue, date, num in pattern.findall(text)}
+    if not result:
+        raise ValueError("No Lecai FC3D winning-result history")
+    return result
+
+
+def verified_recent(ordered, source_results, prior, saved):
+    """Keep the five-draw integrity gate, reusing only already-verified unchanged rows.
+    A new draw must have two independent live votes, not a cached vote.
+    """
+    previous = {r.get("issue"): r.get("sources", []) for r in saved.get("verifiedLatest", [])
+                if isinstance(r, dict)}
+    verified = []
+    for row in ordered[:5]:
+        issue = row["issue"]
+        names = sorted(name for name, records in source_results.items() if records.get(issue) == row)
+        if len(names) >= 2:
+            verified.append({"issue": issue, "sources": names})
+        elif prior.get(issue) == row and len(set(previous.get(issue, []))) >= 2:
+            # A previously confirmed draw stays trusted during source lag,
+            # but never accepts a correction or a new issue without fresh consensus.
+            verified.append({"issue": issue, "sources": previous[issue]})
+    return verified
 
 
 def parse_8200():
@@ -370,8 +417,8 @@ def synchronize():
     extra_pool=ThreadPoolExecutor(max_workers=2)
     extra_trials=extra_pool.submit(refresh_simulation,now)
     extra_pl3=extra_pool.submit(refresh_pl3,now)
-    readers={"primary":parse_primary,"archive":parse_archive,"eastmoney":parse_eastmoney,"yiqicai":parse_yiqicai,"8200":parse_8200,"9011":parse_9011,"zhcw":parse_zhcw,"cwl_official":parse_cwl_official,"shanghai_official":parse_shanghai}
-    source_labels={"primary":"terry2010公开历史镜像","archive":"19981独立档案","eastmoney":"东方财富网","yiqicai":"一起彩","8200":"8200历史档案","9011":"9011历史档案","zhcw":"中彩网接口","cwl_official":"中国福彩网官方接口","shanghai_official":"上海福彩官方历史公告"}
+    readers={"primary":parse_primary,"archive":parse_archive,"eastmoney":parse_eastmoney,"yiqicai":parse_yiqicai,"8200":parse_8200,"9011":parse_9011,"zhcw":parse_zhcw,"cwl_official":parse_cwl_official,"shanghai_official":parse_shanghai,"ydniu_fc3d":parse_ydniu_fc3d,"lecai_fc3d":parse_lecai_fc3d}
+    source_labels={"primary":"terry2010公开历史镜像","archive":"19981独立档案","eastmoney":"东方财富网","yiqicai":"一起彩","8200":"8200历史档案","9011":"9011历史档案","zhcw":"中彩网接口","cwl_official":"中国福彩网官方接口","shanghai_official":"上海福彩官方历史公告","ydniu_fc3d":"一定牛正式开奖历史","lecai_fc3d":"乐彩网公开历史"}
     source_results={}; diagnostics={}
     with ThreadPoolExecutor(max_workers=len(readers)) as pool:
         futures={pool.submit(fn):name for name,fn in readers.items()}
@@ -423,10 +470,7 @@ def synchronize():
         ordered=latest_contiguous(sorted(prior.values(),key=lambda r:r["issue"],reverse=True))
         state="sources_unavailable"
     if not ordered or len(ordered)<100:raise RuntimeError("No contiguous verified 100-draw history")
-    verified=[]
-    for row in ordered[:5]:
-        names=[name for name,records in source_results.items() if records.get(row["issue"])==row]
-        if len(names)>=2:verified.append({"issue":row["issue"],"sources":names})
+    verified=verified_recent(ordered,source_results,prior,saved)
     if len(verified)<5:
         if not prior: raise RuntimeError("Recent five records are not independently verified")
         # Do not promote uncertain recent issues; keep original persisted history if available.
@@ -441,7 +485,7 @@ def synchronize():
         elif now.time()>=datetime.strptime("21:30","%H:%M").time() and latest["date"]<now.date().isoformat():state="waiting_for_today_draw"
     names=[source_labels[k] for k in sorted(source_results)]
     status={"checkedAt":now.isoformat(timespec="seconds"),"nextCheckAt":next_check.isoformat(timespec="seconds"),"latestIssue":latest["issue"],"latestConfirmedIssue":latest["issue"],"pendingIssue":max((p["issue"] for p in pending_newer),default=None),"pendingDraws":pending_newer,"status":state,"latestDrawDate":latest["date"],"latestNumber":latest["num"],"count":len(ordered),"verifiedLatestCount":len(verified),"schedule":"北京时间17:00模拟试机号与关注码同步；21:25后福彩3D及排列三正式开奖核验，目标21:40前刷新；后台每5分钟检查，网页每分钟读取，实际发布可能延迟。","sources":names,"officialSourceStatus":"ok" if "cwl_official" in source_results else "unavailable","officialRecordsCount":len(source_results.get("cwl_official",{})),"shanghaiSourceStatus":"ok" if "shanghai_official" in source_results else "unavailable","sourceDiagnostics":diagnostics,"officialArticleUrl":CWL_ARTICLE_URL,"officialApiUrl":CWL_API_URL}
-    payload={**saved,"source":"多源历史数据（"+"、".join(names)+"）","officialSourceStatus":status["officialSourceStatus"],"officialRecordsCount":status["officialRecordsCount"],"shanghaiSourceStatus":status["shanghaiSourceStatus"],"sourceDiagnostics":diagnostics,"officialArticleUrl":CWL_ARTICLE_URL,"verification":"最新5期至少两个来源交叉核验；较早期可能为单源历史或既有已保存数据","verifiedLatest":verified,"pendingDraws":pending_newer,"count":len(ordered),"draws":ordered}
+    payload={**saved,"source":"多源历史数据（"+"、".join(names)+"）","officialSourceStatus":status["officialSourceStatus"],"officialRecordsCount":status["officialRecordsCount"],"shanghaiSourceStatus":status["shanghaiSourceStatus"],"sourceDiagnostics":diagnostics,"officialArticleUrl":CWL_ARTICLE_URL,"verification":"新增期至少两个实时来源一致；最近5期均保留双源核验记录（含未改变的既有已核验记录）；较早期可能为单源历史","verifiedLatest":verified,"pendingDraws":pending_newer,"count":len(ordered),"draws":ordered}
     # Generation timestamp should reflect actual history changes, not each successful poll.
     if saved.get("draws")!=ordered or not saved.get("updatedAt"):
         payload["updatedAt"]=now.isoformat(timespec="seconds")
