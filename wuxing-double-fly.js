@@ -73,6 +73,56 @@ function createWuxingEnsemble(hetu){
   }
   return {groups,types,digit,element,relation,reason,pairComparison,candidates,analyze,history,fusion};
 }
+function createNextWuxingModel(m){
+ const digits="0123456789".split("");
+ function prepare(rows){
+  const by=new Map();for(const r of Array.isArray(rows)?rows:[]){const issue=String(r.issue??""),num=String(r.num??"");if(/^\d{7,8}$/.test(issue)&&/^\d{3}$/.test(num)&&!by.has(issue))by.set(issue,{issue,num})}return [...by.values()].sort((a,b)=>b.issue.localeCompare(a.issue))
+ }
+ function consecutive(old,now){return old.issue.slice(0,4)===now.issue.slice(0,4)&&Number(now.issue)===Number(old.issue)+1}
+ const signature=(a,b)=>m.relation("hetu",a,b)+"|"+m.relation("luoshu",a,b);
+ // Group distributions shrink to the uniform 0-9 baseline. Fixed smoothing,
+ // equal weights; parameters are not optimized against the evaluation data.
+ const groupSizes=Object.fromEntries(["hetu","luoshu"].map(k=>[k,Object.fromEntries(Object.entries(m.groups[k]).map(([e,x])=>[e,x.length]))]));
+ const count=(map,key,n=1)=>map.set(key,(map.get(key)||0)+n);
+ function fit(prepared,window){
+  const rows=prepared.slice(0,window+1),pos=Array.from({length:3},()=>({hetu:new Map(),luoshu:new Map(),observed:new Map(),exposure:new Map()}));let transitions=0;
+  for(let i=0;i<rows.length-1;i++){
+    const old=rows[i+1],now=rows[i];if(!consecutive(old,now))continue;transitions++;
+    for(let p=0;p<3;p++){const a=old.num[p],b=now.num[p],x=pos[p];
+      for(const k of ["hetu","luoshu"]){const g=m.element(k,a),h=m.element(k,b);count(x[k],g+"|"+h);count(x[k],g+"|total")}
+      count(x.observed,signature(a,b));for(const d of digits)count(x.exposure,signature(a,d),0.1)
+    }
+  }return {pos,transitions,rows};
+ }
+ function estimate(x,a){
+   const by={hetu:[],luoshu:[],relation:[]};
+   for(const k of ["hetu","luoshu"]){
+     const g=m.element(k,a),total=x[k].get(g+"|total")||0;
+     for(const d of digits){const h=m.element(k,d),size=groupSizes[k][h];const obs=x[k].get(g+"|"+h)||0;
+       by[k].push((obs+20*size/10)/(total+20)/size)
+     }
+   }
+   // C: observed vs expected cross-model direction categories, smoothed.
+   const ratio=digits.map(d=>{const s=signature(a,d);return ((x.observed.get(s)||0)+8)/((x.exposure.get(s)||0)+8)});
+   const denominator=ratio.reduce((a,b)=>a+b,0);by.relation=ratio.map(v=>v/denominator);
+   return {by,score:digits.map((d,i)=>(by.hetu[i]+by.luoshu[i]+by.relation[i])/3)}
+ }
+ function predictPrepared(rows,window=300){
+  if(!rows.length)return {error:"尚未取得历史开奖数据"};
+  const f=fit(rows,window),last=rows[0];if(f.transitions<30)return {error:"至少需要30组连续开奖变化，当前仅有 "+f.transitions+" 组。",transitions:f.transitions,last};
+  const per=f.pos.map((x,p)=>estimate(x,last.num[p]));
+  const ranked=[];for(let i=0;i<1000;i++){const code=String(i).padStart(3,"0");if(code===last.num)continue;const [a,b,c]=[...code].map(Number),score=per[0].score[a]*per[1].score[b]*per[2].score[c];ranked.push({code,score})}
+  ranked.sort((a,b)=>b.score-a.score||a.code.localeCompare(b.code));
+  return {last,transitions:f.transitions,first:f.rows.at(-1).issue,periods:f.rows.length,top:ranked.slice(0,10).map(x=>x.code),per};
+ }
+ function predict(rows,window=300){return predictPrepared(prepare(rows),window)}
+ function backtest(rows,window=300,max=100){
+  const all=prepare(rows);let trials=0,hits=0,skipped=0;
+  for(let i=0;i<all.length-1&&trials<max;i++){const target=all[i],old=all[i+1];if(!consecutive(old,target)){skipped++;continue}const p=predictPrepared(all.slice(i+1),window);if(p.error)break;trials++;if(p.top.includes(target.num))hits++}
+  return {trials,hits,expected:trials*10/1000,skipped}
+ }
+ return {prepare,predict,backtest};
+}
 function ensembleUI(m){
  const $=id=>document.getElementById(id);
  const status=x=>{$("wuxing-status").textContent=x};
@@ -105,8 +155,31 @@ function ensembleUI(m){
    const s=$("wuxing-last").value.trim();if(!/^\d{1,3}$/.test(s)){$("wuxing-triple-result").innerHTML='<p class="hint">请输入1–3位数字，前导0保留。</p>';status("输入格式不正确。");return}
    $("wuxing-triple-result").innerHTML=s.length===1?renderDigit(s):renderNumber(s);status("已完成 "+s+" 的"+(mode()==="cross"?"两模型交叉":"独立")+"计算。");
  }
+ 
+ const nextModel=createNextWuxingModel(m);
+ let nextKey="",lastNextResult=null;
+ function nextRows(game){const current=getRows(game);const archive=game==="pl3"&&typeof demoPl3Archive!=="undefined"&&Array.isArray(demoPl3Archive)?demoPl3Archive:[];return [...current,...archive]}
+ function runNext(force=false){
+   const game=$("wuxing-next-game").value,windowSize=Number($("wuxing-next-window").value),rows=nextRows(game),latest=rows[0];
+   const key=game+":"+windowSize+":"+String(latest?.issue)+":"+String(latest?.num)+":"+rows.length;
+   if(!force&&nextKey===key)return;nextKey=key;
+   const out=$("wuxing-next-result"),p=nextModel.predict(rows,windowSize);
+   if(p.error){out.innerHTML='<p class="hint">'+p.error+'</p>';lastNextResult=null;return}
+   const bt=nextModel.backtest(rows,windowSize,100),label=game==="fc3d"?"福彩3D":"排列三";
+   lastNextResult=p;
+   const baseline=bt.trials?bt.expected.toFixed(2):"—",actual=bt.trials?(bt.hits/bt.trials*100).toFixed(2)+"%":"—";
+   const source=game==="fc3d"?"APP已同步福彩正式开奖号":"APP已同步体彩正式开奖号＋既有补充历史档案（较早期单一来源）";
+   out.innerHTML='<div class="wuxing-model-tag">'+label+' · 下一期开奖前演示</div><p><b>上期起点：</b>'+p.last.issue+'期 '+p.last.num+'（仅作为输入，不列入下期演示）</p><p class="hint">训练 '+p.periods+' 期 / '+p.transitions+' 次连续变化，'+p.first+'—'+p.last.issue+'。'+source+'。</p><h3>下期10组独立直选演示</h3>'+chips(p.top)+'<div class="wuxing-copy"><textarea id="wuxing-copy-next" readonly aria-label="下期十组直选号码">'+p.top.join(" ")+'</textarea><button class="ghost" type="button" data-wuxing-copy="wuxing-copy-next">复制10组</button></div><div class="wuxing-rel-card"><h3>滚动历史验证</h3><p>实际覆盖 '+bt.hits+' / '+bt.trials+'（'+actual+'）</p><p>均匀随机基准：'+baseline+' 次（1%）</p><p class="hint">'+(bt.trials?"每次都仅使用此前历史训练，固定等权融合与平滑参数；未证明模型具备未来命中优势。":"连续历史不足以做独立逐期验证。")+'</p></div>';
+ }
+ $("wuxing-run-next").addEventListener("click",()=>{runNext(true);status("已完成下一期独立演示。")});
+ for(const id of ["wuxing-next-game","wuxing-next-window"])$(id).addEventListener("change",()=>runNext(true));
+ function refreshNext(){if(location.hash==="#wuxing"&&getRows($("wuxing-next-game").value).length)runNext(false)}
+ window.addEventListener("hashchange",refreshNext);
+ setInterval(refreshNext,60000);
+ Promise.resolve().then(refreshNext);
+
  function getRows(game){return game==="fc3d"?(typeof draws!=="undefined"&&Array.isArray(draws)?draws:[]):(typeof publishedPl3!=="undefined"?publishedPl3?.draws||[]:[])}
- function latest(game){const row=getRows(game)[0];if(!row||!/^\d{3}$/.test(String(row.num))){status("该彩种开奖数据暂未读取，请手动输入。");return}$("wuxing-last").value=String(row.num);run();status("已导入 "+(game==="fc3d"?"福彩3D":"排列三")+" "+row.issue+"期正式开奖号 "+row.num+"。")}
+ function latest(game){const row=getRows(game)[0];if(!row||!/^\d{3}$/.test(String(row.num))){status("该彩种开奖数据暂未读取，请手动输入。");return}$("wuxing-last").value=String(row.num);run();$("wuxing-next-game").value=game;runNext(true);status("已导入 "+(game==="fc3d"?"福彩3D":"排列三")+" "+row.issue+"期正式开奖号 "+row.num+"。")}
  function history(){
    const game=$("wuxing-history-game").value,limit=Number($("wuxing-history-limit").value);
    const primary=getRows(game),archive=game==="pl3"&&typeof demoPl3Archive!=="undefined"&&Array.isArray(demoPl3Archive)?demoPl3Archive:[];
@@ -135,5 +208,5 @@ function ensembleUI(m){
 }
 const wuxingModelV2=createWuxingModel();
 const wuxingEnsembleV3=createWuxingEnsemble(wuxingModelV2);
-if(typeof module!=='undefined'&&module.exports) module.exports={...wuxingModelV2,ensemble:wuxingEnsembleV3};
+if(typeof module!=='undefined'&&module.exports) module.exports={...wuxingModelV2,ensemble:wuxingEnsembleV3,next:createNextWuxingModel(wuxingEnsembleV3)};
 if(typeof document!=='undefined'&&document.getElementById('wuxing-double-fly')) ensembleUI(wuxingEnsembleV3);
