@@ -1,4 +1,4 @@
-/* 独立河图五行关系模型 V2；0代表河图10的个位，关系与组合仅为数学分类，不预测开奖。 */
+/* 河图×洛书五行双飞 V3：独立分类、交集与历史检验；不预测开奖。 */
 function createWuxingModel(){
   const groups={水:["1","6"],木:["3","8"],火:["2","7"],土:["0","5"],金:["4","9"]};
   const order=["水","木","火","土","金"];
@@ -15,55 +15,112 @@ function createWuxingModel(){
   function withAnchor(n,kind){const d=digit(n);if(!types.includes(kind))throw Error("未知关系");const pool=d.buckets[kind];let out=new Set();for(let a of pool)for(let b of pool){out.add(n+a+b);out.add(a+n+b);out.add(a+b+n)}return [...out].sort()}
   return {groups,order,types,element,relation,explanation,digit,number,sameElementVariants,withAnchor};
 }
-function wuxingUI(m){
-  const $=id=>document.getElementById(id);
-  const status=msg=>{$("wuxing-status").textContent=msg};
-  const chips=values=>'<div class="wuxing-chips">'+values.map(x=>'<span>'+x+'</span>').join("")+'</div>';
-  const labels={"同五行":"同五行","我生":"我生 →","生我":"生我 ←","我克":"我克 →","克我":"克我 ←"};
-  const list=values=>values.join("、");
-  function copyBox(values,id){return '<div class="wuxing-copy"><textarea id="'+id+'" readonly aria-label="可复制号码">'+values.join(" ")+'</textarea><button class="ghost" type="button" data-wuxing-copy="'+id+'">复制全部</button></div>'}
-  function brief(d){return d.n+" · "+d.e+"（对码 "+d.partner+"）"}
-  function digitCard(d,heading){
-    return '<div class="wuxing-rel-card"><h3>'+heading+'</h3><p>'+brief(d)+'</p>'+m.types.map(t=>'<p>'+labels[t]+'：'+list(d.buckets[t])+'</p>').join("")+'</div>';
+function createWuxingEnsemble(hetu){
+  const order=["水","木","火","土","金"],types=["同五行","我生","生我","我克","克我","无宫"],controls={水:"火",木:"土",火:"金",土:"水",金:"木"};
+  const digits="0123456789".split("");
+  const luo={水:["1"],木:["3","4"],火:["9"],土:["2","5","8"],金:["6","7"],无宫:["0"]};
+  const groups={hetu:{...hetu.groups},luoshu:luo};
+  function check(n){if(typeof n!=="string"||!/^\d$/.test(n))throw Error("无效数字")}
+  function element(model,n){check(n);let e=Object.keys(groups[model]||{}).find(k=>groups[model][k].includes(n));if(!e)throw Error("无效模型");return e}
+  const next=e=>order[(order.indexOf(e)+1)%5];
+  function relation(model,a,b){
+    const x=element(model,a),y=element(model,b);
+    if(x==="无宫"||y==="无宫")return "无宫";
+    return x===y?"同五行":next(x)===y?"我生":next(y)===x?"生我":controls[x]===y?"我克":"克我";
   }
-  $("wuxing-all-digits").innerHTML='<div class="wuxing-rel-grid">'+Array.from({length:10},(_,i)=>digitCard(m.digit(String(i)),String(i)+" 的对应码")).join("")+'</div>';
-  function runTriple(){
-    const value=$("wuxing-last").value.trim(),out=$("wuxing-triple-result");
-    if(!/^\d{2,3}$/.test(value)){out.innerHTML='<p class="hint">请输入2或3位数字（保留前导0）。</p>';status("请输入2或3位数字。");return}
-    const x=m.number(value);
-    out.innerHTML='<div class="wuxing-model-tag">河图规则 · '+value+'</div><h3>逐位对应关系</h3><div class="wuxing-rel-grid">'+x.ds.map((d,i)=>digitCard(d,x.pos[i])).join("")+'</div><h3>双飞拆分与生克</h3><div class="wuxing-rel-grid">'+x.pairs.map(p=>'<div class="wuxing-rel-card"><h3>'+p.pair+' · '+p.positions+'</h3><p>'+labels[p.relation]+'（'+p.reason+'）</p><p>同元素换码（保留位置）</p>'+chips(p.variants)+'</div>').join("")+'</div><h3>全部双飞换码（去重 '+x.allPairs.length+' 组）</h3>'+chips(x.allPairs)+copyBox(x.allPairs,"wuxing-copy-pairs")+'<h3>'+value.length+'位同五行换码（'+x.variants.length+'组）</h3><p class="hint">每个位置独立从原数字所属五行的两个码中取值，不调换位置。</p>'+chips(x.variants)+copyBox(x.variants,"wuxing-copy-variants");
-    status("已完成 "+value+" 的全部关系计算；没有按概率排名。");
+  function reason(model,a,b){const x=element(model,a),y=element(model,b),r=relation(model,a,b);return r==="无宫"?"洛书中0没有九宫方位":r==="同五行"?x+"与"+y+"同类":r==="我生"?x+"生"+y:r==="生我"?y+"生"+x:r==="我克"?x+"克"+y:y+"克"+x}
+  function digit(model,n){const buckets=Object.fromEntries(types.map(t=>[t,[]]));digits.forEach(b=>buckets[relation(model,n,b)].push(b));return {element:element(model,n),buckets}}
+  function pairComparison(a,b){const h=relation("hetu",a,b),l=relation("luoshu",a,b);return {pair:a+b,hetu:h,luoshu:l,agreement:l==="无宫"?"不可比较":h===l?"一致":"不同",hetuReason:reason("hetu",a,b),luoshuReason:reason("luoshu",a,b)}}
+  function relations(s){let out=[];for(let i=0;i<s.length;i++)for(let j=i+1;j<s.length;j++)out.push([i,j]);return out}
+  function validate(s){if(typeof s!=="string"||!/^\d{1,3}$/.test(s))throw Error("请输入1–3位号码")}
+  function signature(model,s){return (model==="luoshu"?[...s].map(n=>n==="0"?"1":"0").join(""):"")+"|"+relations(s).map(([i,j])=>relation(model,s[i],s[j])).join("|")}
+  const indexes={};
+  function candidates(model,s,kind){
+    validate(s);if(!groups[model])throw Error("无效模型");
+    if(kind!=="structure"||s.length===1)return [...s].reduce((arr,n)=>arr.flatMap(x=>groups[model][element(model,n)].map(d=>x+d)),[""]).sort();
+    const key=model+":"+s.length;
+    if(!indexes[key]){let map=new Map();for(let i=0;i<10**s.length;i++){const v=String(i).padStart(s.length,"0"),sig=signature(model,v);if(!map.has(sig))map.set(sig,[]);map.get(sig).push(v)}indexes[key]=map}
+    return indexes[key].get(signature(model,s)).slice();
   }
-  function runDan(){
-    const n=$("wuxing-dan").value.trim(),out=$("wuxing-dan-result");
-    if(!/^\d$/.test(n)){out.innerHTML='<p class="hint">请输入一个0–9的数字。</p>';$("wuxing-anchor-result").innerHTML='<p class="hint">请先输入有效数字。</p>';status("请输入一个0–9的数字。");return}
-    const d=m.digit(n);
-    out.innerHTML='<div class="wuxing-model-tag">'+brief(d)+'</div><p class="hint">以输入码为第一位，列出其与0–9的全部双飞关系；同五行包含原码。箭头表示五行关系方向。</p><div class="wuxing-rel-grid">'+m.types.map(t=>'<div class="wuxing-rel-card"><h3>'+labels[t]+'</h3><p>对应数字 '+list(d.buckets[t])+'</p>'+chips(d.buckets[t].map(x=>n+x))+'<p>'+m.explanation(n,d.buckets[t][0])+'</p></div>').join("")+'</div>';
-    $("wuxing-anchor-result").innerHTML='<p class="hint">选择上方关系，再点击“列出三位组合”。</p>';
-    status("已完成数字 "+n+" 的五类对应关系。");
+  function combine(h,l){const ls=new Set(l),hs=new Set(h);return {hetu:h,luoshu:l,both:h.filter(x=>ls.has(x)),union:[...new Set([...h,...l])].sort(),onlyHetu:h.filter(x=>!ls.has(x)),onlyLuoshu:l.filter(x=>!hs.has(x))}}
+  function analyze(s,kind="same"){
+    validate(s);
+    const comparisons=relations(s).map(([i,j])=>({...pairComparison(s[i],s[j]),i,j,sets:combine(candidates("hetu",s[i]+s[j],kind),candidates("luoshu",s[i]+s[j],kind))}));
+    const pairSets=combine(...["hetu","luoshu"].map(k=>[...new Set(comparisons.flatMap(x=>x.sets[k]))].sort()));
+    return {s,kind,positions:[...s].map(n=>({n,hetu:digit("hetu",n),luoshu:digit("luoshu",n)})),comparisons,pairSets,sets:combine(candidates("hetu",s,kind),candidates("luoshu",s,kind))}
   }
-  function runAnchor(){
-    const n=$("wuxing-dan").value.trim(),t=$("wuxing-anchor-relation").value,out=$("wuxing-anchor-result");if(!/^\d$/.test(n)){out.innerHTML='<p class="hint">请先输入0–9的一个数字。</p>';status("请先输入0–9的一个数字。");return}
-    const d=m.digit(n),codes=m.withAnchor(n,t);out.innerHTML='<h3>'+n+' · '+labels[t]+' · '+codes.length+'组</h3><p class="hint">固定数字 '+n+'，另两位取 '+list(d.buckets[t])+'，允许重复、穷举位置、去重排序。</p>'+chips(codes)+copyBox(codes,"wuxing-copy-anchor");status("已穷举三位组合；这些仅是规则结果。");
+  function adjacent(old,now){const a=String(old.issue),b=String(now.issue);return a.slice(0,4)===b.slice(0,4)&&Number(b)===Number(a)+1}
+  function history(rows,limit=100,kind="same"){
+    const by=new Map();for(const r of Array.isArray(rows)?rows:[]){const issue=String(r.issue??""),num=String(r.num??"");if(/^\d{7,8}$/.test(issue)&&/^\d{3}$/.test(num)&&!by.has(issue))by.set(issue,{issue,num})}
+    const data=[...by.values()].sort((a,b)=>b.issue.localeCompare(a.issue)).slice(0,limit);
+    const frequencies={hetu:Object.fromEntries(types.map(k=>[k,0])),luoshu:Object.fromEntries(types.map(k=>[k,0]))};let compared=0,agree=0;
+    for(const row of data)for(const [i,j] of relations(row.num)){const p=pairComparison(row.num[i],row.num[j]);frequencies.hetu[p.hetu]++;frequencies.luoshu[p.luoshu]++;if(p.agreement!=="不可比较"){compared++;if(p.agreement==="一致")agree++}}
+    const metrics=Object.fromEntries(["hetu","luoshu","both","union"].map(k=>[k,{hits:0,expected:0,totalCodes:0}]));let trials=0;
+    for(let i=data.length-1;i>0;i--){const old=data[i],now=data[i-1];if(!adjacent(old,now))continue;const sets=combine(candidates("hetu",old.num,kind),candidates("luoshu",old.num,kind));trials++;for(const key of Object.keys(metrics)){const bag=sets[key],m=metrics[key];m.hits+=Number(bag.includes(now.num));m.expected+=bag.length/1000;m.totalCodes+=bag.length}}
+    return {size:data.length,first:data.at(-1)?.issue,last:data[0]?.issue,trials,skipped:Math.max(0,data.length-1-trials),frequencies,compared,agree,metrics};
   }
-  function latest(game){
-    const row=game==="fc3d"?(typeof draws!=="undefined"&&Array.isArray(draws)?draws[0]:null):(typeof publishedPl3!=="undefined"?publishedPl3?.draws?.[0]:null);
-    if(!row||!/^\d{3}$/.test(String(row.num))){status("尚未读取到该彩种最新开奖；可直接手动输入。");return}
-    $("wuxing-last").value=String(row.num);runTriple();status("已计算 "+(game==="fc3d"?"福彩3D":"排列三")+" "+String(row.issue)+"期正式开奖号 "+String(row.num)+" 的五行关系。");
-  }
-  $("wuxing-use-latest").addEventListener("click",()=>latest("fc3d"));
-  $("wuxing-use-pl3").addEventListener("click",()=>latest("pl3"));
-  $("wuxing-run-triple").addEventListener("click",runTriple);
-  $("wuxing-run-dan").addEventListener("click",runDan);
-  $("wuxing-run-anchor").addEventListener("click",runAnchor);
-  $("wuxing-last").addEventListener("input",()=>{$("wuxing-triple-result").innerHTML='<p class="hint">输入已改变，请重新计算。</p>';status("等待计算。")});
-  $("wuxing-dan").addEventListener("input",()=>{$("wuxing-dan-result").innerHTML='<p class="hint">输入已改变，请重新计算。</p>';$("wuxing-anchor-result").innerHTML='<p class="hint">等待计算三位组合。</p>';status("等待计算。")});
-  $("wuxing-anchor-relation").addEventListener("change",()=>{$("wuxing-anchor-result").innerHTML='<p class="hint">关系已改变，请重新计算。</p>'});
-  $("wuxing-double-fly").addEventListener("click",async event=>{
-    const button=event.target.closest("button[data-wuxing-copy]");if(!button)return;const field=$(button.dataset.wuxingCopy);if(!field)return;
-    try{if(!navigator.clipboard)throw Error();await navigator.clipboard.writeText(field.value);status("已复制全部号码。")}catch(e){field.focus();field.select();status("已选中全部号码，请长按复制。")}
-  });
+  return {groups,types,digit,element,relation,reason,pairComparison,candidates,analyze,history};
+}
+function ensembleUI(m){
+ const $=id=>document.getElementById(id);
+ const status=x=>{$("wuxing-status").textContent=x};
+ const names={hetu:"河图",luoshu:"洛书",both:"共同交集",union:"合并并集",onlyHetu:"仅河图",onlyLuoshu:"仅洛书"};
+ const kinds={same:"同元素逐位换码",structure:"五行生克结构匹配"};
+ const labels={"同五行":"同五行","我生":"我生 →","生我":"生我 ←","我克":"我克 →","克我":"克我 ←","无宫":"无宫（不可判断）"};
+ const mode=()=>$("wuxing-model-mode").value;
+ const kind=()=>$("wuxing-calc-mode").value;
+ const chips=a=>'<div class="wuxing-chips">'+a.map(x=>'<span>'+x+'</span>').join("")+'</div>';
+ const list=a=>a.length?a.join("、"):"—";
+ const scope=()=>mode()==="cross"?["hetu","luoshu"]: [mode()];
+ const box=(a,id,title,open=false)=>'<details class="wuxing-model-box" '+(open?"open":"")+'><summary>'+title+' · <span class="wuxing-result-count">'+a.length+'组</span></summary>'+(a.length?chips(a.slice(0,24))+(a.length>24?'<p class="hint">上方预览前24组，下面可复制全部 '+a.length+' 组。</p>':'')+'<div class="wuxing-copy"><textarea readonly id="'+id+'" aria-label="'+title+'完整号码">'+a.join(" ")+'</textarea><button class="ghost" data-wuxing-copy="'+id+'" type="button">复制全部</button></div>':'<p class="hint">无符合该关系的组合。</p>')+'</details>';
+ function allSets(sets,prefix,showMain=true){let current=mode();if(current!=="cross")return box(sets[current],prefix+current,names[current],showMain);return ["both","hetu","luoshu","union","onlyHetu","onlyLuoshu"].map(k=>box(sets[k],prefix+k,names[k],showMain&&k==="both")).join("")}
+ function compareSet(h,l){const ls=new Set(l),hs=new Set(h);return {hetu:h,luoshu:l,both:h.filter(x=>ls.has(x)),union:[...new Set([...h,...l])].sort(),onlyHetu:h.filter(x=>!ls.has(x)),onlyLuoshu:l.filter(x=>!hs.has(x))}}
+ function anchorNumbers(n,key,rel){let result=new Set(),pool=m.digit(key,n).buckets[rel];for(const a of pool)for(const b of pool){result.add(n+a+b);result.add(a+n+b);result.add(a+b+n)}return [...result].sort()}
+ $("wuxing-combined-map").innerHTML=Array.from({length:10},(_,i)=>{let n=String(i);return '<div class="wuxing-rel-card"><h3>数字 '+n+'</h3><p>河图：'+m.element("hetu",n)+'</p><p>洛书：'+m.element("luoshu",n)+'</p></div>'}).join("");
+ function renderDigit(n){
+   const h=m.digit("hetu",n),l=m.digit("luoshu",n),models=scope();
+   let columns=models.map(k=>{const d=k==="hetu"?h:l;return '<div class="wuxing-rel-card"><h3>'+names[k]+' · '+d.element+'</h3>'+m.types.filter(t=>d.buckets[t].length).map(t=>'<p>'+labels[t]+'：'+list(d.buckets[t])+'</p><p class="hint">双飞 '+list(d.buckets[t].map(y=>n+y))+'</p>').join("")+'</div>'}).join("");
+   let compare=mode()==="cross"?'<h3>与0–9的逐码关系</h3><table class="wuxing-grid-table"><thead><tr><th>双飞</th><th>河图</th><th>洛书</th><th>对照</th></tr></thead><tbody>'+Array.from({length:10},(_,i)=>{let p=m.pairComparison(n,String(i));return '<tr><td>'+p.pair+'</td><td>'+p.hetu+'</td><td>'+p.luoshu+'</td><td>'+p.agreement+'</td></tr>'}).join("")+'</tbody></table>':'';
+   return '<h3>数字 '+n+' 的对应关系</h3><div class="wuxing-matrix">'+columns+'</div>'+compare+'<h3>单码延伸三位组合</h3><p class="hint">以输入数字为固定码之一，另外两位从所选关系中取值，位置穷举。洛书无宫的关系不用于派生生克组合。</p><div class="wuxing-input-row"><label>选择生克关系<select id="wuxing-anchor-relation">'+m.types.filter(t=>t!=="无宫").map(t=>'<option>'+t+'</option>').join("")+'</select></label><button id="wuxing-run-anchor">列出三位组合</button></div><div id="wuxing-anchor-result"><p class="hint">选择关系后计算。</p></div>';
+ }
+ function renderNumber(s){
+   const out=m.analyze(s,kind()),models=scope(),pos=s.length===3?["百位","十位","个位"]:["第一位","第二位"];
+   let cards=out.positions.map((d,i)=>'<div class="wuxing-rel-card"><h3>'+pos[i]+' · '+d.n+'</h3>'+models.map(k=>'<p>'+names[k]+'：'+d[k].element+'</p>'+m.types.filter(t=>d[k].buckets[t].length).map(t=>'<p class="hint">'+labels[t]+'：'+list(d[k].buckets[t])+'</p>').join("")).join("")+'</div>').join("");
+   let pair=out.comparisons.map((p,i)=>'<details class="wuxing-model-box" open><summary>'+pos[p.i]+'／'+pos[p.j]+' · '+p.pair+(mode()==="cross"?' · '+p.agreement:'')+'</summary>'+models.map(k=>'<p>'+names[k]+'：'+labels[p[k]]+'（'+(k==="hetu"?p.hetuReason:p.luoshuReason)+'）</p>').join("")+'<p class="hint">按当前方式对应的双飞组合：</p>'+allSets(p.sets,"wuxing-pair-"+i+"-",false)+'</details>').join("");
+   return '<div class="wuxing-model-tag">'+s+' · '+kinds[kind()]+'</div><h3>逐位数字对应</h3><div class="wuxing-rel-grid">'+cards+'</div><h3>双飞拆分与五行生克</h3>'+pair+'<h3>全部双飞汇总（去重）</h3>'+allSets(out.pairSets,"wuxing-pairs-",true)+'<h3>'+s.length+'位完整组合</h3><p class="hint">'+(kind()==="same"?"逐位保持原号码所属五行。":"匹配原号码两两之间生克方向；洛书0保持原位。")+' 交集仅表示两套规则都满足；并集表示满足任一模型。</p>'+allSets(out.sets,"wuxing-number-",true)
+ }
+ function run(){
+   const s=$("wuxing-last").value.trim();if(!/^\d{1,3}$/.test(s)){$("wuxing-triple-result").innerHTML='<p class="hint">请输入1–3位数字，前导0保留。</p>';status("输入格式不正确。");return}
+   $("wuxing-triple-result").innerHTML=s.length===1?renderDigit(s):renderNumber(s);status("已完成 "+s+" 的"+(mode()==="cross"?"两模型交叉":"独立")+"计算。");
+ }
+ function getRows(game){return game==="fc3d"?(typeof draws!=="undefined"&&Array.isArray(draws)?draws:[]):(typeof publishedPl3!=="undefined"?publishedPl3?.draws||[]:[])}
+ function latest(game){const row=getRows(game)[0];if(!row||!/^\d{3}$/.test(String(row.num))){status("该彩种开奖数据暂未读取，请手动输入。");return}$("wuxing-last").value=String(row.num);run();status("已导入 "+(game==="fc3d"?"福彩3D":"排列三")+" "+row.issue+"期正式开奖号 "+row.num+"。")}
+ function history(){
+   const game=$("wuxing-history-game").value,limit=Number($("wuxing-history-limit").value);
+   const r=m.history(getRows(game),limit,kind()),out=$("wuxing-history-result");
+   if(r.size<2){out.innerHTML='<p class="hint">当前历史数据不足，请联网同步后再试。</p>';return}
+   const fmt=n=>n.toFixed(2),pct=n=>fmt(n*100)+"%";
+   let hist='<div class="wuxing-model-tag">'+(game==="fc3d"?"福彩3D":"排列三")+' · '+kinds[kind()]+'</div><p>实际 '+r.size+' 期（'+r.first+'—'+r.last+'） · 可验证连续期 '+r.trials+' 次；跳过缺期/跨年 '+r.skipped+' 次。</p>';
+   hist+='<h3>历史生克关系分布</h3><table class="wuxing-grid-table"><thead><tr><th>关系</th><th>河图次数</th><th>洛书次数</th></tr></thead><tbody>'+m.types.map(t=>'<tr><td>'+t+'</td><td>'+r.frequencies.hetu[t]+'</td><td>'+r.frequencies.luoshu[t]+'</td></tr>').join("")+'</tbody></table><p class="hint">可比较关系 '+r.compared+' 对，其中两个模型结论一致 '+r.agree+' 对（'+(r.compared?pct(r.agree/r.compared):"—")+'）；这一比例不是预测命中率。</p>';
+   hist+='<h3>逐期三位组合覆盖检验</h3>';
+   if(r.trials){hist+='<div class="wuxing-history-row">'+Object.entries(r.metrics).map(([k,v])=>'<div class="wuxing-rel-card"><h3>'+names[k]+'</h3><p>实际覆盖 '+v.hits+' / '+r.trials+'（'+pct(v.hits/r.trials)+'）</p><p>均匀随机基准 '+fmt(v.expected)+' 次（'+pct(v.expected/r.trials)+'）</p><p>每期平均组合 '+fmt(v.totalCodes/r.trials)+' 组</p></div>').join("")+'</div><p class="hint">基准=每期规则组合数÷1000后求和。覆盖只是回看历史，不调整规则、不宣称未来有优势；组合越多，随机覆盖率也越高。</p>'}else hist+='<p class="hint">没有连续两期，无法做逐期覆盖比较。</p>';
+   out.innerHTML=hist;status("已完成 "+r.size+" 期历史关系及 "+r.trials+" 次逐期检验。");
+ }
+ function invalidate(){ $("wuxing-triple-result").innerHTML='<p class="hint">输入已改变，请重新计算。</p>';status("等待计算。")}
+ $("wuxing-last").addEventListener("input",invalidate);
+ $("wuxing-model-mode").addEventListener("change",()=>{if(/^\d{1,3}$/.test($("wuxing-last").value.trim()))run()});
+ $("wuxing-calc-mode").addEventListener("change",()=>{$("wuxing-history-result").innerHTML='<p class="hint">规则已改变，请重新运行历史检验。</p>';if(/^\d{1,3}$/.test($("wuxing-last").value.trim()))run()});
+ $("wuxing-use-latest").addEventListener("click",()=>latest("fc3d"));
+ $("wuxing-use-pl3").addEventListener("click",()=>latest("pl3"));
+ $("wuxing-run-triple").addEventListener("click",run);
+ $("wuxing-run-history").addEventListener("click",history);
+ for(const id of ["wuxing-history-game","wuxing-history-limit"])$(id).addEventListener("change",()=>{$("wuxing-history-result").innerHTML='<p class="hint">条件已改变，请重新运行历史检验。</p>'});
+ $("wuxing-double-fly").addEventListener("click",async e=>{
+   if(e.target.closest("#wuxing-run-anchor")){const n=$("wuxing-last").value.trim(),t=$("wuxing-anchor-relation")?.value;if(/^\d$/.test(n)&&m.types.includes(t)){$("wuxing-anchor-result").innerHTML=allSets(compareSet(anchorNumbers(n,"hetu",t),anchorNumbers(n,"luoshu",t)),"wuxing-anchor-",true);status("已穷举单码 "+n+" 的"+t+"三位组合。")}return}
+   const b=e.target.closest("button[data-wuxing-copy]");if(!b)return;const field=$(b.dataset.wuxingCopy);if(!field)return;try{if(!navigator.clipboard)throw Error();await navigator.clipboard.writeText(field.value);status("已复制全部号码。")}catch{field.focus();field.select();status("已选中，请长按复制。")}
+ });
 }
 const wuxingModelV2=createWuxingModel();
-if(typeof module!=='undefined'&&module.exports) module.exports=wuxingModelV2;
-if(typeof document!=='undefined'&&document.getElementById('wuxing-double-fly')) wuxingUI(wuxingModelV2);
+const wuxingEnsembleV3=createWuxingEnsemble(wuxingModelV2);
+if(typeof module!=='undefined'&&module.exports) module.exports={...wuxingModelV2,ensemble:wuxingEnsembleV3};
+if(typeof document!=='undefined'&&document.getElementById('wuxing-double-fly')) ensembleUI(wuxingEnsembleV3);
