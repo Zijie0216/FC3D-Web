@@ -65,7 +65,7 @@ jobs:
           assert.equal(bt.anyExpected,0.6);
           console.log('Classic double-fly and direct model, exact pair baseline, fixed anchor and chronological test passed.');
           JS
-      - name: Test independent one-to-seven dan groups and rolling coverage
+      - name: Test nested one-to-seven dan groups and rolling coverage
         run: |
           node --check next-demo.js
           node <<'JS'
@@ -77,6 +77,7 @@ jobs:
           p.groups.forEach((g,i)=>{
             assert.equal(g.k,i+1);assert.equal(g.nums.length,g.k);
             assert.equal(new Set(g.nums).size,g.k);
+            if(i>0){assert.deepEqual(g.nums.slice(0,i),p.groups[i-1].nums);assert.equal(g.mask&p.groups[i-1].mask,p.groups[i-1].mask)}
             assert.ok(g.nums.every(n=>/^\d$/.test(n)));
             assert.ok(Math.abs(g.baselineAny-(1-(1-g.k/10)**3))<1e-10);
             assert.ok(Math.abs(g.baselineFull-(g.k/10)**3)<1e-10);
@@ -86,7 +87,7 @@ jobs:
           assert.equal(m.demoModel(history.slice(0,49)),null);
           const bt=m.demoBacktest(history);
           assert.equal(bt.total,100);assert.equal(bt.danHits,bt.groups[0].anyHits);
-          bt.groups.forEach(g=>{assert.ok(g.anyHits<=bt.total&&g.fullHits<=g.anyHits)});
+          bt.groups.forEach((g,i)=>{assert.ok(g.anyHits<=bt.total&&g.fullHits<=g.anyHits);if(i>0){assert.ok(g.anyHits>=bt.groups[i-1].anyHits);assert.ok(g.fullHits>=bt.groups[i-1].fullHits)}});
           const actual=Array.from({length:7},()=>({any:0,full:0}));
           for(let i=0;i<100;i++){
             const prev=m.demoModel(history.slice(i+1)),n=history[i].num;
@@ -95,7 +96,7 @@ jobs:
           assert.deepEqual(bt.groups.map(g=>({any:g.anyHits,full:g.fullHits})),actual);
           const gap=m.demoBacktest([history[0],...history.slice(2)]);
           assert.ok(gap.skipped>=1);
-          console.log('All seven subset sizes and strictly chronological coverage checks passed.');
+          console.log('All seven nested subset sizes, fixed prefix, monotonic coverage, and strictly chronological checks passed.');
           JS
       - name: Check Python syntax
         run: |
