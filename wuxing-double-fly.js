@@ -107,15 +107,17 @@ function createNextWuxingModel(m){
    const denominator=ratio.reduce((a,b)=>a+b,0);by.relation=ratio.map(v=>v/denominator);
    return {by,score:digits.map((d,i)=>(by.hetu[i]+by.luoshu[i]+by.relation[i])/3)}
  }
- function predictPrepared(rows,window=300){
+ function predictPrepared(rows,window=300,options={}){
   if(!rows.length)return {error:"尚未取得历史开奖数据"};
   const f=fit(rows,window),last=rows[0];if(f.transitions<30)return {error:"至少需要30组连续开奖变化，当前仅有 "+f.transitions+" 组。",transitions:f.transitions,last};
-  const per=f.pos.map((x,p)=>estimate(x,last.num[p]));
-  const ranked=[];for(let i=0;i<1000;i++){const code=String(i).padStart(3,"0");if(code===last.num)continue;const [a,b,c]=[...code].map(Number),score=per[0].score[a]*per[1].score[b]*per[2].score[c];ranked.push({code,score})}
+  const seed=options.seed??last.num,anchor=options.anchor??null;if(typeof seed!=="string"||!/^\d{3}$/.test(seed))return {error:"请输入三位起点号码"};if(anchor!==null&&(typeof anchor!=="string"||!/^\d$/.test(anchor)))return {error:"独胆必须是0–9的一个数字"};
+  const per=f.pos.map((x,p)=>estimate(x,seed[p]));
+  const ranked=[];for(let i=0;i<1000;i++){const code=String(i).padStart(3,"0");if(code===seed||(anchor!==null&&!code.includes(anchor)))continue;const [a,b,c]=[...code].map(Number),score=per[0].score[a]*per[1].score[b]*per[2].score[c];ranked.push({code,score})}
   ranked.sort((a,b)=>b.score-a.score||a.code.localeCompare(b.code));
-  return {last,transitions:f.transitions,first:f.rows.at(-1).issue,periods:f.rows.length,top:ranked.slice(0,10).map(x=>x.code),per};
+  const pairs=[[0,1,"百十位"],[0,2,"百个位"],[1,2,"十个位"]].map(([i,j,label])=>{const pool=[];for(let a=0;a<10;a++)for(let b=0;b<10;b++)pool.push({code:String(a)+String(b),score:per[i].score[a]*per[j].score[b]});pool.sort((a,b)=>b.score-a.score||a.code.localeCompare(b.code));return {label,codes:pool.slice(0,2).map(x=>x.code)}});
+  return {last,seed,anchor,pairs,transitions:f.transitions,first:f.rows.at(-1).issue,periods:f.rows.length,top:ranked.slice(0,10).map(x=>x.code),per};
  }
- function predict(rows,window=300){return predictPrepared(prepare(rows),window)}
+ function predict(rows,window=300,options={}){return predictPrepared(prepare(rows),window,options)}
  function backtest(rows,window=300,max=100){
   const all=prepare(rows);let trials=0,hits=0,skipped=0;
   for(let i=0;i<all.length-1&&trials<max;i++){const target=all[i],old=all[i+1];if(!consecutive(old,target)){skipped++;continue}const p=predictPrepared(all.slice(i+1),window);if(p.error)break;trials++;if(p.top.includes(target.num))hits++}
@@ -157,29 +159,50 @@ function ensembleUI(m){
  }
  
  const nextModel=createNextWuxingModel(m);
- let nextKey="",lastNextResult=null;
- function nextRows(game){const current=getRows(game);const archive=game==="pl3"&&typeof demoPl3Archive!=="undefined"&&Array.isArray(demoPl3Archive)?demoPl3Archive:[];return [...current,...archive]}
- function runNext(force=false){
-   const game=$("wuxing-next-game").value,windowSize=Number($("wuxing-next-window").value),rows=nextRows(game),latest=rows[0];
-   const key=game+":"+windowSize+":"+String(latest?.issue)+":"+String(latest?.num)+":"+rows.length;
-   if(!force&&nextKey===key)return;nextKey=key;
-   const out=$("wuxing-next-result"),p=nextModel.predict(rows,windowSize);
-   if(p.error){out.innerHTML='<p class="hint">'+p.error+'</p>';lastNextResult=null;return}
-   const bt=nextModel.backtest(rows,windowSize,100),label=game==="fc3d"?"福彩3D":"排列三";
-   lastNextResult=p;
-   const baseline=bt.trials?bt.expected.toFixed(2):"—",actual=bt.trials?(bt.hits/bt.trials*100).toFixed(2)+"%":"—";
-   const source=game==="fc3d"?"APP已同步福彩正式开奖号":"APP已同步体彩正式开奖号＋既有补充历史档案（较早期单一来源）";
-   out.innerHTML='<div class="wuxing-model-tag">'+label+' · 下一期开奖前演示</div><p><b>上期起点：</b>'+p.last.issue+'期 '+p.last.num+'（仅作为输入，不列入下期演示）</p><p class="hint">训练 '+p.periods+' 期 / '+p.transitions+' 次连续变化，'+p.first+'—'+p.last.issue+'。'+source+'。</p><h3>下期10组独立直选演示</h3>'+chips(p.top)+'<div class="wuxing-copy"><textarea id="wuxing-copy-next" readonly aria-label="下期十组直选号码">'+p.top.join(" ")+'</textarea><button class="ghost" type="button" data-wuxing-copy="wuxing-copy-next">复制10组</button></div><div class="wuxing-rel-card"><h3>滚动历史验证</h3><p>实际覆盖 '+bt.hits+' / '+bt.trials+'（'+actual+'）</p><p>均匀随机基准：'+baseline+' 次（1%）</p><p class="hint">'+(bt.trials?"每次都仅使用此前历史训练，固定等权融合与平滑参数；未证明模型具备未来命中优势。":"连续历史不足以做独立逐期验证。")+'</p></div>';
+ let nextKey="",autoSeed=true,danActive=false;
+ function nextRows(game){const current=getRows(game),archive=game==="pl3"&&typeof demoPl3Archive!=="undefined"&&Array.isArray(demoPl3Archive)?demoPl3Archive:[];return [...current,...archive]}
+ function context(){
+   const game=$("wuxing-next-game").value,windowSize=Number($("wuxing-next-window").value),rows=nextRows(game),latest=getRows(game)[0];
+   if(autoSeed&&latest&&/^\d{3}$/.test(String(latest.num)))$("wuxing-seed").value=String(latest.num);
+   const seed=$("wuxing-seed").value.trim();
+   return {game,windowSize,rows,latest,seed};
  }
- $("wuxing-run-next").addEventListener("click",()=>{runNext(true);status("已完成下一期独立演示。")});
- for(const id of ["wuxing-next-game","wuxing-next-window"])$(id).addEventListener("change",()=>runNext(true));
- function refreshNext(){if(location.hash==="#wuxing"&&getRows($("wuxing-next-game").value).length)runNext(false)}
- window.addEventListener("hashchange",refreshNext);
- setInterval(refreshNext,60000);
- Promise.resolve().then(refreshNext);
+ const grid=a=>'<div class="wuxing-number-grid">'+a.map(x=>'<span>'+x+'</span>').join("")+'</div>';
+ function compactCopy(a,id,label){return '<div class="wuxing-copy-mini"><button class="ghost" type="button" data-wuxing-copy="'+id+'">'+label+'</button><details><summary>手动复制文本</summary><textarea id="'+id+'" readonly aria-label="'+label+'文本">'+a.join(" ")+'</textarea></details></div>'}
+ function renderDan(ctx){
+   const val=$("wuxing-next-dan").value.trim(),out=$("wuxing-dan-next-result");
+   if(!/^\d$/.test(val)||!/^\d{3}$/.test(ctx.seed)){out.innerHTML='<p class="hint">请先输入三位上期号码和一位独胆。</p>';return false}
+   const p=nextModel.predict(ctx.rows,ctx.windowSize,{seed:ctx.seed,anchor:val});
+   if(p.error){out.innerHTML='<p class="hint">'+p.error+'</p>';return false}
+   out.innerHTML='<div class="wuxing-model-tag">指定独胆 '+val+' · 统计条件演示</div><h3>10组含胆直选</h3>'+grid(p.top)+compactCopy(p.top,"wuxing-copy-dan-next","复制10组")+'<p class="hint">每组均包含输入胆码，非独立命中保证。</p>';
+   return true;
+ }
+ function runNext(force=false){
+   const ctx=context(),{game,windowSize,rows,latest,seed}=ctx,key=game+":"+windowSize+":"+String(latest?.issue)+":"+String(latest?.num)+":"+rows.length+":"+seed;
+   if(!force&&nextKey===key)return false;
+   nextKey=key;const out=$("wuxing-next-result"),validation=$("wuxing-next-validation");
+   if(!/^\d{3}$/.test(seed)){out.innerHTML='<p class="hint">请输入三位上期号码，保留前导0。</p>';validation.innerHTML='<p class="hint">等待有效起点号码。</p>';return false}
+   const p=nextModel.predict(rows,windowSize,{seed});
+   if(p.error){out.innerHTML='<p class="hint">'+p.error+'</p>';validation.innerHTML='<p class="hint">历史数据不足。</p>';return false}
+   const label=game==="fc3d"?"福彩3D":"排列三",live=String(latest?.num)===seed;
+   const bt=nextModel.backtest(rows,windowSize,100),baseline=bt.trials?bt.expected.toFixed(2):"—",actual=bt.trials?(bt.hits/bt.trials*100).toFixed(2)+"%":"—";
+   const src=game==="fc3d"?"APP已同步福彩正式开奖号":"体彩正式开奖号＋既有补充历史档案（较早期单一来源）";
+   out.innerHTML='<div class="wuxing-model-tag">'+label+' · '+(live?latest.issue+'期 '+seed:'自定义起点 '+seed)+'</div><h3>下期双飞演示（各位置2组）</h3>'+p.pairs.map(x=>'<div class="wuxing-pair-line"><b>'+x.label+'</b>'+chips(x.codes)+'</div>').join("")+'<h3>下期10组直选演示</h3>'+grid(p.top)+compactCopy(p.top,"wuxing-copy-next","复制10组");
+   validation.innerHTML='<p>训练 '+p.periods+' 期 / '+p.transitions+' 次连续变化，'+p.first+'—'+p.last.issue+'。'+src+'。</p><h3>固定算法的滚动历史验证</h3><p>实际覆盖 '+bt.hits+' / '+bt.trials+'（'+actual+'）</p><p>随机基准 '+baseline+' 次（1%）</p><p class="hint">每次只使用当时此前的开奖记录，未证明预测优势。手动起点的输出不是针对该起点的历史回测。</p>';
+   if(danActive)renderDan(ctx);return true;
+ }
+ $("wuxing-use-live").addEventListener("click",()=>{autoSeed=true;if(runNext(true))status("已用最新正式开奖号计算下一期。")});
+ $("wuxing-run-next").addEventListener("click",()=>{if(runNext(true))status("已完成下一期统计演示。")});
+ $("wuxing-next-game").addEventListener("change",()=>{autoSeed=true;$("wuxing-seed").value="";runNext(true)});
+ $("wuxing-next-window").addEventListener("change",()=>runNext(true));
+ $("wuxing-seed").addEventListener("input",()=>{autoSeed=false;nextKey="";$("wuxing-next-result").innerHTML='<p class="hint">输入已修改，请点击计算双飞。</p>';$("wuxing-dan-next-result").innerHTML='<p class="hint">起点已修改，请重新计算。</p>'});
+ $("wuxing-next-dan").addEventListener("input",()=>{danActive=false;$("wuxing-dan-next-result").innerHTML='<p class="hint">输入已修改，请点击计算独胆直选。</p>'});
+ $("wuxing-run-dan-next").addEventListener("click",()=>{danActive=true;if(renderDan(context()))status("已生成包含指定独胆的10组统计演示。")});
+ function refreshNext(){if(location.hash==="#wuxing"&&autoSeed&&getRows($("wuxing-next-game").value).length)runNext(false)}
+ window.addEventListener("hashchange",refreshNext);setInterval(refreshNext,60000);Promise.resolve().then(refreshNext);
 
  function getRows(game){return game==="fc3d"?(typeof draws!=="undefined"&&Array.isArray(draws)?draws:[]):(typeof publishedPl3!=="undefined"?publishedPl3?.draws||[]:[])}
- function latest(game){const row=getRows(game)[0];if(!row||!/^\d{3}$/.test(String(row.num))){status("该彩种开奖数据暂未读取，请手动输入。");return}$("wuxing-last").value=String(row.num);run();$("wuxing-next-game").value=game;runNext(true);status("已导入 "+(game==="fc3d"?"福彩3D":"排列三")+" "+row.issue+"期正式开奖号 "+row.num+"。")}
+ function latest(game){const row=getRows(game)[0];if(!row||!/^\d{3}$/.test(String(row.num))){status("该彩种开奖数据暂未读取，请手动输入。");return}$("wuxing-last").value=String(row.num);run();$("wuxing-next-game").value=game;autoSeed=true;runNext(true);status("已导入 "+(game==="fc3d"?"福彩3D":"排列三")+" "+row.issue+"期正式开奖号 "+row.num+"。")}
  function history(){
    const game=$("wuxing-history-game").value,limit=Number($("wuxing-history-limit").value);
    const primary=getRows(game),archive=game==="pl3"&&typeof demoPl3Archive!=="undefined"&&Array.isArray(demoPl3Archive)?demoPl3Archive:[];
@@ -203,7 +226,7 @@ function ensembleUI(m){
  for(const id of ["wuxing-history-game","wuxing-history-limit"])$(id).addEventListener("change",()=>{$("wuxing-history-result").innerHTML='<p class="hint">条件已改变，请重新运行历史检验。</p>'});
  $("wuxing-double-fly").addEventListener("click",async e=>{
    if(e.target.closest("#wuxing-run-anchor")){const n=$("wuxing-last").value.trim(),t=$("wuxing-anchor-relation")?.value;if(/^\d$/.test(n)&&m.types.includes(t)){$("wuxing-anchor-result").innerHTML=allSets(compareSet(anchorNumbers(n,"hetu",t),anchorNumbers(n,"luoshu",t)),"wuxing-anchor-",true);status("已穷举单码 "+n+" 的"+t+"三位组合。")}return}
-   const b=e.target.closest("button[data-wuxing-copy]");if(!b)return;const field=$(b.dataset.wuxingCopy);if(!field)return;try{if(!navigator.clipboard)throw Error();await navigator.clipboard.writeText(field.value);status("已复制全部号码。")}catch{field.focus();field.select();status("已选中，请长按复制。")}
+   const b=e.target.closest("button[data-wuxing-copy]");if(!b)return;const field=$(b.dataset.wuxingCopy);if(!field)return;try{if(!navigator.clipboard)throw Error();await navigator.clipboard.writeText(field.value);status("已复制全部号码。")}catch{const detail=field.closest("details");if(detail)detail.open=true;field.focus();field.select();status("已选中，请长按复制。")}
  });
 }
 const wuxingModelV2=createWuxingModel();
