@@ -46,7 +46,7 @@ function createWuxingEnsemble(hetu){
   function fusion(s){
     validate(s);
     const A=candidates("hetu",s,"same"),B=candidates("luoshu",s,"same");
-    const C=s.length===1?digits.filter(x=>{const p=pairComparison(s,x);return p.agreement==="一致"}):combine(candidates("hetu",s,"structure"),candidates("luoshu",s,"structure")).both;
+    const C=s.length===1?digits.filter(x=>{const p=pairComparison(s,x);return p.agreement==="一致"}):([...s].filter(n=>n!=="0").length>=2?combine(candidates("hetu",s,"structure"),candidates("luoshu",s,"structure")).both:[]);
     const a=new Set(A),b=new Set(B),c=new Set(C),union=[...new Set([...A,...B,...C])].sort();
     const rows=union.map(n=>({n,score:Number(a.has(n))+Number(b.has(n))+Number(c.has(n))}));
     return {hetu:A,luoshu:B,structure:C,three:rows.filter(x=>x.score===3).map(x=>x.n),two:rows.filter(x=>x.score===2).map(x=>x.n),one:rows.filter(x=>x.score===1).map(x=>x.n),atLeastTwo:rows.filter(x=>x.score>=2).map(x=>x.n),union,rows};
@@ -99,7 +99,7 @@ function ensembleUI(m){
    const out=m.analyze(s,kind()),models=scope(),pos=s.length===3?["百位","十位","个位"]:["第一位","第二位"];
    let cards=out.positions.map((d,i)=>'<div class="wuxing-rel-card"><h3>'+pos[i]+' · '+d.n+'</h3>'+models.map(k=>'<p>'+names[k]+'：'+d[k].element+'</p>'+m.types.filter(t=>d[k].buckets[t].length).map(t=>'<p class="hint">'+labels[t]+'：'+list(d[k].buckets[t])+'</p>').join("")).join("")+'</div>').join("");
    let pair=out.comparisons.map((p,i)=>'<details class="wuxing-model-box" open><summary>'+pos[p.i]+'／'+pos[p.j]+' · '+p.pair+(mode()==="cross"?' · '+p.agreement:'')+'</summary>'+models.map(k=>'<p>'+names[k]+'：'+labels[p[k]]+'（'+(k==="hetu"?p.hetuReason:p.luoshuReason)+'）</p>').join("")+'<p class="hint">按当前方式对应的双飞组合：</p>'+allSets(p.sets,"wuxing-pair-"+i+"-",false)+'</details>').join("");
-   return '<div class="wuxing-model-tag">'+s+' · '+kinds[kind()]+'</div><h3>逐位数字对应</h3><div class="wuxing-rel-grid">'+cards+'</div><h3>双飞拆分与五行生克</h3>'+pair+'<h3>全部双飞汇总（去重）</h3>'+(kind()==='fusion'?'<p class="hint">同一双飞出现在多个拆分时，按达到的最高规则符合项数分层。</p>':'')+allSets(out.pairSets,"wuxing-pairs-",true)+'<h3>'+s.length+'位完整组合</h3><p class="hint">'+(kind()==="fusion"?"A=河图逐位五行一致；B=洛书逐位五行一致；C=两套五行生克方向结构一致；每满足一项计1分，0–3为规则符合数量，不是概率。":kind()==="same"?"逐位保持原号码所属五行。":"匹配原号码两两之间生克方向；洛书0保持原位。")+' 交集仅表示两套规则都满足；并集表示满足任一模型。</p>'+allSets(out.sets,"wuxing-number-",true)
+   return '<div class="wuxing-model-tag">'+s+' · '+kinds[kind()]+'</div><h3>逐位数字对应</h3><div class="wuxing-rel-grid">'+cards+'</div><h3>双飞拆分与五行生克</h3>'+pair+'<h3>全部双飞汇总（去重）</h3>'+(kind()==='fusion'?'<p class="hint">同一双飞出现在多个拆分时，按达到的最高规则符合项数分层。</p>':'')+allSets(out.pairSets,"wuxing-pairs-",true)+'<h3>'+s.length+'位完整组合</h3><p class="hint">'+(kind()==="fusion"?"A=河图逐位五行一致；B=洛书逐位五行一致；C=两套五行生克方向结构一致（至少两位非0才有可比较关系）；每满足一项计1分，0–3为规则符合数量，不是概率。":kind()==="same"?"逐位保持原号码所属五行。":"匹配原号码两两之间生克方向；洛书0保持原位。")+' 交集仅表示两套规则都满足；并集表示满足任一模型。</p>'+allSets(out.sets,"wuxing-number-",true)
  }
  function run(){
    const s=$("wuxing-last").value.trim();if(!/^\d{1,3}$/.test(s)){$("wuxing-triple-result").innerHTML='<p class="hint">请输入1–3位数字，前导0保留。</p>';status("输入格式不正确。");return}
