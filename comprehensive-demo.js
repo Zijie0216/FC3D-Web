@@ -12,7 +12,7 @@ const comprehensiveDemo=(()=>{
   return {s,ds,sum,tail:sum%10,region:region(sum),span,routes,parity,odd:ds.reduce((n,d)=>n+d%2,0),big:count(ds,d=>d>=5),type:new Set(ds).size,pairs:[...new Set([pair(s[0],s[1]),pair(s[0],s[2]),pair(s[1],s[2])])]};
  };
  const pool=Array.from({length:1000},(_,i)=>features(String(i).padStart(3,"0")));
- const adjacent=(a,b)=>a&&b&&String(a.issue).slice(0,4)===String(b.issue).slice(0,4)&&Number(a.issue)===Number(b.issue)+1;
+ const adjacent=(a,b)=>a&&b&&String(a.issue).slice(0,4)===String(b.issue).slice(0,4)&&Number(b.issue)===Number(a.issue)+1;
  const set=s=>new Set(s);
  const groupSplit=s=>{
   const A=[...set(s)],B=[...set(A.map(d=>String((+d+5)%10)))].filter(d=>!A.includes(d)),C=digits.filter(d=>!A.includes(d)&&!B.includes(d));
