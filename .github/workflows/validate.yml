@@ -27,6 +27,8 @@ jobs:
           node --check wuxing-double-fly.js
           node --check sw.js
           node --check bozhong-formula.js
+      - name: Validate statistical trend lab
+        run: node test-stat-trend-lab.cjs
       - name: Test documented Bozhong formulas
         run: |
           node <<'JS'
