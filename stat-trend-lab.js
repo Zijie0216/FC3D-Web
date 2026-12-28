@@ -49,6 +49,11 @@ function rankedExamples(g,rows,limit=100){
  const a=topSubsets(modelZone(zz[0],rows,limit),g.k),b=topSubsets(modelZone(zz[1],rows,limit),g.m);
  return topList(a.flatMap(x=>b.map(y=>({key:x.key+" + "+y.key,score:x.score+y.score})))).map(x=>x.key)
 }
+function overlapAudit(g,rows,limit=100){
+ const current=rankedExamples(g,rows,limit);
+ const prior=[1,2].map(offset=>rows.length-offset>=5?{issue:rows[offset].issue,codes:rankedExamples(g,rows.slice(offset),limit)}:null);
+ return {current,prior:prior.map(p=>p?{issue:p.issue,overlap:current.filter(x=>p.codes.includes(x)).length,sameOrder:p.codes.join("|")===current.join("|")}:null),actual:rows.slice(0,3).map(r=>({issue:r.issue,num:formatted(g,r)}))}
+}
 function formatted(g,row){return g.digits?String(row.num):[...row.front].sort((a,b)=>a-b).map(pad).join(" ")+" + "+[...row.back].sort((a,b)=>a-b).map(pad).join(" ")}
 function evaluate(g,rows,limit=100){
  const horizon=Math.min(50,rows.length-15);if(horizon<1)return null;
@@ -65,7 +70,7 @@ function evaluate(g,rows,limit=100){
  }
  return {n:horizon,model:score/horizon,uniform:base/horizon,hit,expected:horizon*5/space(g)}
 }
-const api={zones,windowCounts,modelZone,rankedExamples,evaluate,formatted};
+const api={zones,windowCounts,modelZone,rankedExamples,evaluate,formatted,overlapAudit};
 if(typeof module==="object"&&module.exports){module.exports=api;return}
 root.StatTrendLab=api;
 const $=id=>document.getElementById(id),gameEl=$("stat-game"),windowEl=$("stat-window"),zoneEl=$("stat-zone"),sortEl=$("stat-sort");
@@ -110,8 +115,11 @@ function render(){
   vals.forEach((v,i)=>{const td=document.createElement("td");td.textContent=v;td.style.padding="7px 4px";td.style.borderBottom="1px solid rgba(128,145,165,.18)";if(i===6)td.style.fontWeight="700";tr.append(td)});return tr;
  }));
  $("stat-table-note").textContent=z.name+"｜统计次数的分母：近10期 "+(metrics[0]?.den10||0)+"，近30期 "+(metrics[0]?.den30||0)+"，当前窗口 "+(metrics[0]?.denall||0)+"。"+(z.overall?"整体按出现位置计数；遗漏按整期有无。":"边际频率理论基准 "+pct(z.base,2)+"。")+"趋势=近10期频率−当前窗口频率；遗漏仅为已发生事实。";
- if(n<5){$("stat-picks").textContent="真实样本不足5期，暂不生成走势评分组合。";$("stat-backtest").textContent="等待更多正式开奖。";return}
- const codes=rankedExamples(g,rows,limit);copyNumbers=codes.slice();$("stat-copy").disabled=codes.length!==5;
+ if(n<5){$("stat-audit").textContent="样本不足，暂无法回算前两期。";$("stat-picks").textContent="真实样本不足5期，暂不生成走势评分组合。";$("stat-backtest").textContent="等待更多正式开奖。";return}
+ const audit=overlapAudit(g,rows,limit);
+ const codes=audit.current;
+ const previous=audit.prior.map((p,index)=>p?("按 "+p.issue+"期数据回算：重合 "+p.overlap+"/5 组"+(p.sameOrder?"（顺序也相同）":"")):"前"+(index+1)+"次样本不足");
+ $("stat-audit").textContent="当前按 "+rows[0].issue+"期正式开奖计算（最新3期："+audit.actual.map(x=>x.issue+" "+x.num).join("；")+"）。"+previous.join("；")+"。这两组是使用历史截面重新计算的比较，不是当时已留档的实际预测。固定评分即使更新数据仍可能相同；不强制排除旧组合，也不代表重号概率更高。";copyNumbers=codes.slice();$("stat-copy").disabled=codes.length!==5;
  const list=$("stat-picks");list.replaceChildren(...codes.map((v,index)=>{const d=document.createElement("div");d.className="draw";const small=document.createElement("small");small.textContent="历史评分 "+(index+1);const b=document.createElement("b");b.textContent=v;b.style.fontSize=g.digits?"1.25rem":"1rem";b.style.whiteSpace="normal";d.append(small,b);return d}));
  const modelKey=key+"|"+limit+"|"+rows.map(x=>x.issue+":"+formatted(g,x)).join("/");
  if(modelKey!==lastModelKey){lastDiagnostic=evaluate(g,rows,limit);lastModelKey=modelKey}
