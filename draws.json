@@ -19,14 +19,9 @@
       "status": "unavailable",
       "recordsCount": 0
     },
-    "ydniu_fc3d": {
+    "eastmoney": {
       "status": "ok",
-      "recordsCount": 30,
-      "latestIssue": "2026347"
-    },
-    "lecai_fc3d": {
-      "status": "ok",
-      "recordsCount": 10,
+      "recordsCount": 5,
       "latestIssue": "2026347"
     },
     "archive": {
@@ -34,10 +29,15 @@
       "recordsCount": 30,
       "latestIssue": "2026347"
     },
-    "eastmoney": {
+    "ydniu_fc3d": {
       "status": "ok",
-      "recordsCount": 5,
-      "latestIssue": "2026347"
+      "recordsCount": 30,
+      "latestIssue": "2026348"
+    },
+    "lecai_fc3d": {
+      "status": "ok",
+      "recordsCount": 10,
+      "latestIssue": "2026348"
     },
     "yiqicai": {
       "status": "unavailable",
@@ -47,11 +47,11 @@
       "status": "unavailable",
       "recordsCount": 0
     },
-    "8200": {
+    "9011": {
       "status": "unavailable",
       "recordsCount": 0
     },
-    "9011": {
+    "8200": {
       "status": "unavailable",
       "recordsCount": 0
     },
@@ -67,6 +67,13 @@
   "verificationUrl": "https://caipiao.eastmoney.com/Result/Category/fc3d?id=2014171&type=fc3d",
   "verification": "新增期至少两个实时来源一致；最近5期均保留双源核验记录（含未改变的既有已核验记录）；较早期可能为单源历史",
   "verifiedLatest": [
+    {
+      "issue": "2026348",
+      "sources": [
+        "lecai_fc3d",
+        "ydniu_fc3d"
+      ]
+    },
     {
       "issue": "2026347",
       "sources": [
@@ -110,23 +117,17 @@
         "shanghai_official",
         "ydniu_fc3d"
       ]
-    },
-    {
-      "issue": "2026343",
-      "sources": [
-        "archive",
-        "eastmoney",
-        "lecai_fc3d",
-        "primary",
-        "shanghai_official",
-        "ydniu_fc3d"
-      ]
     }
   ],
   "pendingDraws": [],
-  "updatedAt": "2026-12-27T22:06:35+08:00",
+  "updatedAt": "2026-12-28T21:21:27+08:00",
   "count": 1000,
   "draws": [
+    {
+      "issue": "2026348",
+      "num": "391",
+      "date": "2026-12-28"
+    },
     {
       "issue": "2026347",
       "num": "333",
@@ -5121,11 +5122,6 @@
       "issue": "2024052",
       "num": "310",
       "date": "2024-03-02"
-    },
-    {
-      "issue": "2024051",
-      "num": "340",
-      "date": "2024-03-01"
     }
   ],
   "shanghaiSourceStatus": "ok"
