@@ -90,7 +90,7 @@ const $=id=>document.getElementById(id),keyEl=$("prob-game"),winEl=$("prob-windo
 if(!keyEl||!winEl)return;
 const cacheKey="fc3d_probability_lab_verified_v1";
 let cache={};try{cache=JSON.parse(localStorage.getItem(cacheKey)||"{}");if(!cache||typeof cache!=="object")cache={}}catch(_){}
-let revision=0,loading=false,error="",lastFetch="";
+let revision=0,loading=false,error="",lastFetch="",copyList=[];
 const fmt=(x,d=4)=>Number.isFinite(x)?x.toFixed(d):"—";
 const pct=x=>Number.isFinite(x)?(x*100).toFixed(2)+"%":"—";
 function card(name,formula,value,note){
@@ -124,6 +124,7 @@ async function refresh(){
  loading=false;render();
 }
 async function render(){
+ copyList=[];$("prob-copy").disabled=true;$("prob-copy-status").textContent="";
  const id=++revision,key=keyEl.value,g=cfg[key],record=cache[key]||{},all=clean(g,record.draws),rows=all.slice(0,Number(winEl.value)||100),st=stats(g,rows),latest=all[0],n=st.n,ev=g.digits?"首位为0":"前区含01";
  $("prob-meta").textContent=(latest?"最新已核历史 "+latest.issue+"期 · "+latest.date+"｜样本 "+n+" 期":"尚无真实历史，显示理论值（不伪造样本）")+(record.status&&record.status!=="ok"?"｜来源状态："+record.status:"")+(lastFetch?"｜查询："+lastFetch:"")+(error?"｜"+error:"");
  const boxes=[
@@ -145,10 +146,20 @@ async function render(){
  if(!latest)return;
  try{
   const entries=await samples(key,latest.issue,5);if(id!==revision)return;
+  copyList=entries.slice();$("prob-copy").disabled=false;
   const holder=$("prob-numbers");holder.replaceChildren();for(const [i,num] of entries.entries()){const x=document.createElement("div");x.className="draw";const s=document.createElement("small");s.textContent="基准 "+(i+1);const b=document.createElement("b");b.textContent=num;x.append(s,b);holder.append(x)}
   $("prob-sample-note").textContent="依据已核验最新期号 "+latest.issue+" 生成5组确定性均匀基准样本；下一次正式开奖数据更新时重新生成。非预测，单组完整命中概率 1/"+st.s.toLocaleString("zh-CN")+"。";
  }catch(e){if(id===revision)$("prob-numbers").textContent="当前浏览器不支持安全随机基准计算。";}
 }
+$("prob-copy").addEventListener("click",async()=>{
+ const data=copyList.join("\n");if(copyList.length!==5)return;
+ const status=$("prob-copy-status"),current=revision;
+ let ok=false;
+ try{await navigator.clipboard.writeText(data);ok=true}catch(_){
+  const el=document.createElement("textarea");el.value=data;el.style.position="fixed";el.style.opacity="0";document.body.append(el);el.select();try{ok=document.execCommand("copy")}catch(e){}el.remove();
+ }
+ if(current===revision)status.textContent=ok?"已复制5组":"复制失败，请长按号码手动复制";
+});
 keyEl.addEventListener("change",render);winEl.addEventListener("change",render);
 $("prob-refresh").addEventListener("click",refresh);
 function active(){return location.hash==="#probability-lab"}
