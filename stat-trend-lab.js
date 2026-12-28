@@ -1,9 +1,20 @@
 /* Statistical trend lab: descriptive frequency ranking, fixed out-of-sample validation. */
 (function(root){
 "use strict";
-const lab=typeof module==="object"&&module.exports?require("./probability-lab.js"):root.ProbabilityLab;
-if(!lab)return;
-const {cfg,clean,space}=lab, W=[100,30,10], MIX=[.55,.30,.15], PRIOR=20;
+const cfg={
+ fc3d:{name:"福彩3D",digits:3},pl3:{name:"排列三",digits:3},pl5:{name:"排列五",digits:5},
+ dlt:{name:"大乐透",front:35,k:5,back:12,m:2},ssq:{name:"双色球",front:33,k:6,back:16,m:1}
+};
+function choose(n,k){if(k<0||n<k)return 0;k=Math.min(k,n-k);let x=1;for(let i=1;i<=k;i++)x=x*(n-k+i)/i;return Math.round(x)}
+function space(g){return g.digits?10**g.digits:choose(g.front,g.k)*choose(g.back,g.m)}
+function clean(g,rows){
+ const seen=new Map(),ok=(a,k,n)=>Array.isArray(a)&&a.length===k&&new Set(a).size===k&&a.every(x=>Number.isInteger(x)&&x>=1&&x<=n);
+ for(const r of rows||[]){if(!r||!/^20\d{5}$/.test(String(r.issue))||!/^20\d{2}-\d{2}-\d{2}$/.test(String(r.date)))continue;
+ const good=g.digits?new RegExp("^\\d{"+g.digits+"}$").test(String(r.num)):ok(r.front,g.k,g.front)&&ok(r.back,g.m,g.back);
+ if(good&&!seen.has(r.issue))seen.set(r.issue,r);}
+ return [...seen.values()].sort((a,b)=>b.issue.localeCompare(a.issue)).slice(0,500)
+}
+const W=[100,30,10],PRIOR=24,TRANS_PRIOR=16,HALFLIFE=12;
 const pad=x=>String(x).padStart(2,"0");
 function zones(g,overall=false){
  if(g.digits){const names=g.digits===3?["百位","十位","个位"]:["万位","千位","百位","十位","个位"];
@@ -18,10 +29,35 @@ function windowCounts(z,rows,limit){
  for(const r of data)for(const n of z.values(r))counts[n-z.offset]++;
  return {counts,draws:data.length,denom:z.overall?data.length*z.k:data.length};
 }
+function probabilities(z,rows,limit){
+ const use=rows.slice(0,limit),n=use.length,whole=windowCounts(z,rows,limit),latest=use.length?z.values(use[0]):[];
+ const weighted=Array(z.n).fill(0);let weightDen=0;
+ for(let i=0;i<n;i++){const weight=2**(-i/HALFLIFE);weightDen+=weight*(z.overall?z.k:1);for(const x of z.values(use[i]))weighted[x-z.offset]+=weight}
+ const rates=Array.from({length:z.n},(_,i)=>{
+  const d=i+z.offset;
+  const marginal=(whole.counts[i]+PRIOR*z.base)/(whole.denom+PRIOR);
+  const recent=(weighted[i]+PRIOR*z.base)/(weightDen+PRIOR);
+  let successes=0,t=0;
+  for(let a=0;a<n-1;a++){
+   const prev=z.values(use[a+1]),next=z.values(use[a]);
+   const same=z.k===1&&z.n===10&&!z.overall?prev[0]===latest[0]:prev.includes(d)===latest.includes(d);
+   if(same){t+=z.overall?z.k:1;successes+=next.filter(x=>x===d).length}
+  }
+  const transition=(successes+TRANS_PRIOR*marginal)/(t+TRANS_PRIOR);
+  return .50*marginal+.30*recent+.20*transition;
+ });
+ const target=z.overall?1:z.k;
+ if(target===1){const total=rates.reduce((a,b)=>a+b,0);return rates.map(x=>x/total)}
+ // Logistic projection ensures the ball-zone marginal scores sum to its fixed draw count.
+ let lo=-32,hi=32;
+ const logits=rates.map(x=>Math.log(x/(1-x)));
+ for(let i=0;i<70;i++){const m=(lo+hi)/2,sum=logits.reduce((a,v)=>a+1/(1+Math.exp(-v-m)),0);if(sum<target)lo=m;else hi=m}
+ const shift=(lo+hi)/2;return logits.map(v=>1/(1+Math.exp(-v-shift)))
+}
 function modelZone(z,rows,limit){
- const windows=W.map(w=>windowCounts(z,rows,Math.min(limit,w))),whole=windowCounts(z,rows,limit),use=rows.slice(0,limit);
+ const windows=W.map(w=>windowCounts(z,rows,Math.min(limit,w))),whole=windowCounts(z,rows,limit),use=rows.slice(0,limit),rates=probabilities(z,rows,limit);
  return Array.from({length:z.n},(_,i)=>{
-  const digit=i+z.offset; const rate=MIX.reduce((sum,w,j)=>sum+w*(windows[j].counts[i]+PRIOR*z.base)/(windows[j].denom+PRIOR),0);
+  const digit=i+z.offset,rate=rates[i];
   const recent=windows[2].denom?windows[2].counts[i]/windows[2].denom:0;
   const long=whole.denom?whole.counts[i]/whole.denom:0;
   const last=use.findIndex(r=>z.values(r).includes(digit));
@@ -70,12 +106,12 @@ function evaluate(g,rows,limit=100){
  }
  return {n:horizon,model:score/horizon,uniform:base/horizon,hit,expected:horizon*5/space(g)}
 }
-const api={zones,windowCounts,modelZone,rankedExamples,evaluate,formatted,overlapAudit};
+const api={cfg,space,clean,probabilities,zones,windowCounts,modelZone,rankedExamples,evaluate,formatted,overlapAudit};
 if(typeof module==="object"&&module.exports){module.exports=api;return}
 root.StatTrendLab=api;
 const $=id=>document.getElementById(id),gameEl=$("stat-game"),windowEl=$("stat-window"),zoneEl=$("stat-zone"),sortEl=$("stat-sort");
 if(!gameEl)return;
-const cacheKey="fc3d_stat_trend_verified_v1";let cache={};
+const cacheKey="fc3d_stat_trend_independent_official_v2";let cache={};
 try{cache=JSON.parse(localStorage.getItem(cacheKey)||"{}");if(!cache||typeof cache!=="object")cache={}}catch(_){}
 let copyNumbers=[],err="",checked="",busy=false,rev=0,prevGame="",lastModelKey="",lastDiagnostic=null;
 function merge(key,incoming){
@@ -87,14 +123,12 @@ function merge(key,incoming){
 }
 async function sync(){
  if(busy)return;busy=true;err="";
- const results=await Promise.allSettled(["draws.json","pl3-draws.json","math-draws.json"].map(async path=>{
-  const r=await fetch("./"+path+"?stat="+Date.now(),{cache:"no-store"});if(!r.ok)throw Error(path);
+ try{
+  const r=await fetch("./stat-draws.json?stat="+Date.now(),{cache:"no-store"});
+  if(!r.ok)throw Error("stat-draws.json");
   const d=await r.json();
-  if(path==="draws.json")merge("fc3d",d);
-  else if(path==="pl3-draws.json")merge("pl3",d);
-  else for(const k of ["pl5","dlt","ssq"])if(d.games?.[k])merge(k,d.games[k]);
- }));
- if(results.some(r=>r.status==="rejected"))err="部分来源暂不可用，保留已验证历史。";
+  for(const k of Object.keys(cfg))if(d.games?.[k])merge(k,d.games[k])
+ }catch(e){err="独立官方样本库暂不可用，保留已验证独立缓存。";}
  checked=new Date().toLocaleString("zh-CN",{timeZone:"Asia/Shanghai",hour12:false});
  try{localStorage.setItem(cacheKey,JSON.stringify(cache))}catch(_){}
  busy=false;render()
@@ -104,7 +138,7 @@ function fix(x,n=5){return Number.isFinite(x)?x.toFixed(n):"—"}
 function render(){
  const key=gameEl.value,g=cfg[key],record=cache[key]||{},rows=clean(g,record.draws),limit=Number(windowEl.value)||100,n=Math.min(rows.length,limit);
  rev++;copyNumbers=[];$("stat-copy").disabled=true;$("stat-copy-status").textContent="";
- $("stat-meta").textContent=(rows.length?"最新正式历史："+rows[0].issue+"期 · "+rows[0].date+"｜当前样本 "+n+"期（已累计 "+rows.length+"期）":"尚无真实历史，等待联网")+(checked?"｜检查 "+checked:"")+(record.status&&record.status!=="ok"?"｜来源状态："+record.status:"")+(err?"｜"+err:"");
+ $("stat-meta").textContent=(rows.length?"独立官方样本最新："+rows[0].issue+"期 · "+rows[0].date+"｜当前样本 "+n+"期（已累计 "+rows.length+"期）":"尚无真实历史，等待联网")+(checked?"｜检查 "+checked:"")+(record.status&&record.status!=="ok"?"｜来源状态："+record.status:"")+(err?"｜"+err:"");
  const zz=zones(g,true);
  if(prevGame!==key){zoneEl.replaceChildren(...zz.map(z=>{let o=document.createElement("option");o.value=z.id;o.textContent=z.name;return o}));prevGame=key;}
  const z=zz.find(z=>z.id===zoneEl.value)||zz[0];
@@ -119,13 +153,13 @@ function render(){
  const audit=overlapAudit(g,rows,limit);
  const codes=audit.current;
  const previous=audit.prior.map((p,index)=>p?("按 "+p.issue+"期数据回算：重合 "+p.overlap+"/5 组"+(p.sameOrder?"（顺序也相同）":"")):"前"+(index+1)+"次样本不足");
- $("stat-audit").textContent="当前按 "+rows[0].issue+"期正式开奖计算（最新3期："+audit.actual.map(x=>x.issue+" "+x.num).join("；")+"）。"+previous.join("；")+"。这两组是使用历史截面重新计算的比较，不是当时已留档的实际预测。固定评分即使更新数据仍可能相同；不强制排除旧组合，也不代表重号概率更高。";copyNumbers=codes.slice();$("stat-copy").disabled=codes.length!==5;
+ $("stat-audit").textContent="当前按 "+rows[0].issue+"期正式开奖计算（最新3期："+audit.actual.map(x=>x.issue+" "+x.num).join("；")+"）。"+previous.join("；")+"。这两组是使用历史截面重新计算的比较，不是当时已留档的实际预测。独立模型重新计算后仍可能出现相同号码；不强制排除旧组合，也不代表重号概率更高。";copyNumbers=codes.slice();$("stat-copy").disabled=codes.length!==5;
  const list=$("stat-picks");list.replaceChildren(...codes.map((v,index)=>{const d=document.createElement("div");d.className="draw";const small=document.createElement("small");small.textContent="历史评分 "+(index+1);const b=document.createElement("b");b.textContent=v;b.style.fontSize=g.digits?"1.25rem":"1rem";b.style.whiteSpace="normal";d.append(small,b);return d}));
  const modelKey=key+"|"+limit+"|"+rows.map(x=>x.issue+":"+formatted(g,x)).join("/");
  if(modelKey!==lastModelKey){lastDiagnostic=evaluate(g,rows,limit);lastModelKey=modelKey}
  const bt=lastDiagnostic;
  $("stat-backtest").textContent=bt?"逐期前推 "+bt.n+"期｜Brier 均方误差：趋势 "+fix(bt.model)+" / 均匀 "+fix(bt.uniform)+"（越低越好）。"+(bt.model<bt.uniform?"此小样本历史评分较低，尚不能证明未来优势。":"该样本未优于均匀基准。")+" 完整号码5组命中 "+bt.hit+"次，等概率理论期望 "+fix(bt.expected,5)+"次。":"样本不足16期，暂不能进行无未来数据泄漏回测。";
- $("stat-pick-note").textContent="按当前样本固定模型排序；数字彩按位置，乐透按前后区无放回组合。录入新开奖号时重新计算；分数不等于中奖概率，排序相同并非未刷新。";
+ $("stat-pick-note").textContent="独立贝叶斯频率＋时间衰减＋条件转移历史评分；数字彩按位置，乐透按前后区无放回组合。录入新开奖号时重新计算；分数不等于中奖概率，排序相同并非未刷新。";
 }
 gameEl.addEventListener("change",render);windowEl.addEventListener("change",render);zoneEl.addEventListener("change",render);sortEl.addEventListener("change",render);$("stat-refresh").addEventListener("click",sync);
 $("stat-copy").addEventListener("click",async()=>{

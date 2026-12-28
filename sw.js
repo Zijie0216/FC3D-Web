@@ -1,5 +1,5 @@
-const CACHE_NAME = "fc3d-shell-v48";
-const SHELL = ["./", "./index.html", "./style.css?v=54", "./sync-freshness.js?v=1", "./app.js?v=53", "./advanced.js?v=14", "./smart-dan.js?v=7", "./wuxing-double-fly.js?v=11", "./comprehensive-demo.js?v=1", "./next-demo.js?v=6", "./analytics-extra.js?v=9", "./sum-riddle.js?v=1", "./bozhong-formula.js?v=2", "./directory.js?v=2", "./probability-lab.js?v=2", "./stat-trend-lab.js?v=2", "./manifest.webmanifest", "./icon.svg"];
+const CACHE_NAME = "fc3d-shell-v49";
+const SHELL = ["./", "./index.html", "./style.css?v=54", "./sync-freshness.js?v=1", "./app.js?v=53", "./advanced.js?v=14", "./smart-dan.js?v=7", "./wuxing-double-fly.js?v=11", "./comprehensive-demo.js?v=1", "./next-demo.js?v=6", "./analytics-extra.js?v=9", "./sum-riddle.js?v=1", "./bozhong-formula.js?v=2", "./directory.js?v=2", "./probability-lab.js?v=2", "./stat-trend-lab.js?v=3", "./manifest.webmanifest", "./icon.svg"];
 self.addEventListener("install", event => {
  event.waitUntil(caches.open(CACHE_NAME).then(cache => Promise.allSettled(SHELL.map(url=>cache.add(url)))).then(()=>self.skipWaiting()));
 });
@@ -9,7 +9,7 @@ self.addEventListener("activate", event => {
 self.addEventListener("fetch", event => {
  const req=event.request,url=new URL(req.url);
  if(req.method!=="GET"||url.origin!==self.location.origin)return;
- const data=/\/(draws|sync-status|recommendations|simulations|simulations-v2|pl3-draws|simulation-history|pl3-demo-history|math-draws)\.json$/.test(url.pathname);
+ const data=/\/(draws|sync-status|recommendations|simulations|simulations-v2|pl3-draws|simulation-history|pl3-demo-history|math-draws|stat-draws)\.json$/.test(url.pathname);
  const page=req.mode==="navigate"||url.pathname.endsWith(".html")||url.pathname.endsWith("/");
  if(data||page){
   const key=data?url.origin+url.pathname:req;

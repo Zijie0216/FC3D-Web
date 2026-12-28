@@ -7,6 +7,7 @@ on:
       - "sync_simulations.py"
       - "sync_pl3.py"
       - "sync_math.py"
+      - "sync_stat.py"
       - "probability-lab.js"
       - "test-probability-lab.cjs"
       - "test_pl3.py"
@@ -47,6 +48,9 @@ jobs:
       - name: Refresh auxiliary official lottery history
         continue-on-error: true
         run: python sync_math.py
+      - name: Refresh independent statistical model official history
+        continue-on-error: true
+        run: python sync_stat.py
       - name: Validate five-game probability lab
         run: node test-probability-lab.cjs
       - name: Commit updated history
@@ -54,7 +58,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add draws.json sync-status.json recommendations.json simulations-v2.json pl3-draws.json math-draws.json
+          git add draws.json sync-status.json recommendations.json simulations-v2.json pl3-draws.json math-draws.json stat-draws.json
           if git diff --cached --quiet; then
             echo "No history changes; verified latest data is already published."
             echo "changed=false" >> "$GITHUB_OUTPUT"
