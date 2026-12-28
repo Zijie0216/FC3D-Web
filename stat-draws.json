@@ -4,6 +4,14 @@
     "fc3d": {
       "draws": [
         {
+          "date": "2026-12-28",
+          "issue": "2026348",
+          "num": "391",
+          "sources": [
+            "上海福彩3D官方档案"
+          ]
+        },
+        {
           "date": "2026-12-27",
           "issue": "2026347",
           "num": "333",
@@ -804,13 +812,13 @@
           ]
         }
       ],
-      "count": 100,
+      "count": 101,
       "sourceUrls": [
         "https://www.swlc.net.cn/lottery/3d.html?limit=100&view=previous"
       ],
       "status": "ok",
       "conflicts": [],
-      "checkedAt": "2026-12-28T22:35:06+08:00"
+      "checkedAt": "2026-12-28T22:36:46+08:00"
     },
     "pl3": {
       "draws": [
@@ -992,7 +1000,7 @@
       ],
       "status": "ok",
       "conflicts": [],
-      "checkedAt": "2026-12-28T22:35:06+08:00"
+      "checkedAt": "2026-12-28T22:36:46+08:00"
     },
     "pl5": {
       "draws": [
@@ -1174,7 +1182,7 @@
       ],
       "status": "ok",
       "conflicts": [],
-      "checkedAt": "2026-12-28T22:35:06+08:00"
+      "checkedAt": "2026-12-28T22:36:46+08:00"
     },
     "dlt": {
       "draws": [
@@ -1566,7 +1574,7 @@
       ],
       "status": "ok",
       "conflicts": [],
-      "checkedAt": "2026-12-28T22:35:06+08:00"
+      "checkedAt": "2026-12-28T22:36:46+08:00"
     },
     "ssq": {
       "draws": [
@@ -3377,7 +3385,7 @@
       ],
       "status": "ok",
       "conflicts": [],
-      "checkedAt": "2026-12-28T22:35:06+08:00"
+      "checkedAt": "2026-12-28T22:36:46+08:00"
     }
   }
 }
