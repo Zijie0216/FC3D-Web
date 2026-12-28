@@ -1,5 +1,5 @@
 {
-  "source": "多源历史数据（19981独立档案、东方财富网、乐彩网公开历史、terry2010公开历史镜像、上海福彩官方历史公告、一定牛正式开奖历史）",
+  "source": "多源历史数据（19981独立档案、东方财富网、terry2010公开历史镜像、上海福彩官方历史公告、一定牛正式开奖历史）",
   "yiqicaiSourceUrl": "https://www.yiqicai.com/kj/fc3dkj/",
   "yiqicaiSourceStatus": "unavailable",
   "yiqicaiRecordsCount": 0,
@@ -20,18 +20,18 @@
       "recordsCount": 5,
       "latestIssue": "2026347"
     },
-    "cwl_official": {
-      "status": "unavailable",
-      "recordsCount": 0
-    },
     "ydniu_fc3d": {
       "status": "ok",
       "recordsCount": 30,
       "latestIssue": "2026347"
     },
-    "lecai_fc3d": {
+    "cwl_official": {
+      "status": "unavailable",
+      "recordsCount": 0
+    },
+    "archive": {
       "status": "ok",
-      "recordsCount": 10,
+      "recordsCount": 30,
       "latestIssue": "2026347"
     },
     "shanghai_official": {
@@ -39,10 +39,9 @@
       "recordsCount": 100,
       "latestIssue": "2026347"
     },
-    "archive": {
-      "status": "ok",
-      "recordsCount": 30,
-      "latestIssue": "2026347"
+    "lecai_fc3d": {
+      "status": "unavailable",
+      "recordsCount": 0
     },
     "yiqicai": {
       "status": "unavailable",
@@ -72,7 +71,6 @@
       "sources": [
         "archive",
         "eastmoney",
-        "lecai_fc3d",
         "primary",
         "shanghai_official",
         "ydniu_fc3d"
@@ -83,7 +81,6 @@
       "sources": [
         "archive",
         "eastmoney",
-        "lecai_fc3d",
         "primary",
         "shanghai_official",
         "ydniu_fc3d"
@@ -94,7 +91,6 @@
       "sources": [
         "archive",
         "eastmoney",
-        "lecai_fc3d",
         "primary",
         "shanghai_official",
         "ydniu_fc3d"
@@ -105,7 +101,6 @@
       "sources": [
         "archive",
         "eastmoney",
-        "lecai_fc3d",
         "primary",
         "shanghai_official",
         "ydniu_fc3d"
@@ -116,7 +111,6 @@
       "sources": [
         "archive",
         "eastmoney",
-        "lecai_fc3d",
         "primary",
         "shanghai_official",
         "ydniu_fc3d"
