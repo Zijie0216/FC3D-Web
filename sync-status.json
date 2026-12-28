@@ -1,6 +1,6 @@
 {
-  "checkedAt": "2026-12-29T06:23:23+08:00",
-  "nextCheckAt": "2026-12-29T06:25:00+08:00",
+  "checkedAt": "2026-12-29T06:26:25+08:00",
+  "nextCheckAt": "2026-12-29T06:30:00+08:00",
   "latestIssue": "2026348",
   "latestConfirmedIssue": "2026348",
   "pendingIssue": null,
@@ -42,17 +42,17 @@
       "recordsCount": 30,
       "latestIssue": "2026348"
     },
-    "archive": {
-      "status": "ok",
-      "recordsCount": 30,
-      "latestIssue": "2026348"
-    },
     "lecai_fc3d": {
       "status": "ok",
       "recordsCount": 10,
       "latestIssue": "2026348"
     },
-    "zhcw": {
+    "archive": {
+      "status": "ok",
+      "recordsCount": 30,
+      "latestIssue": "2026348"
+    },
+    "yiqicai": {
       "status": "unavailable",
       "recordsCount": 0
     },
@@ -64,7 +64,7 @@
       "status": "unavailable",
       "recordsCount": 0
     },
-    "yiqicai": {
+    "zhcw": {
       "status": "unavailable",
       "recordsCount": 0
     },
