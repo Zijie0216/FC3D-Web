@@ -6,6 +6,7 @@ for(const [key,g] of Object.entries(lab.cfg)){
  const rows=lab.clean(g,data[key]),z=st.zones(g);
  assert(rows.length>=15,key);const results=st.rankedExamples(g,rows,100);
  assert.equal(new Set(results).size,5,key);
+ const audit=st.overlapAudit(g,rows,100);assert.deepEqual(audit.current,results);assert.equal(audit.prior[0].issue,rows[1].issue);assert.equal(audit.prior[1].issue,rows[2].issue);assert(audit.prior.every(x=>x.overlap>=0&&x.overlap<=5));
  for(const zone of z){
   const model=st.modelZone(zone,rows,100);
   assert.equal(model.length,zone.n);
