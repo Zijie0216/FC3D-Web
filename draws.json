@@ -10,11 +10,6 @@
   "officialSourceStatus": "unavailable",
   "officialRecordsCount": 0,
   "sourceDiagnostics": {
-    "primary": {
-      "status": "ok",
-      "recordsCount": 7854,
-      "latestIssue": "2026347"
-    },
     "eastmoney": {
       "status": "ok",
       "recordsCount": 5,
@@ -29,15 +24,20 @@
       "recordsCount": 30,
       "latestIssue": "2026348"
     },
+    "lecai_fc3d": {
+      "status": "ok",
+      "recordsCount": 10,
+      "latestIssue": "2026348"
+    },
     "archive": {
       "status": "ok",
       "recordsCount": 30,
       "latestIssue": "2026348"
     },
-    "lecai_fc3d": {
+    "primary": {
       "status": "ok",
-      "recordsCount": 10,
-      "latestIssue": "2026348"
+      "recordsCount": 7854,
+      "latestIssue": "2026347"
     },
     "yiqicai": {
       "status": "unavailable",
