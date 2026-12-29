@@ -28,7 +28,7 @@ const opts=[];for(const isolated of allDigits){const rest=allDigits.filter(x=>x!
  }
  // Each prior digit bijectively maps targets to five relations × two parity outcomes.
  // Fixed smoothing and weights; no parameter adjustment based on the test outcomes.
- function runPrepared(rows,seed,anchor=null){
+ function runPrepared(rows,seed,anchor=null,includeDirect=false){
    if(!rows.length)return {error:"暂无已同步的正式开奖历史。"};
    if(typeof seed!=="string"||!/^\d{3}$/.test(seed))return {error:"请输入三位上期开奖号码。"};
    if(anchor!==null&&(typeof anchor!=="string"||!/^\d$/.test(anchor)))return {error:"独胆请输入0–9的一位数字。"};
@@ -45,10 +45,11 @@ const opts=[];for(const isolated of allDigits){const rest=allDigits.filter(x=>x!
    const w=new Float64Array(100);for(const [p,score] of pairWeights)w[Number(p)]=score;
 let best=null,bestScore=-Infinity; for(const o of opts){let wAll=0;for(const edges of o.edges)for(const x of edges)wAll+=w[x];const picks=o.edges.map(t=>[...t].sort((a,b)=>w[b]-w[a]||a-b).slice(0,2));for(let j=0;j<3;j++)for(const endpoint of o.triangles[j]){const rest=o.triangles[j].filter(x=>x!==endpoint);const bridge=pairId(endpoint,o.isolated),opposite=pairId(rest[0],rest[1]);const pri=[bridge,opposite,...picks[(j+1)%3],...picks[(j+2)%3]];const score=pri.reduce((s,x)=>s+w[x],0)+.5*(wAll+w[bridge]);if(score>bestScore+1e-14){bestScore=score;best={o,pri,bridge}}}}
 let rankedPairs=[...best.pri].sort((a,b)=>w[b]-w[a]||a-b).map(x=>String(x).padStart(2,"0"));const other=[...best.o.edges.flat(),best.bridge].filter(x=>!best.pri.includes(x));rankedPairs.push(...other.sort((a,b)=>w[b]-w[a]||a-b).map(x=>String(x).padStart(2,"0")));
-   const codes=weights.filter(c=>c.s!==seed&&(anchor===null||c.s.includes(anchor))).sort((a,b)=>b.w-a.w||a.s.localeCompare(b.s)).slice(0,12).map(c=>c.s);
-   return {seed,anchor,last:rows[0],n:f.n,samples:f.sample.length,pairPrimary:rankedPairs.slice(0,6),pairBackup:rankedPairs.slice(6,10),primary:codes.slice(0,8),backup:codes.slice(8,12)}
+   const rankedCodes=weights.filter(c=>c.s!==seed&&(anchor===null||c.s.includes(anchor))).sort((a,b)=>b.w-a.w||a.s.localeCompare(b.s));
+   const codes=rankedCodes.slice(0,12).map(c=>c.s);
+   return {seed,anchor,last:rows[0],n:f.n,samples:f.sample.length,pairPrimary:rankedPairs.slice(0,6),pairBackup:rankedPairs.slice(6,10),primary:codes.slice(0,8),backup:codes.slice(8,12),...(includeDirect?{directRank:rankedCodes.map(c=>c.s)}:{})}
  }
- function predict(rows,seed,anchor=null){const prepared=normalize(rows);return runPrepared(prepared,seed??prepared[0]?.num,anchor)}
+ function predict(rows,seed,anchor=null,includeDirect=false){const prepared=normalize(rows);return runPrepared(prepared,seed??prepared[0]?.num,anchor,includeDirect)}
  function pairBaseline(list){const allowed=new Set(list);return pool.reduce((n,c)=>n+Number(c.pairs.some(p=>allowed.has(p))),0)/1000}
  function backtest(rows,anchor=null,limit=100){
    const data=normalize(rows);let n=0,pairHits=0,pairAnyHits=0,primaryHits=0,anyHits=0,pairExpected=0,pairAnyExpected=0;
@@ -68,6 +69,7 @@ let rankedPairs=[...best.pri].sort((a,b)=>w[b]-w[a]||a-b).map(x=>String(x).padSt
 
 const engine=createCoverageExperiment();
 const MODEL_VERSION="triangle-bridge-v1";
+const DIRECT_VERSION="pair-derived-v2";
 const STATIC_CONTROL=["01","02","12","34","35","45","67","68","78","09"];
 function mergeRows(...sources){
  const map=new Map();
@@ -83,14 +85,26 @@ function fingerprint(rows){
  for(const r of rows){const s=r.issue+"|"+r.date+"|"+r.num+";";for(let i=0;i<s.length;i++)h=Math.imul(h^s.charCodeAt(i),16777619)}
  return rows.length+":"+(h>>>0).toString(16)
 }
+function directMap(rank,pairs){
+ const pairSet=new Set(pairs);
+ const result={};const keys=["auto"];
+ for(let a=0;a<10;a++){keys.push(String(a));for(let b=a+1;b<10;b++)keys.push(String(a)+String(b))}
+ for(const key of keys){const list=rank.filter(num=>{if(key==="auto")return engine.pairs(num).some(pair=>pairSet.has(pair));if(![...key].every(d=>num.includes(d)))return false;return [...num].some((digit,i)=>key.includes(digit)&&pairSet.has([...num].filter((_,j)=>i!==j).sort().join("")))}).slice(0,10);if(list.length!==10||new Set(list).size!==10)throw Error("direct candidate invariant "+key);result[key]=list}
+ return result;
+}
+function withDirect(rows,report){
+ const data=mergeRows(rows),p=engine.predict(data,data[0]?.num,null,true);
+ if(p.error)throw Error(p.error);
+ return {...report,directVersion:DIRECT_VERSION,directByAnchor:directMap(p.directRank,report.pairs)};
+}
 function makeReport(rows){
  const data=mergeRows(rows);if(!data.length)throw Error("empty history");
- const p=engine.predict(data,data[0].num);
+ const p=engine.predict(data,data[0].num,null,true);
  if(p.error)throw Error(p.error);
  const bt=engine.backtest(data,null,500);
  const pairs=[...p.pairPrimary,...p.pairBackup];
  if(pairs.length!==10||new Set(pairs).size!==10||engine.pairBaseline(pairs)!==0.492)throw Error("coverage invariant");
  const fixed=data.slice(0,500).filter(r=>engine.pairs(r.num).some(a=>STATIC_CONTROL.includes(a))).length;
- return {version:MODEL_VERSION,key:fingerprint(data),latest:data[0],count:data.length,training:p.n,pairs,coverage:engine.pairBaseline(pairs),backtest:{n:bt.n,hits:bt.pairAnyHits,baseline:bt.pairAnyExpected},staticControl:{n:Math.min(data.length,500),hits:fixed,coverage:0.492}}
+ return {version:MODEL_VERSION,key:fingerprint(data),latest:data[0],count:data.length,training:p.n,pairs,coverage:engine.pairBaseline(pairs),backtest:{n:bt.n,hits:bt.pairAnyHits,baseline:bt.pairAnyExpected},staticControl:{n:Math.min(data.length,500),hits:fixed,coverage:0.492},directVersion:DIRECT_VERSION,directByAnchor:directMap(p.directRank,pairs)}
 }
-module.exports={engine,mergeRows,fingerprint,makeReport,MODEL_VERSION};
+module.exports={engine,mergeRows,fingerprint,makeReport,withDirect,DIRECT_VERSION,MODEL_VERSION};

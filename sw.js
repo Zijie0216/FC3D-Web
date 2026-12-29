@@ -1,5 +1,5 @@
-const CACHE_NAME = "fc3d-shell-v51";
-const SHELL = ["./", "./index.html", "./style.css?v=54", "./sync-freshness.js?v=1", "./app.js?v=53", "./advanced.js?v=14", "./smart-dan.js?v=7", "./wuxing-double-fly.js?v=11", "./double-fly-lab.js?v=1", "./comprehensive-demo.js?v=1", "./next-demo.js?v=6", "./analytics-extra.js?v=10", "./sum-riddle.js?v=1", "./bozhong-formula.js?v=2", "./directory.js?v=3", "./probability-lab.js?v=2", "./stat-trend-lab.js?v=3", "./manifest.webmanifest", "./icon.svg"];
+const CACHE_NAME = "fc3d-shell-v52";
+const SHELL = ["./", "./index.html", "./style.css?v=54", "./sync-freshness.js?v=1", "./app.js?v=53", "./advanced.js?v=14", "./smart-dan.js?v=7", "./wuxing-double-fly.js?v=11", "./double-fly-lab.js?v=2", "./comprehensive-demo.js?v=1", "./next-demo.js?v=6", "./analytics-extra.js?v=10", "./sum-riddle.js?v=1", "./bozhong-formula.js?v=2", "./directory.js?v=3", "./probability-lab.js?v=2", "./stat-trend-lab.js?v=3", "./manifest.webmanifest", "./icon.svg"];
 self.addEventListener("install", event => {
  event.waitUntil(caches.open(CACHE_NAME).then(cache => Promise.allSettled(SHELL.map(url=>cache.add(url)))).then(()=>self.skipWaiting()));
 });
