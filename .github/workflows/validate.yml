@@ -52,6 +52,13 @@ jobs:
           assert.equal(calc('000').tailSpan,0);assert.equal(calc('999').weightedTail,45);
           for(const x of ['','8','82','1000','a24',824])assert.equal(calc(x),null);
           JS
+      - name: Verify public Bozhong formula library and five-mode charts
+        run: |
+          node --check bozhong-extended-core.js
+          node --check bozhong-extended.js
+          node --check bozhong-distribution-core.js
+          node --check bozhong-distribution.js
+          node test-bozhong-extended.cjs
       - name: Test classic yin-yang Hetu five-element model
         run: |
           node <<'JS'
