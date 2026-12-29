@@ -4,7 +4,7 @@ const API="https://fc3d-device-license.3866638381.workers.dev/api";
 const STRICT=false; // Owner enrollment stage. Switch to true only after the owner's installed app is verified.
 const $=id=>document.getElementById(id),screen=$("lic-screen"),open=$("lic-open"),admin=$("lic-admin"),activate=$("lic-activate"),msg=$("lic-message"),close=$("lic-close");
 const te=new TextEncoder(),hex=b=>[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join(""),b64=b=>btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
-let device=null,verified=null,busy=false,loaded=false,loadingScripts=null,opened=false,recoveryCreated=false;
+let device=null,verified=null,busy=false,loaded=false,loadingScripts=null,opened=false,recoveryCreated=false,connectionError="";
 function dbOpen(){return new Promise((res,rej)=>{const r=indexedDB.open("fc3d-license-key",1);r.onupgradeneeded=()=>r.result.createObjectStore("keys");r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error);});}
 function read(db){return new Promise((res,rej)=>{const r=db.transaction("keys").objectStore("keys").get("main");r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error);});}
 function add(db,k){return new Promise((res,rej)=>{const tx=db.transaction("keys","readwrite");tx.objectStore("keys").add(k,"main");tx.oncomplete=res;tx.onabort=()=>rej(tx.error);tx.onerror=()=>rej(tx.error);});}
@@ -40,28 +40,41 @@ async function loadApp(){
  }
  return loadingScripts;
 }
-async function unlock(){
+async function unlock(forceClose=false){
  if(!loaded){document.body.classList.add("license-locked");msg.textContent="正在加载原有APP功能…";}
- try{await loadApp();document.body.classList.remove("license-locked","license-panel-open");screen.hidden=true;opened=false;open.hidden=verified?.role==="member"&&verified?.enabled;open.textContent=verified?.role==="owner"?"授权管理":verified?.role==="member"?"设备已授权":"主设备绑定 / 授权";}
+ try{await loadApp();document.body.classList.remove("license-locked");if(opened&&!forceClose){screen.hidden=false;open.hidden=true;close.hidden=!allowed();document.body.classList.add("license-panel-open");return;}document.body.classList.remove("license-panel-open");screen.hidden=true;opened=false;open.hidden=verified?.role==="member"&&verified?.enabled;open.textContent=verified?.role==="owner"?"授权管理":verified?.role==="member"?"设备已授权":"主设备绑定 / 授权";}
  catch(e){lock(e.message);}
 }
-function display(s){verified=s;cacheState(s);$("lic-device").textContent="本安装设备标识："+s.device;
+function display(s){verified=s;if(!s.unverified)cacheState(s);$("lic-device").textContent="本安装设备标识："+s.device;
  if(s.role==="owner"){admin.hidden=false;activate.hidden=true;close.hidden=false;msg.textContent="主设备已绑定："+(s.enabled?"访问授权已启用":"尚未启用访问限制");$("lic-enable").hidden=s.enabled;$("lic-disable").hidden=!s.enabled;open.textContent="授权管理";}
  else{admin.hidden=true;activate.hidden=false;close.hidden=!allowed();msg.textContent=s.role==="member"?"当前设备已授权。":s.enabled?"请输入主设备发放的7位授权码。":"授权尚未启用。可输入主设备码进行首次绑定。";}
 }
+function keepPanel(){opened=true;screen.hidden=false;open.hidden=true;close.hidden=!allowed();document.body.classList.add("license-panel-open");}
 async function refresh(force=false){
- if(busy&&!force)return;
+ if(busy)return;
  busy=true;
- try{const s=await call("status");display(s);
+ try{const s=await call("status");connectionError="";display(s);
   if(!allowed()){lock("当前设备未授权。请向主设备获取独立7位授权码。");}
-  else if(opened&&screen.hidden===false){close.hidden=false;}
+  else if(opened){keepPanel();}
   else await unlock();
  }catch(e){
-  if(!STRICT&&!cachedEnabled()){verified={enabled:false,role:"none",device:"未连接"};await unlock();open.textContent="授权后台暂未连接";}else lock("无法连接或校验授权服务，请检查网络后重试。");
+  connectionError=(e?.message==="此浏览器无法安全保存设备密钥。")?e.message:"授权后台暂时无法连接，请检查网络，再点重试联网校验。";
+  if(!STRICT&&!cachedEnabled()){
+   verified={enabled:false,role:"none",device:"未连接",unverified:true};
+   if(opened){
+    keepPanel();admin.hidden=true;activate.hidden=false;
+    $("lic-device").textContent="设备授权尚未联网校验";
+    msg.textContent=connectionError;
+   }else await unlock();
+  }else {verified=null;lock(connectionError);if(opened)keepPanel();}
  }finally{busy=false;}
 }
-function panel(){opened=true;screen.hidden=false;close.hidden=!allowed();open.hidden=true;document.body.classList.add("license-panel-open");if(!verified){refresh();return;}display(verified);if(verified.role==="owner")list();}
-function hidePanel(){if(!allowed())return;document.body.classList.remove("license-panel-open");unlock();}
+function panel(){
+ keepPanel();
+ if(!verified||verified.unverified){msg.textContent=connectionError||"正在校验授权服务，请稍候…";refresh(true);return;}
+ display(verified);if(verified.role==="owner")list();
+}
+function hidePanel(){if(!allowed())return;opened=false;document.body.classList.remove("license-panel-open");unlock(true);}
 function showCode(code,kind){const out=$("lic-code-output");out.hidden=false;out.value=code;$("lic-code-label").textContent=kind+"（仅本次显示，复制后妥善保存）";$("lic-copy").hidden=false;}
 async function list(){
  try{const r=await call("list");const box=$("lic-list");box.replaceChildren();
@@ -72,7 +85,7 @@ async function list(){
  }catch(e){msg.textContent=e.message;}
 }
 async function action(type){
- if(busy)return;
+ if(busy){msg.textContent="正在联网校验，请稍候再点击。";return;}
  busy=true;try{
   if(type==="claim"){const code=$("lic-code").value.trim();if(!/^\d{7}$/.test(code))throw Error("请输入7位数字授权码");const s=await call("claim",code);$("lic-code").value="";display(s);if(s.role==="owner"){opened=true;screen.hidden=false;document.body.classList.add("license-panel-open");await list();}else{opened=false;document.body.classList.remove("license-panel-open");await unlock();}}
   if(type==="generate"){const r=await call("generate","",$("lic-label").value.trim().slice(0,60));showCode(r.code,"新成员授权码");$("lic-label").value="";await list();}
@@ -82,6 +95,8 @@ async function action(type){
  }catch(e){msg.textContent=e.message||"授权操作失败，请重试";}finally{busy=false;}
 }
 open.addEventListener("click",panel);close.addEventListener("click",hidePanel);
+$("lic-code").addEventListener("focus",()=>{keepPanel();});
+$("lic-code").addEventListener("input",()=>{keepPanel();});
 $("lic-retry").addEventListener("click",()=>refresh(true));for(const type of ["claim","generate","rotate","enable","disable"])$("lic-"+type).addEventListener("click",()=>action(type));
 $("lic-copy").addEventListener("click",async()=>{try{await navigator.clipboard.writeText($("lic-code-output").value);msg.textContent="授权码已复制。"}catch{$("lic-code-output").focus();$("lic-code-output").select();msg.textContent="请选择并复制授权码。"}});
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)refresh()});
