@@ -45,11 +45,11 @@ async function loadApp(){
 }
 async function unlock(forceClose=false){
  if(!loaded){document.body.classList.add("license-locked");msg.textContent="正在加载原有APP功能…";}
- try{await loadApp();document.body.classList.remove("license-locked");if(opened&&!forceClose){screen.hidden=false;open.hidden=true;close.hidden=!mayClose();document.body.classList.add("license-panel-open");return;}document.body.classList.remove("license-panel-open");screen.hidden=true;opened=false;open.hidden=verified?.role==="member"&&verified?.enabled;open.textContent=verified?.role==="owner"?(verified.enabled?"授权管理 · 已启用":"授权管理"):verified?.role==="member"?"设备已授权":"主设备绑定 / 授权";}
+ try{await loadApp();document.body.classList.remove("license-locked");if(opened&&!forceClose){screen.hidden=false;open.hidden=true;close.hidden=!mayClose();document.body.classList.add("license-panel-open");return;}document.body.classList.remove("license-panel-open");screen.hidden=true;opened=false;open.hidden=verified?.role==="member"&&verified?.enabled;open.textContent=verified?.role==="owner"&&verified.enabled?"授权 ✓":"授权";}
  catch(e){lock(e.message);}
 }
 function display(s){verified=s;if(!s.unverified)cacheState(s);$("lic-device").textContent="本安装设备标识："+s.device;
- if(s.role==="owner"){admin.hidden=false;activate.hidden=true;close.hidden=!mayClose();msg.textContent="主设备已绑定："+(s.enabled?"访问授权已启用":"尚未启用访问限制");$("lic-enable").hidden=s.enabled;$("lic-disable").hidden=!s.enabled;open.textContent=s.enabled?"授权管理 · 已启用":"授权管理";}
+ if(s.role==="owner"){admin.hidden=false;activate.hidden=true;close.hidden=!mayClose();msg.textContent="主设备已绑定："+(s.enabled?"访问授权已启用":"尚未启用访问限制");$("lic-enable").hidden=s.enabled;$("lic-disable").hidden=!s.enabled;open.textContent=s.enabled?"授权 ✓":"授权";}
  else{admin.hidden=true;activate.hidden=false;close.hidden=!mayClose();msg.textContent=s.role==="member"?"当前设备已授权。":s.enabled?"请输入主设备发放的7位授权码。":"授权尚未启用。可输入主设备码进行首次绑定。";}
 }
 function keepPanel(){opened=true;screen.hidden=false;open.hidden=true;close.hidden=!mayClose();document.body.classList.add("license-panel-open");}
