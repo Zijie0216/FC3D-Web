@@ -39,16 +39,16 @@
       "recordsCount": 100,
       "latestIssue": "2026348"
     },
-    "yiqicai": {
-      "status": "unavailable",
-      "recordsCount": 0
-    },
     "lecai_fc3d": {
       "status": "ok",
       "recordsCount": 10,
       "latestIssue": "2026348"
     },
     "zhcw": {
+      "status": "unavailable",
+      "recordsCount": 0
+    },
+    "yiqicai": {
       "status": "unavailable",
       "recordsCount": 0
     },
