@@ -9,21 +9,23 @@
  const reports={},selected={};
  const games=["fc3d","pl3"];
  function anchorKey(value){return /^\d{1,2}$/.test(value)&&new Set(value).size===value.length?[...value].sort().join(""):""}
- function restore(game){selected[game]="auto";try{const k=anchorKey(localStorage.getItem("double-fly-anchor-"+game)||"");if(k){selected[game]=k;$("double-fly-dan-"+game).value=k}}catch{}}
- function save(game,key){try{if(key)localStorage.setItem("double-fly-anchor-"+game,key);else localStorage.removeItem("double-fly-anchor-"+game)}catch{}}
+ function restore(game){delete selected[game];$("double-fly-dan-"+game).value="";try{localStorage.removeItem("double-fly-anchor-"+game)}catch{}}
+ function save(game,key){}
  function renderDirect(game){
   const out=$("double-fly-direct-"+game),key=selected[game],r=reports[game];
   if(!key){out.innerHTML='<p class="hint">输入1–2个不同胆码，计算10组直选。</p>';return}
   if(!r){out.innerHTML='<p class="hint">等待最新正式开奖计算。</p>';return}
-  const nums=r.directVersion==="pair-derived-v2"?r.directByAnchor?.[key]:null;
-  if(!Array.isArray(nums)||nums.length!==10||new Set(nums).size!==10||!nums.every(n=>/^\d{3}$/.test(n)&&(key==="auto"?[0,1,2].some(i=>r.pairs.includes([...n].filter((_,j)=>j!==i).sort().join(""))):[...key].every(d=>n.includes(d))&&[...n].some((d,i)=>key.includes(d)&&r.pairs.includes([...n].filter((_,j)=>i!==j).sort().join("")))))){out.innerHTML='<p class="hint">直选数据暂不可用，等待同步。</p>';return}
-  out.innerHTML='<div class="wuxing-model-tag">最新开奖 '+safe(r.latest.issue)+'期 '+safe(r.latest.num)+' · '+(key==='auto'?'双飞自动组合':'双飞 + 胆码 '+key)+'</div><h3>直选参考 · 10组</h3><div class="wuxing-number-grid">'+nums.map(n=>'<span>'+n+'</span>').join("")+'</div><button type="button" class="ghost" data-double-copy="direct-'+game+'">复制10组直选</button><textarea readonly hidden id="double-fly-copy-direct-'+game+'">'+nums.join(" ")+'</textarea><p class="hint">由本期新版10组双飞组合生成，位置形态评分排序。可选胆码仅作组合约束。10组直选公平随机覆盖1%，仅供统计参考。</p>';
+  const nums=r.directVersion==="pair-anchor-v3"?r.directByAnchor?.[key]:null;
+  const source=(n,i)=>key.length===1?(r.pairs[i]&&[...r.pairs[i],key].sort().join("")===[...n].sort().join("")?r.pairs[i]:""):r.pairs.find(pair=>[...n].some((d,j)=>key.includes(d)&&[...n].filter((_,k)=>k!==j).sort().join("")===pair));
+  if(!Array.isArray(nums)||nums.length!==10||new Set(nums).size!==10||!nums.every((n,i)=>/^\d{3}$/.test(n)&&[...key].every(d=>n.includes(d))&&source(n,i))){out.innerHTML='<p class="hint">直选数据暂不可用，等待同步。</p>';return}
+  const pairs=nums.map(source);
+  out.innerHTML='<div class="wuxing-model-tag">最新开奖 '+safe(r.latest.issue)+'期 '+safe(r.latest.num)+' · 双飞 + 胆码 '+key+'</div><h3>直选参考 · 10组</h3><div class="wuxing-number-grid">'+nums.map(n=>'<span>'+n+'</span>').join("")+'</div><button type="button" class="ghost" data-double-copy="direct-'+game+'">复制10组直选</button><textarea readonly hidden id="double-fly-copy-direct-'+game+'">'+nums.join(" ")+'</textarea><p class="hint">依次对应双飞：'+pairs.join(" ")+'<br>每组均由当期实际双码与输入胆码组合，再按位置形态评分排列；无随机选号。10组直选公平随机覆盖1%，仅供统计参考。</p>';
  }
  function clearReport(game){delete reports[game];renderDirect(game)}
  for(const g of games){
   restore(g);
   $("double-fly-dan-"+g).addEventListener("input",()=>{delete selected[g];save(g,"");renderDirect(g)});
-  $("double-fly-direct-run-"+g).addEventListener("click",()=>{const value=$("double-fly-dan-"+g).value.trim(),key=value?anchorKey(value):"auto";if(!key){delete selected[g];save(g,"");$("double-fly-direct-"+g).innerHTML='<p class="hint">请输入1位或2位不同的数字（0–9）。</p>';return}selected[g]=key;save(g,key);renderDirect(g)});
+  $("double-fly-direct-run-"+g).addEventListener("click",()=>{const value=$("double-fly-dan-"+g).value.trim(),key=anchorKey(value);if(!key){delete selected[g];save(g,"");$("double-fly-direct-"+g).innerHTML='<p class="hint">请输入1位或2位不同的数字（0–9）。</p>';return}selected[g]=key;save(g,key);renderDirect(g)});
  }
  function latest(game){return game==="fc3d"?(typeof draws!=="undefined"?draws[0]:null):(typeof publishedPl3!=="undefined"?publishedPl3?.draws?.[0]:null)}
  function render(game,r){
