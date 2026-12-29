@@ -10,7 +10,7 @@ function run(pool,prior,fc,pl){
  for(const [game,rows] of Object.entries(games)){
   const old=prior?.games?.[game],key=fingerprint(rows);
   const unchanged=old?.key===key&&old?.version===MODEL_VERSION&&old?.pairs?.length===10;
-  report.games[game]=unchanged?(old.directVersion===DIRECT_VERSION&&Object.keys(old.directByAnchor||{}).length===56?old:withDirect(rows,old)):makeReport(rows);
+  report.games[game]=unchanged?(old.directVersion===DIRECT_VERSION&&Object.keys(old.directByAnchor||{}).length===55?old:withDirect(rows,old)):makeReport(rows);
  }
  return {pool:{...pool,games},report};
 }

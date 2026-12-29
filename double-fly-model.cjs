@@ -69,7 +69,7 @@ let rankedPairs=[...best.pri].sort((a,b)=>w[b]-w[a]||a-b).map(x=>String(x).padSt
 
 const engine=createCoverageExperiment();
 const MODEL_VERSION="triangle-bridge-v1";
-const DIRECT_VERSION="pair-derived-v2";
+const DIRECT_VERSION="pair-anchor-v3";
 const STATIC_CONTROL=["01","02","12","34","35","45","67","68","78","09"];
 function mergeRows(...sources){
  const map=new Map();
@@ -86,10 +86,23 @@ function fingerprint(rows){
  return rows.length+":"+(h>>>0).toString(16)
 }
 function directMap(rank,pairs){
- const pairSet=new Set(pairs);
- const result={};const keys=["auto"];
+ const pairSet=new Set(pairs),result={};
+ const keys=[];
  for(let a=0;a<10;a++){keys.push(String(a));for(let b=a+1;b<10;b++)keys.push(String(a)+String(b))}
- for(const key of keys){const list=rank.filter(num=>{if(key==="auto")return engine.pairs(num).some(pair=>pairSet.has(pair));if(![...key].every(d=>num.includes(d)))return false;return [...num].some((digit,i)=>key.includes(digit)&&pairSet.has([...num].filter((_,j)=>i!==j).sort().join("")))}).slice(0,10);if(list.length!==10||new Set(list).size!==10)throw Error("direct candidate invariant "+key);result[key]=list}
+ for(const key of keys){
+  let list;
+  if(key.length===1){
+   // Each selected double pair contributes its best exact positional permutation,
+   // after adding the required anchor digit. Ten different pairs yield ten different multisets.
+   list=pairs.map(p=>{const target=[...p,key].sort().join("");return rank.find(n=>[...n].sort().join("")===target)});
+  }else{
+   // Both supplied anchors must be present. A triple must be built by adding
+   // one of those anchors to an actual selected pair; score with the same deterministic weights.
+   list=rank.filter(num=>[...key].every(d=>num.includes(d))&&[...num].some((digit,i)=>key.includes(digit)&&pairSet.has([...num].filter((_,j)=>i!==j).sort().join("")))).slice(0,10);
+  }
+  if(list.length!==10||list.some(n=>!/^\d{3}$/.test(n))||new Set(list).size!==10)throw Error("direct candidate invariant "+key);
+  result[key]=list;
+ }
  return result;
 }
 function withDirect(rows,report){
