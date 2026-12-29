@@ -1,5 +1,5 @@
 {
-  "checkedAt": "2026-12-30T05:30:24+08:00",
+  "checkedAt": "2026-12-30T05:33:25+08:00",
   "nextCheckAt": "2026-12-30T05:35:00+08:00",
   "latestIssue": "2026349",
   "latestConfirmedIssue": "2026349",
@@ -25,8 +25,8 @@
   "sourceDiagnostics": {
     "primary": {
       "status": "ok",
-      "recordsCount": 7855,
-      "latestIssue": "2026348"
+      "recordsCount": 7856,
+      "latestIssue": "2026349"
     },
     "eastmoney": {
       "status": "ok",
@@ -47,6 +47,11 @@
       "recordsCount": 30,
       "latestIssue": "2026349"
     },
+    "shanghai_official": {
+      "status": "ok",
+      "recordsCount": 100,
+      "latestIssue": "2026349"
+    },
     "lecai_fc3d": {
       "status": "ok",
       "recordsCount": 10,
@@ -56,7 +61,7 @@
       "status": "unavailable",
       "recordsCount": 0
     },
-    "8200": {
+    "zhcw": {
       "status": "unavailable",
       "recordsCount": 0
     },
@@ -64,14 +69,9 @@
       "status": "unavailable",
       "recordsCount": 0
     },
-    "zhcw": {
+    "8200": {
       "status": "unavailable",
       "recordsCount": 0
-    },
-    "shanghai_official": {
-      "status": "ok",
-      "recordsCount": 100,
-      "latestIssue": "2026349"
     }
   },
   "officialArticleUrl": "https://www.cwl.gov.cn/ygkj/wqkjgg/fc3d/",
