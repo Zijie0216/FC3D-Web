@@ -15,11 +15,6 @@
       "recordsCount": 7855,
       "latestIssue": "2026348"
     },
-    "eastmoney": {
-      "status": "ok",
-      "recordsCount": 5,
-      "latestIssue": "2026348"
-    },
     "cwl_official": {
       "status": "unavailable",
       "recordsCount": 0
@@ -29,9 +24,9 @@
       "recordsCount": 30,
       "latestIssue": "2026348"
     },
-    "lecai_fc3d": {
+    "shanghai_official": {
       "status": "ok",
-      "recordsCount": 10,
+      "recordsCount": 100,
       "latestIssue": "2026348"
     },
     "archive": {
@@ -42,6 +37,11 @@
     "yiqicai": {
       "status": "unavailable",
       "recordsCount": 0
+    },
+    "lecai_fc3d": {
+      "status": "ok",
+      "recordsCount": 10,
+      "latestIssue": "2026348"
     },
     "zhcw": {
       "status": "unavailable",
@@ -55,9 +55,9 @@
       "status": "unavailable",
       "recordsCount": 0
     },
-    "shanghai_official": {
+    "eastmoney": {
       "status": "ok",
-      "recordsCount": 100,
+      "recordsCount": 5,
       "latestIssue": "2026348"
     }
   },
