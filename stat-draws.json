@@ -4,6 +4,14 @@
     "fc3d": {
       "draws": [
         {
+          "date": "2026-12-29",
+          "issue": "2026349",
+          "num": "902",
+          "sources": [
+            "上海福彩3D官方档案"
+          ]
+        },
+        {
           "date": "2026-12-28",
           "issue": "2026348",
           "num": "391",
@@ -812,13 +820,13 @@
           ]
         }
       ],
-      "count": 101,
+      "count": 102,
       "sourceUrls": [
         "https://www.swlc.net.cn/lottery/3d.html?limit=100&view=previous"
       ],
       "status": "ok",
       "conflicts": [],
-      "checkedAt": "2026-12-29T22:22:30+08:00"
+      "checkedAt": "2026-12-29T22:25:16+08:00"
     },
     "pl3": {
       "draws": [
@@ -1009,7 +1017,7 @@
       ],
       "status": "ok",
       "conflicts": [],
-      "checkedAt": "2026-12-29T22:22:30+08:00"
+      "checkedAt": "2026-12-29T22:25:16+08:00"
     },
     "pl5": {
       "draws": [
@@ -1200,7 +1208,7 @@
       ],
       "status": "ok",
       "conflicts": [],
-      "checkedAt": "2026-12-29T22:22:30+08:00"
+      "checkedAt": "2026-12-29T22:25:16+08:00"
     },
     "dlt": {
       "draws": [
@@ -1592,10 +1600,28 @@
       ],
       "status": "ok",
       "conflicts": [],
-      "checkedAt": "2026-12-29T22:22:30+08:00"
+      "checkedAt": "2026-12-29T22:25:16+08:00"
     },
     "ssq": {
       "draws": [
+        {
+          "back": [
+            3
+          ],
+          "date": "2026-12-29",
+          "front": [
+            5,
+            7,
+            15,
+            18,
+            27,
+            32
+          ],
+          "issue": "2026150",
+          "sources": [
+            "上海福彩"
+          ]
+        },
         {
           "back": [
             12
@@ -3397,13 +3423,13 @@
           ]
         }
       ],
-      "count": 100,
+      "count": 101,
       "sourceUrls": [
         "https://www.swlc.net.cn/lottery/ssq.html?limit=100&view=previous"
       ],
       "status": "ok",
       "conflicts": [],
-      "checkedAt": "2026-12-29T22:22:30+08:00"
+      "checkedAt": "2026-12-29T22:25:16+08:00"
     }
   }
 }
