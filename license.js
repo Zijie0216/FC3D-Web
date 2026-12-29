@@ -1,7 +1,7 @@
 (function(){
 "use strict";
 const API="https://fc3d-device-license.3866638381.workers.dev/api";
-const STRICT=false; // Owner enrollment stage. Switch to true only after the owner's installed app is verified.
+const STRICT=true; // Owner binding has been verified. Normal entrances now require an authorized installation.
 const $=id=>document.getElementById(id),screen=$("lic-screen"),open=$("lic-open"),admin=$("lic-admin"),activate=$("lic-activate"),msg=$("lic-message"),close=$("lic-close");
 const te=new TextEncoder(),hex=b=>[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join(""),b64=b=>btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
 let device=null,verified=null,busy=false,loaded=false,loadingScripts=null,opened=false,recoveryCreated=false,connectionError="",pendingConfirm=null;
@@ -30,7 +30,7 @@ async function call(action,code="",label="",target=""){
 }
 function cachedEnabled(){try{return localStorage.getItem("fc3d-license-enabled")==="1"}catch{return false}}
 function cacheState(s){try{localStorage.setItem("fc3d-license-enabled",s.enabled?"1":"0")}catch{}}
-function allowed(){return !!verified&&(!verified.enabled||verified.role==="owner"||verified.role==="member");}
+function allowed(){return !!verified&&!verified.unverified&&(verified.role==="owner"||verified.role==="member");}
 function mayClose(){return !!verified&&!verified.unverified&&(verified.role==="owner"||verified.role==="member");}
 function askConfirm(text,button="确认操作"){if(pendingConfirm)return Promise.resolve(false);$("lic-confirm-text").textContent=text;$("lic-confirm-yes").textContent=button;$("lic-confirm").hidden=false;return new Promise(resolve=>{pendingConfirm=resolve;});}
 function resolveConfirm(value){const fn=pendingConfirm;pendingConfirm=null;$("lic-confirm").hidden=true;if(fn)fn(value);}
@@ -45,18 +45,18 @@ async function loadApp(){
 }
 async function unlock(forceClose=false){
  if(!loaded){document.body.classList.add("license-locked");msg.textContent="正在加载原有APP功能…";}
- try{await loadApp();document.body.classList.remove("license-locked");if(opened&&!forceClose){screen.hidden=false;open.hidden=true;close.hidden=!mayClose();document.body.classList.add("license-panel-open");return;}document.body.classList.remove("license-panel-open");screen.hidden=true;opened=false;open.hidden=verified?.role==="member"&&verified?.enabled;open.textContent=verified?.role==="owner"&&verified.enabled?"授权 ✓":"授权";}
+ try{await loadApp();document.body.classList.remove("license-locked");if(opened&&!forceClose){screen.hidden=false;open.hidden=true;close.hidden=!mayClose();document.body.classList.add("license-panel-open");return;}document.body.classList.remove("license-panel-open");screen.hidden=true;opened=false;open.hidden=verified?.role!=="owner";open.textContent="授权";}
  catch(e){lock(e.message);}
 }
 function display(s){verified=s;if(!s.unverified)cacheState(s);$("lic-device").textContent="本安装设备标识："+s.device;
- if(s.role==="owner"){admin.hidden=false;activate.hidden=true;close.hidden=!mayClose();msg.textContent="主设备已绑定："+(s.enabled?"访问授权已启用":"尚未启用访问限制");$("lic-enable").hidden=s.enabled;$("lic-disable").hidden=!s.enabled;open.textContent=s.enabled?"授权 ✓":"授权";}
- else{admin.hidden=true;activate.hidden=false;close.hidden=!mayClose();msg.textContent=s.role==="member"?"当前设备已授权。":s.enabled?"请输入主设备发放的10位数字字母授权码。":"授权尚未启用。可输入主设备码进行首次绑定。";}
+ if(s.role==="owner"){admin.hidden=false;activate.hidden=true;close.hidden=!mayClose();msg.textContent="主设备已绑定 · 正常入口强制授权"+(s.enabled?"":"（后台开关待确认）");$("lic-enable").hidden=s.enabled;$("lic-disable").hidden=true;open.textContent="授权";}
+ else{admin.hidden=true;activate.hidden=false;close.hidden=!mayClose();msg.textContent=s.role==="member"?"当前设备已授权。":"请输入主设备发放的10位数字字母授权码。";}
 }
 function keepPanel(){opened=true;screen.hidden=false;open.hidden=true;close.hidden=!mayClose();document.body.classList.add("license-panel-open");}
 async function refresh(force=false){
  if(busy)return;
  busy=true;
- try{const s=await call("status");connectionError="";display(s);
+ try{let s=await call("status");connectionError="";if(s.role==="owner"&&!s.enabled){try{const enabled=await call("enable");if(enabled.role==="owner"&&enabled.enabled)s=enabled;}catch{/* Preserve verified owner access; owner can manually retry the flag. */}}display(s);
   if(!allowed()){lock("当前设备未授权。请向主设备获取独立10位数字字母授权码。");}
   else if(opened){keepPanel();}
   else await unlock();
@@ -73,6 +73,7 @@ async function refresh(force=false){
  }finally{busy=false;}
 }
 function panel(){
+ if(verified?.role!=="owner")return;
  keepPanel();
  if(!verified||verified.unverified){msg.textContent=connectionError||"正在校验授权服务，请稍候…";refresh(true);return;}
  display(verified);if(verified.role==="owner")list();
