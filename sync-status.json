@@ -1,6 +1,6 @@
 {
-  "checkedAt": "2026-12-30T02:34:24+08:00",
-  "nextCheckAt": "2026-12-30T02:35:00+08:00",
+  "checkedAt": "2026-12-30T02:37:22+08:00",
+  "nextCheckAt": "2026-12-30T02:40:00+08:00",
   "latestIssue": "2026349",
   "latestConfirmedIssue": "2026349",
   "pendingIssue": null,
@@ -33,14 +33,14 @@
       "recordsCount": 5,
       "latestIssue": "2026349"
     },
-    "cwl_official": {
-      "status": "unavailable",
-      "recordsCount": 0
-    },
     "ydniu_fc3d": {
       "status": "ok",
       "recordsCount": 30,
       "latestIssue": "2026349"
+    },
+    "cwl_official": {
+      "status": "unavailable",
+      "recordsCount": 0
     },
     "archive": {
       "status": "ok",
