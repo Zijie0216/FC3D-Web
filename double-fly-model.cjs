@@ -69,7 +69,7 @@ let rankedPairs=[...best.pri].sort((a,b)=>w[b]-w[a]||a-b).map(x=>String(x).padSt
 
 const engine=createCoverageExperiment();
 const MODEL_VERSION="triangle-bridge-v1";
-const DIRECT_VERSION="position-shape-v1";
+const DIRECT_VERSION="pair-derived-v2";
 const STATIC_CONTROL=["01","02","12","34","35","45","67","68","78","09"];
 function mergeRows(...sources){
  const map=new Map();
@@ -85,16 +85,17 @@ function fingerprint(rows){
  for(const r of rows){const s=r.issue+"|"+r.date+"|"+r.num+";";for(let i=0;i<s.length;i++)h=Math.imul(h^s.charCodeAt(i),16777619)}
  return rows.length+":"+(h>>>0).toString(16)
 }
-function directMap(rank){
- const result={};const keys=[];
+function directMap(rank,pairs){
+ const pairSet=new Set(pairs);
+ const result={};const keys=["auto"];
  for(let a=0;a<10;a++){keys.push(String(a));for(let b=a+1;b<10;b++)keys.push(String(a)+String(b))}
- for(const key of keys){const list=rank.filter(num=>[...key].every(d=>num.includes(d))).slice(0,10);if(list.length!==10||new Set(list).size!==10)throw Error("direct candidate invariant");result[key]=list}
+ for(const key of keys){const list=rank.filter(num=>{if(key==="auto")return engine.pairs(num).some(pair=>pairSet.has(pair));if(![...key].every(d=>num.includes(d)))return false;return [...num].some((digit,i)=>key.includes(digit)&&pairSet.has([...num].filter((_,j)=>i!==j).sort().join("")))}).slice(0,10);if(list.length!==10||new Set(list).size!==10)throw Error("direct candidate invariant "+key);result[key]=list}
  return result;
 }
 function withDirect(rows,report){
  const data=mergeRows(rows),p=engine.predict(data,data[0]?.num,null,true);
  if(p.error)throw Error(p.error);
- return {...report,directVersion:DIRECT_VERSION,directByAnchor:directMap(p.directRank)};
+ return {...report,directVersion:DIRECT_VERSION,directByAnchor:directMap(p.directRank,report.pairs)};
 }
 function makeReport(rows){
  const data=mergeRows(rows);if(!data.length)throw Error("empty history");
@@ -104,6 +105,6 @@ function makeReport(rows){
  const pairs=[...p.pairPrimary,...p.pairBackup];
  if(pairs.length!==10||new Set(pairs).size!==10||engine.pairBaseline(pairs)!==0.492)throw Error("coverage invariant");
  const fixed=data.slice(0,500).filter(r=>engine.pairs(r.num).some(a=>STATIC_CONTROL.includes(a))).length;
- return {version:MODEL_VERSION,key:fingerprint(data),latest:data[0],count:data.length,training:p.n,pairs,coverage:engine.pairBaseline(pairs),backtest:{n:bt.n,hits:bt.pairAnyHits,baseline:bt.pairAnyExpected},staticControl:{n:Math.min(data.length,500),hits:fixed,coverage:0.492},directVersion:DIRECT_VERSION,directByAnchor:directMap(p.directRank)}
+ return {version:MODEL_VERSION,key:fingerprint(data),latest:data[0],count:data.length,training:p.n,pairs,coverage:engine.pairBaseline(pairs),backtest:{n:bt.n,hits:bt.pairAnyHits,baseline:bt.pairAnyExpected},staticControl:{n:Math.min(data.length,500),hits:fixed,coverage:0.492},directVersion:DIRECT_VERSION,directByAnchor:directMap(p.directRank,pairs)}
 }
 module.exports={engine,mergeRows,fingerprint,makeReport,withDirect,DIRECT_VERSION,MODEL_VERSION};
