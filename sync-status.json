@@ -1,6 +1,6 @@
 {
-  "checkedAt": "2026-12-30T02:43:26+08:00",
-  "nextCheckAt": "2026-12-30T02:45:00+08:00",
+  "checkedAt": "2026-12-30T02:46:23+08:00",
+  "nextCheckAt": "2026-12-30T02:50:00+08:00",
   "latestIssue": "2026349",
   "latestConfirmedIssue": "2026349",
   "pendingIssue": null,
@@ -16,20 +16,17 @@
     "东方财富网",
     "乐彩网公开历史",
     "terry2010公开历史镜像",
+    "上海福彩官方历史公告",
     "一定牛正式开奖历史"
   ],
   "officialSourceStatus": "unavailable",
   "officialRecordsCount": 0,
-  "shanghaiSourceStatus": "unavailable",
+  "shanghaiSourceStatus": "ok",
   "sourceDiagnostics": {
     "primary": {
       "status": "ok",
       "recordsCount": 7855,
       "latestIssue": "2026348"
-    },
-    "cwl_official": {
-      "status": "unavailable",
-      "recordsCount": 0
     },
     "eastmoney": {
       "status": "ok",
@@ -41,9 +38,18 @@
       "recordsCount": 30,
       "latestIssue": "2026349"
     },
+    "cwl_official": {
+      "status": "unavailable",
+      "recordsCount": 0
+    },
     "archive": {
       "status": "ok",
       "recordsCount": 30,
+      "latestIssue": "2026349"
+    },
+    "shanghai_official": {
+      "status": "ok",
+      "recordsCount": 100,
       "latestIssue": "2026349"
     },
     "lecai_fc3d": {
@@ -55,7 +61,7 @@
       "status": "unavailable",
       "recordsCount": 0
     },
-    "zhcw": {
+    "8200": {
       "status": "unavailable",
       "recordsCount": 0
     },
@@ -63,11 +69,7 @@
       "status": "unavailable",
       "recordsCount": 0
     },
-    "8200": {
-      "status": "unavailable",
-      "recordsCount": 0
-    },
-    "shanghai_official": {
+    "zhcw": {
       "status": "unavailable",
       "recordsCount": 0
     }
