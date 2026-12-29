@@ -1,26 +1,13 @@
 {
-  "checkedAt": "2026-12-29T21:20:23+08:00",
+  "checkedAt": "2026-12-29T21:21:24+08:00",
   "nextCheckAt": "2026-12-29T21:25:00+08:00",
-  "latestIssue": "2026348",
-  "latestConfirmedIssue": "2026348",
-  "pendingIssue": "2026349",
-  "pendingDraws": [
-    {
-      "issue": "2026349",
-      "candidates": [
-        {
-          "number": "902",
-          "date": "2026-12-29",
-          "sources": [
-            "ydniu_fc3d"
-          ]
-        }
-      ]
-    }
-  ],
-  "status": "waiting_for_confirmation",
-  "latestDrawDate": "2026-12-28",
-  "latestNumber": "391",
+  "latestIssue": "2026349",
+  "latestConfirmedIssue": "2026349",
+  "pendingIssue": null,
+  "pendingDraws": [],
+  "status": "ok",
+  "latestDrawDate": "2026-12-29",
+  "latestNumber": "902",
   "count": 1000,
   "verifiedLatestCount": 5,
   "schedule": "北京时间17:00模拟试机号与关注码同步；21:25后福彩3D及排列三正式开奖核验，目标21:40前刷新；后台每5分钟检查，网页每分钟读取，实际发布可能延迟。",
@@ -45,14 +32,9 @@
       "status": "unavailable",
       "recordsCount": 0
     },
-    "ydniu_fc3d": {
+    "eastmoney": {
       "status": "ok",
-      "recordsCount": 30,
-      "latestIssue": "2026349"
-    },
-    "shanghai_official": {
-      "status": "ok",
-      "recordsCount": 100,
+      "recordsCount": 5,
       "latestIssue": "2026348"
     },
     "archive": {
@@ -60,25 +42,30 @@
       "recordsCount": 30,
       "latestIssue": "2026348"
     },
-    "eastmoney": {
+    "ydniu_fc3d": {
       "status": "ok",
-      "recordsCount": 5,
-      "latestIssue": "2026348"
+      "recordsCount": 30,
+      "latestIssue": "2026349"
     },
     "lecai_fc3d": {
       "status": "ok",
       "recordsCount": 10,
+      "latestIssue": "2026349"
+    },
+    "shanghai_official": {
+      "status": "ok",
+      "recordsCount": 100,
       "latestIssue": "2026348"
+    },
+    "yiqicai": {
+      "status": "unavailable",
+      "recordsCount": 0
     },
     "zhcw": {
       "status": "unavailable",
       "recordsCount": 0
     },
     "8200": {
-      "status": "unavailable",
-      "recordsCount": 0
-    },
-    "yiqicai": {
       "status": "unavailable",
       "recordsCount": 0
     },
