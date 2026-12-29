@@ -27,6 +27,8 @@ jobs:
           node --check wuxing-double-fly.js
           node --check sw.js
           node --check bozhong-formula.js
+      - name: Test direct-number five-column formatting
+        run: node test-direct-format.cjs
       - name: Test grouped directory navigation
         run: node test-directory.cjs
       - name: Validate double-fly experiment and archive
