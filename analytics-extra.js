@@ -76,7 +76,7 @@ function getTrials(key){
  const history=historyFeed?.draws;
  const byIssue=new Map();
  for(const r of [...(Array.isArray(history)?history:[]),...(Array.isArray(feed.draws)?feed.draws:[])])if(safeDigits(r.issue,7)&&safeDigits(r.num))byIssue.set(r.issue,r);
- const rows=[...byIssue.values()].filter(r=>safeDigits(r.issue,7)&&safeDigits(r.num)).map(r=>({issue:r.issue,num:r.num,watch:(safeDigits(r.watch)||typeof r.watch==="string"&&/^\d,\d$/.test(r.watch))?r.watch:null,gold:safeDigits(r.gold,1)?r.gold:null,recommend:safeDigits(r.recommend,1)?r.recommend:null,correspond:safeDigits(r.correspond)?r.correspond:null})).sort((a,b)=>b.issue.localeCompare(a.issue));
+ const rows=[...byIssue.values()].filter(r=>safeDigits(r.issue,7)&&safeDigits(r.num)).map(r=>({issue:r.issue,num:r.num,watch:(safeDigits(r.watch)||typeof r.watch==="string"&&/^\d,\d$/.test(r.watch))?r.watch:null,gold:safeDigits(r.gold,1)?r.gold:null,recommend:safeDigits(r.recommend,1)?r.recommend:null,correspond:safeDigits(r.correspond)?r.correspond:null,articleUrl:typeof r.source==="string"&&r.source.startsWith("https://mp.weixin.qq.com/s/")?r.source:null})).sort((a,b)=>b.issue.localeCompare(a.issue));
  return {...meta,source:typeof historyFeed?.source==="string"&&historyFeed.source.startsWith("https://mp.weixin.qq.com/s/")?historyFeed.source:meta.source,rows,status:extraHealth["simulations-v2.json"]==="cached"&&feed.status==="ok"?"unavailable":feed.status||historyFeed?.status||"unavailable",checkedAt:typeof feed.checkedAt==="string"?feed.checkedAt:"",publishedAt:typeof historyFeed?.publishedAt==="string"?historyFeed.publishedAt:""};
 }
 function trialWaiting(game,issue){
@@ -119,7 +119,7 @@ function renderSimulation(){
    const details=document.createElement("details"),summary=document.createElement("summary");summary.textContent="查看最近"+Math.min(50,f.rows.length)+"期同源记录";details.append(summary);
    const table=document.createElement("table");table.className="review-table trial-history";table.innerHTML="<thead><tr><th>期号</th><th>模拟号</th><th>关注码</th><th>对应码</th><th>"+(prefix==="report"?"金/荐":"金码")+"</th></tr></thead><tbody>"+f.rows.slice(0,50).map(x=>"<tr><td>"+x.issue+"</td><td>"+x.num+"</td><td>"+(x.watch||"—")+"</td><td>"+(x.correspond||"—")+"</td><td>"+(x.recommend?"荐 "+x.recommend:x.gold?(prefix==="report"?"金 "+x.gold:x.gold):"—")+"</td></tr>").join("")+"</tbody></table>";details.append(table);section.append(details);
   }
-  const link=document.createElement("a");link.href=f.source;link.target="_blank";link.rel="noopener noreferrer";link.textContent="原始来源";section.append(link);out.append(section)
+  if(prefix==="report"&&!f.rows[0]?.articleUrl){const provenance=document.createElement("p");provenance.className="hint";provenance.textContent=f.rows.length?"本期来源：用户提供截图（未提供原文链接）":"暂无本期原文链接";section.append(provenance)}else{const link=document.createElement("a");link.href=prefix==="report"?f.rows[0].articleUrl:f.source;link.target="_blank";link.rel="noopener noreferrer";link.textContent=prefix==="report"?"本期原文链接（身份未核验）":"原始来源";section.append(link)}out.append(section)
  }
  renderTrialTrend();renderHomeTrials();
 }
