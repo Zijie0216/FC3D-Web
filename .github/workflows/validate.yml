@@ -39,6 +39,8 @@ jobs:
           node --check double-fly-model.cjs
           node --check sync-double-fly.cjs
           node test-double-fly-lab.cjs
+      - name: Verify 500-draw prospective audit and immutable predictions
+        run: node test-double-fly-prospective.cjs
       - name: Validate statistical trend lab
         run: node test-stat-trend-lab.cjs
       - name: Test documented Bozhong formulas
