@@ -194,7 +194,7 @@ async function refreshExtraData(){
 }
 document.getElementById("chart-window")?.addEventListener("change",renderTrendCharts);
 document.getElementById("copy-shrink")?.addEventListener("click",async()=>{
- const msg=document.getElementById("copy-status"),value=(window.lastShrinkMatches||[]).join("、");if(!value)return;
+ const msg=document.getElementById("copy-status"),value=directFormat.lines(window.lastShrinkMatches||[]);if(!value)return;
  try{await navigator.clipboard.writeText(value);msg.textContent="已复制 "+window.lastShrinkMatches.length+" 组。"}
  catch{const field=document.createElement("textarea");field.value=value;field.readOnly=true;msg.replaceChildren(field);field.select();msg.append("请长按复制。")}
 });

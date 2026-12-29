@@ -25,7 +25,7 @@
   const source=(n,i)=>key.length===1?(r.pairs[i]&&[...r.pairs[i],key].sort().join("")===[...n].sort().join("")?r.pairs[i]:""):r.pairs.find(pair=>[...n].some((d,j)=>key.includes(d)&&[...n].filter((_,k)=>k!==j).sort().join("")===pair));
   if(!Array.isArray(nums)||nums.length!==10||new Set(nums).size!==10||!nums.every((n,i)=>/^\d{3}$/.test(n)&&[...key].every(d=>n.includes(d))&&source(n,i))){out.innerHTML='<p class="hint">直选数据暂不可用，等待同步。</p>';return}
   const pairs=nums.map(source);
-  out.innerHTML='<div class="wuxing-model-tag">最新开奖 '+safe(r.latest.issue)+'期 '+safe(r.latest.num)+' · 双飞 + 胆码 '+key+'</div><h3>直选参考 · 10组</h3><div class="wuxing-number-grid">'+nums.map(n=>'<span>'+n+'</span>').join("")+'</div><button type="button" class="ghost" data-double-copy="direct-'+game+'">复制10组直选</button><textarea readonly hidden id="double-fly-copy-direct-'+game+'">'+nums.join(" ")+'</textarea><p class="hint">依次对应双飞：'+pairs.join(" ")+'<br>每组均由当期实际双码与输入胆码组合，再按位置形态评分排列；无随机选号。10组直选公平随机覆盖1%，仅供统计参考。</p>';
+  out.innerHTML='<div class="wuxing-model-tag">最新开奖 '+safe(r.latest.issue)+'期 '+safe(r.latest.num)+' · 双飞 + 胆码 '+key+'</div><h3>直选参考 · 10组</h3><div class="wuxing-number-grid direct-five-grid">'+nums.map(n=>'<span>'+n+'</span>').join("")+'</div><button type="button" class="ghost" data-double-copy="direct-'+game+'">复制10组直选</button><textarea readonly hidden id="double-fly-copy-direct-'+game+'">'+directFormat.lines(nums)+'</textarea><p class="hint">依次对应双飞：'+pairs.join(" ")+'<br>每组均由当期实际双码与输入胆码组合，再按位置形态评分排列；无随机选号。10组直选公平随机覆盖1%，仅供统计参考。</p>';
  }
  function clearReport(game){delete reports[game];renderDirect(game)}
  for(const g of games){

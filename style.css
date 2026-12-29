@@ -304,3 +304,12 @@ main[data-current-view="home"] .hero,main[data-current-view="latest"] .hero{disp
 #double-fly-lab .double-fly-game-tabs button{width:100%;min-width:0;min-height:44px;border:1px solid var(--line);background:#142238;color:var(--muted);font-weight:700;border-radius:10px;padding:10px 5px;text-align:center}
 #double-fly-lab .double-fly-game-tabs button[aria-selected="true"]{background:#204d9b;border-color:#5792eb;color:#fff}
 #double-fly-lab .double-fly-pane[hidden]{display:none!important}
+
+/* Complete ordered digit-game codes: fixed five columns at every viewport. */
+.direct-five-grid,#wuxing-double-fly .wuxing-number-grid.direct-five-grid{display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;gap:4px}
+.direct-five-grid>span,.direct-five-grid>.dan-card,.direct-five-grid>.draw,#wuxing-double-fly .wuxing-number-grid.direct-five-grid>span{min-width:0;text-align:center;padding:6px 2px;font-size:clamp(12px,3.5vw,18px);letter-spacing:0;font-variant-numeric:tabular-nums;white-space:nowrap}
+.direct-five-grid>.dan-card b,.direct-five-grid>.draw b{font-size:clamp(12px,3.5vw,18px)!important;letter-spacing:0;white-space:nowrap!important}
+.direct-five-grid>.dan-card small,.direct-five-grid>.dan-card span,.direct-five-grid>.draw small,.direct-five-grid>span>small{display:block;font-size:10px;white-space:normal;line-height:1.25;overflow-wrap:anywhere}
+.direct-copy-panel{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:8px 0}
+.direct-copy-text{width:100%;min-height:64px;font:16px monospace;color:var(--text);background:#0b1525;border:1px solid var(--line);border-radius:8px}
+.direct-copy-text[hidden]{display:none}

@@ -29,11 +29,13 @@ function renderDailyPicks(){
  const meta=$("daily-meta"),out=$("daily-result"),dateEl=$("daily-date"),posOut=$("daily-position-result"),total=$("daily-total-probability");
  if(!meta||!out)return;
  if(dateEl)dateEl.textContent="每分钟检查开奖 · 北京时间 "+new Intl.DateTimeFormat("zh-CN",{timeZone:"Asia/Shanghai",hour:"2-digit",minute:"2-digit",second:"2-digit",hour12:false}).format(new Date());
+ if($("daily-copy-panel"))$("daily-copy-panel").innerHTML="";
  if(draws.length<10){meta.textContent="至少需要10期真实历史数据；当前"+draws.length+"期。";out.innerHTML="";if(posOut)posOut.innerHTML="";if(total)total.textContent="暂无参考号码";return}
  const names=["百位","十位","个位"],{picks:all,positionPicks}=rankDailyPicks(draws),picks=all.slice(0,10);
  if(posOut)posOut.innerHTML=positionPicks.map((arr,k)=>"<div class='position-pick'><b>"+names[k]+"参考</b><div class='position-digits'>"+arr.map(x=>"<span>"+x.d+"</span>").join("")+"</div><small>近10期50% · 近30期30% · 近100期20%</small></div>").join("");
  meta.textContent="样本"+Math.min(100,draws.length)+"期｜最新正式开奖 "+draws[0].issue+" "+draws[0].num+"｜10组历史统计候选";
  out.innerHTML=picks.map((x,i)=>"<div class='dan-card'><small>参考 "+(i+1)+"</small><b>"+x.s+"</b><span>和值 "+x.sum+" · 跨度 "+x.span+"</span><small>单组理论概率 0.1%</small></div>").join("");
+ if($("daily-copy-panel"))$("daily-copy-panel").innerHTML=directFormat.panel(picks.map(x=>x.s));
  if(total)total.textContent=picks.length+"组不同直选号码合计理论概率："+(picks.length/10).toFixed(1)+"%（仅理论覆盖率）";
 }
 function selectedSample(){const n=Number($("sample-size")?.value||100);return draws.slice(0,Math.min(n,1000))}
@@ -119,7 +121,7 @@ function generateDan(){
  scored.sort((a,b)=>b.score-a.score||a.s.localeCompare(b.s));
  const top=scored.slice(0,10);
  $("dan-result").dataset.historyKey=syncFreshness.historyKey(draws);$("dan-result").dataset.lastInput=raw;
- $("dan-result").innerHTML='<div class="dan-meta">胆码：<b>'+dan.join("、")+'</b>　样本：近'+sample.length+'期 · 截至 '+draws[0].issue+'期　筛选后：'+scored.length+'组　和值：'+sumMin+'–'+sumMax+'　跨度：'+spanMin+'–'+spanMax+'</div>'+(top.length?'<div class="dan-grid">'+top.map((x,i)=>'<div class="dan-card"><small>第'+(i+1)+'位</small><b>'+x.s+'</b><span>和值 '+x.sum+' · 跨度 '+x.span+'</span></div>').join("")+'</div>':"<p>当前筛选条件下没有符合的直选组合，请放宽范围。</p>")+'<p class="hint">排序依据：百十个位历史频次70% + 整体数字频次30%。这是历史统计排序，不是中奖概率预测。</p>';
+ $("dan-result").innerHTML='<div class="dan-meta">胆码：<b>'+dan.join("、")+'</b>　样本：近'+sample.length+'期 · 截至 '+draws[0].issue+'期　筛选后：'+scored.length+'组　和值：'+sumMin+'–'+sumMax+'　跨度：'+spanMin+'–'+spanMax+'</div>'+(top.length?'<div class="dan-grid direct-five-grid">'+top.map((x,i)=>'<div class="dan-card"><small>第'+(i+1)+'位</small><b>'+x.s+'</b><span>和值 '+x.sum+' · 跨度 '+x.span+'</span></div>').join("")+'</div>'+directFormat.panel(top.map(x=>x.s)):"<p>当前筛选条件下没有符合的直选组合，请放宽范围。</p>")+'<p class="hint">排序依据：百十个位历史频次70% + 整体数字频次30%。这是历史统计排序，不是中奖概率预测。</p>';
  
 }
 

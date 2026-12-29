@@ -142,17 +142,17 @@ async function render(){
  ["12 可选停止定理","E[Mτ]=E[M₀]=0（有界停止时）","最多100期的停止时：理论期望0","在满足定理条件时，选择何时停止不能制造额外数学优势。"]
  ];
  const area=$("prob-metrics");area.replaceChildren(...boxes.map(b=>card(...b)));
- $("prob-numbers").textContent=latest?"正在生成本期基准样本…":"等待真实开奖号同步后生成稳定的5组演示号码";
+ $("prob-numbers").classList.remove("direct-five-grid");$("prob-numbers").textContent=latest?"正在生成本期基准样本…":"等待真实开奖号同步后生成稳定的5组演示号码";
  if(!latest)return;
  try{
   const entries=await samples(key,latest.issue,5);if(id!==revision)return;
   copyList=entries.slice();$("prob-copy").disabled=false;
-  const holder=$("prob-numbers");holder.replaceChildren();for(const [i,num] of entries.entries()){const x=document.createElement("div");x.className="draw";const s=document.createElement("small");s.textContent="基准 "+(i+1);const b=document.createElement("b");b.textContent=num;x.append(s,b);holder.append(x)}
+  const holder=$("prob-numbers");holder.classList.toggle("direct-five-grid",!!g.digits);holder.replaceChildren();for(const [i,num] of entries.entries()){const x=document.createElement("div");x.className="draw";const s=document.createElement("small");s.textContent="基准 "+(i+1);const b=document.createElement("b");b.textContent=num;x.append(s,b);holder.append(x)}
   $("prob-sample-note").textContent="依据已核验最新期号 "+latest.issue+" 生成5组确定性均匀基准样本；下一次正式开奖数据更新时重新生成。非预测，单组完整命中概率 1/"+st.s.toLocaleString("zh-CN")+"。";
  }catch(e){if(id===revision)$("prob-numbers").textContent="当前浏览器不支持安全随机基准计算。";}
 }
 $("prob-copy").addEventListener("click",async()=>{
- const data=copyList.join("\n");if(copyList.length!==5)return;
+ const data=cfg[keyEl.value].digits?directFormat.lines(copyList):copyList.join("\n");if(copyList.length!==5)return;
  const status=$("prob-copy-status"),current=revision;
  let ok=false;
  try{await navigator.clipboard.writeText(data);ok=true}catch(_){

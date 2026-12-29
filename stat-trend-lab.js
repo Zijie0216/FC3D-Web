@@ -137,7 +137,7 @@ function pct(x,n=1){return (x*100).toFixed(n)+"%"}
 function fix(x,n=5){return Number.isFinite(x)?x.toFixed(n):"—"}
 function render(){
  const key=gameEl.value,g=cfg[key],record=cache[key]||{},rows=clean(g,record.draws),limit=Number(windowEl.value)||100,n=Math.min(rows.length,limit);
- rev++;copyNumbers=[];$("stat-copy").disabled=true;$("stat-copy-status").textContent="";
+ rev++;$("stat-picks").classList.remove("direct-five-grid");copyNumbers=[];$("stat-copy").disabled=true;$("stat-copy-status").textContent="";
  $("stat-meta").textContent=(rows.length?"独立官方样本最新："+rows[0].issue+"期 · "+rows[0].date+"｜当前样本 "+n+"期（已累计 "+rows.length+"期）":"尚无真实历史，等待联网")+(checked?"｜检查 "+checked:"")+(record.status&&record.status!=="ok"?"｜来源状态："+record.status:"")+(err?"｜"+err:"");
  const zz=zones(g,true);
  if(prevGame!==key){zoneEl.replaceChildren(...zz.map(z=>{let o=document.createElement("option");o.value=z.id;o.textContent=z.name;return o}));prevGame=key;}
@@ -154,7 +154,7 @@ function render(){
  const codes=audit.current;
  const previous=audit.prior.map((p,index)=>p?("按 "+p.issue+"期数据回算：重合 "+p.overlap+"/5 组"+(p.sameOrder?"（顺序也相同）":"")):"前"+(index+1)+"次样本不足");
  $("stat-audit").textContent="当前按 "+rows[0].issue+"期正式开奖计算（最新3期："+audit.actual.map(x=>x.issue+" "+x.num).join("；")+"）。"+previous.join("；")+"。这两组是使用历史截面重新计算的比较，不是当时已留档的实际预测。独立模型重新计算后仍可能出现相同号码；不强制排除旧组合，也不代表重号概率更高。";copyNumbers=codes.slice();$("stat-copy").disabled=codes.length!==5;
- const list=$("stat-picks");list.replaceChildren(...codes.map((v,index)=>{const d=document.createElement("div");d.className="draw";const small=document.createElement("small");small.textContent="历史评分 "+(index+1);const b=document.createElement("b");b.textContent=v;b.style.fontSize=g.digits?"1.25rem":"1rem";b.style.whiteSpace="normal";d.append(small,b);return d}));
+ const list=$("stat-picks");list.classList.toggle("direct-five-grid",!!g.digits);list.replaceChildren(...codes.map((v,index)=>{const d=document.createElement("div");d.className="draw";const small=document.createElement("small");small.textContent="历史评分 "+(index+1);const b=document.createElement("b");b.textContent=v;b.style.fontSize=g.digits?"1.25rem":"1rem";b.style.whiteSpace="normal";d.append(small,b);return d}));
  const modelKey=key+"|"+limit+"|"+rows.map(x=>x.issue+":"+formatted(g,x)).join("/");
  if(modelKey!==lastModelKey){lastDiagnostic=evaluate(g,rows,limit);lastModelKey=modelKey}
  const bt=lastDiagnostic;
@@ -163,7 +163,7 @@ function render(){
 }
 gameEl.addEventListener("change",render);windowEl.addEventListener("change",render);zoneEl.addEventListener("change",render);sortEl.addEventListener("change",render);$("stat-refresh").addEventListener("click",sync);
 $("stat-copy").addEventListener("click",async()=>{
- if(copyNumbers.length!==5)return;const current=rev,txt=copyNumbers.join("\n");let ok=false;
+ if(copyNumbers.length!==5)return;const current=rev,txt=cfg[gameEl.value].digits?directFormat.lines(copyNumbers):copyNumbers.join("\n");let ok=false;
  try{await navigator.clipboard.writeText(txt);ok=true}catch(_){const e=document.createElement("textarea");e.value=txt;e.style.position="fixed";e.style.opacity="0";document.body.append(e);e.select();try{ok=document.execCommand("copy")}catch(e){}e.remove()}
  if(rev===current)$("stat-copy-status").textContent=ok?"已复制5组":"复制失败，请长按复制";
 });

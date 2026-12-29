@@ -75,7 +75,7 @@ if(typeof document!=="undefined"){
  document.getElementById("sum-run")?.addEventListener("click",renderSumNumbers);
  document.getElementById("sum-value")?.addEventListener("input",renderSumNumbers);
  document.getElementById("sum-span")?.addEventListener("change",renderSumNumbers);
- document.getElementById("sum-copy")?.addEventListener("click",async()=>{const msg=document.getElementById("sum-copy-status"),value=sumNumbers.join("、");if(!value)return;try{await navigator.clipboard.writeText(value);msg.textContent="已复制 "+sumNumbers.length+" 组号码。"}catch{const field=document.createElement("textarea");field.value=value;field.readOnly=true;msg.replaceChildren(field);field.select();msg.append("请长按复制。")}});
+ document.getElementById("sum-copy")?.addEventListener("click",async()=>{const msg=document.getElementById("sum-copy-status"),value=directFormat.lines(sumNumbers);if(!value)return;try{await navigator.clipboard.writeText(value);msg.textContent="已复制 "+sumNumbers.length+" 组号码。"}catch{const field=document.createElement("textarea");field.value=value;field.readOnly=true;msg.replaceChildren(field);field.select();msg.append("请长按复制。")}});
  document.getElementById("riddle-run")?.addEventListener("click",renderRiddle);
  document.getElementById("riddle-clear")?.addEventListener("click",()=>{document.getElementById("riddle-text").value="";document.getElementById("sum-riddle-text").value="";renderRiddle()});
 }
