@@ -1,0 +1,11 @@
+body.license-locked>header,body.license-locked>main,body.license-locked>footer{display:none!important}
+#lic-screen[hidden],#lic-open[hidden],#lic-admin[hidden],#lic-activate[hidden],#lic-close[hidden],#lic-copy[hidden],#lic-code-output[hidden],#lic-enable[hidden],#lic-disable[hidden]{display:none!important}
+#lic-screen{position:fixed;inset:0;z-index:2147483000;overflow-y:auto;background:#111b2a;padding:calc(20px + env(safe-area-inset-top)) 16px calc(24px + env(safe-area-inset-bottom));color:#e7f0f9;box-sizing:border-box}
+#lic-screen .lic-card{max-width:520px;margin:auto;background:#1d2d40;border:1px solid #36516d;border-radius:16px;padding:18px;line-height:1.5}
+#lic-screen h2,#lic-screen h3{color:#f0f6fa;margin:0 0 12px}#lic-screen p{color:#c5d6e6;font-size:13px}
+#lic-screen label{display:block;margin:10px 0;color:#c5d6e6;font-size:13px}
+#lic-screen input{box-sizing:border-box;width:100%;font-size:18px;padding:10px;margin:4px 0;border-radius:8px;background:#0e1b2a;color:#fff;border:1px solid #68819b}
+#lic-screen button{margin:5px 5px 5px 0;min-height:40px}#lic-screen .lic-row{border-top:1px solid #3c5268;display:flex;align-items:center;justify-content:space-between;gap:7px;padding:6px 0;font-size:12px}
+#lic-screen #lic-code-output{font-variant-numeric:tabular-nums;font-size:27px;letter-spacing:.15em;text-align:center}
+#lic-open{font-size:12px;min-height:34px;margin:6px 0 0}
+body.license-panel-open{overflow:hidden}
