@@ -63,7 +63,7 @@ function classicUI(m){
  const status=s=>{$("wuxing-status").textContent=s};
  const chips=(a,kind="wuxing-chips")=>'<div class="'+kind+'">'+a.map(x=>'<span>'+x+'</span>').join("")+'</div>';
  const classicRate=(v,n)=>n?(100*v/n).toFixed(1)+"%":"—";
- function copyPanel(a,id,label){return '<div class="wuxing-copy-mini"><button class="ghost" data-classic-copy="'+id+'" type="button">'+label+'</button><textarea id="'+id+'" hidden readonly aria-label="'+label+'">'+a.join(" ")+'</textarea></div>'}
+ function copyPanel(a,id,label){return '<div class="wuxing-copy-mini"><button class="ghost" data-classic-copy="'+id+'" type="button">'+label+'</button><textarea id="'+id+'" hidden readonly aria-label="'+label+'">'+(id==="wuxing-copy-direct"?directFormat.lines(a):a.join(" "))+'</textarea></div>'}
  let useLive=true,lastKey="",danActive=false;
  const rowsFor=game=>{
    const current=game==="fc3d"?(typeof draws!=="undefined"&&Array.isArray(draws)?draws:[]):(typeof publishedPl3!=="undefined"?publishedPl3?.draws||[]:[]);
@@ -82,7 +82,7 @@ function classicUI(m){
    const p=m.predict(ctx.rows,ctx.seed,n);
    if(p.error){out.innerHTML='<p class="hint">'+p.error+'</p>';if(manual)status(p.error);return false}
    const bt=m.backtest(ctx.rows,n,100);
-   out.innerHTML='<div class="wuxing-model-tag">'+ctx.label+' · 指定独胆 '+n+'</div><h3>正选直选 · 8组</h3>'+chips(p.primary,"wuxing-number-grid")+'<h3>防守直选 · 4组</h3>'+chips(p.backup,"wuxing-number-grid")+copyPanel([...p.primary,...p.backup],"wuxing-copy-direct","复制12组")+'<p class="hint">直选回测（固定输入胆，最多100期）<br>正选 '+setLine(bt.primaryHits,bt.n,bt.primaryExpected)+'<br>合计 '+setLine(bt.anyHits,bt.n,bt.anyExpected)+'</p>';
+   out.innerHTML='<div class="wuxing-model-tag">'+ctx.label+' · 指定独胆 '+n+'</div><h3>直选 · 正选8组 / 防守4组</h3><div class="wuxing-number-grid direct-five-grid">'+[...p.primary,...p.backup].map((v,i)=>'<span><small>'+(i<8?"正选":"防守")+'</small>'+v+'</span>').join("")+'</div>'+copyPanel([...p.primary,...p.backup],"wuxing-copy-direct","复制12组")+'<p class="hint">直选回测（固定输入胆，最多100期）<br>正选 '+setLine(bt.primaryHits,bt.n,bt.primaryExpected)+'<br>合计 '+setLine(bt.anyHits,bt.n,bt.anyExpected)+'</p>';
    if(manual)status("已按输入独胆计算下期演示；每组均含该胆。");return true
  }
  function calcTriple(force=false){
