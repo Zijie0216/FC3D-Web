@@ -818,10 +818,18 @@
       ],
       "status": "ok",
       "conflicts": [],
-      "checkedAt": "2026-12-29T22:12:46+08:00"
+      "checkedAt": "2026-12-29T22:15:10+08:00"
     },
     "pl3": {
       "draws": [
+        {
+          "date": "2026-12-29",
+          "issue": "2026349",
+          "num": "335",
+          "sources": [
+            "上海体彩排列3公告"
+          ]
+        },
         {
           "date": "2026-12-28",
           "issue": "2026348",
@@ -993,17 +1001,25 @@
           ]
         }
       ],
-      "count": 21,
+      "count": 22,
       "sourceUrls": [
         "https://www.gstc.org.cn/wanfa/pl3_history",
         "https://www.shsportslottery.com/pl3/kjgg.html"
       ],
       "status": "ok",
       "conflicts": [],
-      "checkedAt": "2026-12-29T22:12:46+08:00"
+      "checkedAt": "2026-12-29T22:15:10+08:00"
     },
     "pl5": {
       "draws": [
+        {
+          "date": "2026-12-29",
+          "issue": "2026349",
+          "num": "33513",
+          "sources": [
+            "上海体彩网"
+          ]
+        },
         {
           "date": "2026-12-28",
           "issue": "2026348",
@@ -1175,14 +1191,14 @@
           ]
         }
       ],
-      "count": 21,
+      "count": 22,
       "sourceUrls": [
         "https://www.gstc.org.cn/wanfa/pl5_history",
         "https://www.shsportslottery.com/pl5/kjgg.html"
       ],
       "status": "ok",
       "conflicts": [],
-      "checkedAt": "2026-12-29T22:12:46+08:00"
+      "checkedAt": "2026-12-29T22:15:10+08:00"
     },
     "dlt": {
       "draws": [
@@ -1574,7 +1590,7 @@
       ],
       "status": "ok",
       "conflicts": [],
-      "checkedAt": "2026-12-29T22:12:46+08:00"
+      "checkedAt": "2026-12-29T22:15:10+08:00"
     },
     "ssq": {
       "draws": [
@@ -3385,7 +3401,7 @@
       ],
       "status": "ok",
       "conflicts": [],
-      "checkedAt": "2026-12-29T22:12:46+08:00"
+      "checkedAt": "2026-12-29T22:15:10+08:00"
     }
   }
 }
