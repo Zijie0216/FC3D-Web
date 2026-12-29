@@ -6,7 +6,7 @@ const defs=parseCards(html),primaryDefs=parseCards(html.match(/<section id="func
 const legacy=["next-demo","probability-lab","stat-trend-lab","latest","daily","gold","structure","charts","simulation","wuxing","dan","shrink","kill","stats","backtest","model","review","settings","riddle","bozhong"];
 assert.equal(primaryDefs.length,16);
 assert.equal(defs.length,24);
-assert.equal(primaryDefs[0].open,'double-fly-lab');assert.equal(primaryDefs[1].open,'wuxing');
+assert.deepEqual(primaryDefs.slice(0,2).map(({open,title})=>({open,title})),[{open:'wuxing',title:'双飞定胆'},{open:'double-fly-lab',title:'12胆定直'}]);
 assert.ok(legacy.every(v=>defs.some(d=>d.open===v)));
 assert.ok(html.includes('data-view="internal-only" aria-hidden="true" hidden><h2>组合观察</h2>'));
 assert.ok(html.includes('id="insights"'));
