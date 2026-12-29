@@ -10,6 +10,9 @@ on:
       - "sync_stat.py"
       - "sync-double-fly.cjs"
       - "double-fly-model.cjs"
+      - "double-fly-validation-model.cjs"
+      - "track-double-fly.cjs"
+      - "test-double-fly-prospective.cjs"
       - "test-double-fly-lab.cjs"
       - "probability-lab.js"
       - "test-probability-lab.cjs"
@@ -57,6 +60,9 @@ jobs:
       - name: Append verified draws and recalculate new double-fly experiment
         continue-on-error: true
         run: node sync-double-fly.cjs
+      - name: Lock and evaluate future 500 draw observations
+        continue-on-error: true
+        run: node track-double-fly.cjs
       - name: Validate new double-fly experiment
         continue-on-error: true
         run: node test-double-fly-lab.cjs
@@ -67,7 +73,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add draws.json sync-status.json recommendations.json simulations-v2.json pl3-draws.json math-draws.json stat-draws.json double-fly-history.json double-fly-lab.json
+          git add draws.json sync-status.json recommendations.json simulations-v2.json pl3-draws.json math-draws.json stat-draws.json double-fly-history.json double-fly-lab.json double-fly-prospective.json double-fly-prospective-summary.json
           if git diff --cached --quiet; then
             echo "No history changes; verified latest data is already published."
             echo "changed=false" >> "$GITHUB_OUTPUT"
