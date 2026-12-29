@@ -15,11 +15,6 @@
       "recordsCount": 7855,
       "latestIssue": "2026348"
     },
-    "eastmoney": {
-      "status": "ok",
-      "recordsCount": 5,
-      "latestIssue": "2026348"
-    },
     "lecai_fc3d": {
       "status": "ok",
       "recordsCount": 10,
@@ -48,15 +43,20 @@
       "status": "unavailable",
       "recordsCount": 0
     },
+    "zhcw": {
+      "status": "unavailable",
+      "recordsCount": 0
+    },
+    "eastmoney": {
+      "status": "ok",
+      "recordsCount": 5,
+      "latestIssue": "2026348"
+    },
     "8200": {
       "status": "unavailable",
       "recordsCount": 0
     },
     "9011": {
-      "status": "unavailable",
-      "recordsCount": 0
-    },
-    "zhcw": {
       "status": "unavailable",
       "recordsCount": 0
     }
