@@ -298,3 +298,9 @@ main[data-current-view="home"] .hero,main[data-current-view="latest"] .hero{disp
 #wuxing-double-fly .wuxing-output>.hint:last-child{margin:9px 0 0;font-size:12px;line-height:1.6}
 #wuxing-double-fly .wuxing-copy-mini textarea[hidden]{display:none}
 @media(max-width:350px){#wuxing-double-fly .wuxing-number-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* Two equal-width game tabs, independent calculation panels on mobile. */
+#double-fly-lab .double-fly-game-tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:14px 0 8px}
+#double-fly-lab .double-fly-game-tabs button{width:100%;min-width:0;min-height:44px;border:1px solid var(--line);background:#142238;color:var(--muted);font-weight:700;border-radius:10px;padding:10px 5px;text-align:center}
+#double-fly-lab .double-fly-game-tabs button[aria-selected="true"]{background:#204d9b;border-color:#5792eb;color:#fff}
+#double-fly-lab .double-fly-pane[hidden]{display:none!important}

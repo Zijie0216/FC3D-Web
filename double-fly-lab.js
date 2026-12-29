@@ -8,6 +8,12 @@
  let loading=false;
  const reports={},selected={};
  const games=["fc3d","pl3"];
+ function selectGame(g,focus=false){
+  for(const game of games){const chosen=game===g,button=$("double-fly-tab-"+game),pane=$("double-fly-pane-"+game);button.setAttribute("aria-selected",String(chosen));button.tabIndex=chosen?0:-1;pane.hidden=!chosen;if(chosen&&focus)button.focus()}
+ }
+ for(const g of games){const tab=$("double-fly-tab-"+g);tab.addEventListener("click",()=>selectGame(g));tab.addEventListener("keydown",e=>{if(["ArrowLeft","ArrowRight","Home","End"].includes(e.key)){e.preventDefault();selectGame(e.key==="Home"?"fc3d":e.key==="End"?"pl3":g==="fc3d"?"pl3":"fc3d",true)}})}
+ selectGame("fc3d");
+ 
  function anchorKey(value){return /^\d{1,2}$/.test(value)&&new Set(value).size===value.length?[...value].sort().join(""):""}
  function restore(game){delete selected[game];$("double-fly-dan-"+game).value="";try{localStorage.removeItem("double-fly-anchor-"+game)}catch{}}
  function save(game,key){}
