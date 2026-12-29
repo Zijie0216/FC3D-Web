@@ -31,6 +31,10 @@ jobs:
         run: node test-direct-format.cjs
       - name: Test grouped directory navigation
         run: node test-directory.cjs
+      - name: Test authorization endpoint failover
+        run: |
+          node --check license.js
+          node test-license-endpoints.cjs
       - name: Validate double-fly experiment and archive
         env:
           FULL_DOUBLE_FLY_TEST: '1'

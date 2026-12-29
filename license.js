@@ -1,6 +1,7 @@
 (function(){
 "use strict";
-const API="https://fc3d-device-license.3866638381.workers.dev/api";
+const APIS=["https://wuxingsuangfei-auth.pages.dev/api","https://fc3d-device-license.3866638381.workers.dev/api"];
+let activeAPI=APIS[0];
 const STRICT=true; // Owner binding has been verified. Normal entrances now require an authorized installation.
 const $=id=>document.getElementById(id),screen=$("lic-screen"),open=$("lic-open"),admin=$("lic-admin"),activate=$("lic-activate"),msg=$("lic-message"),close=$("lic-close");
 const te=new TextEncoder(),hex=b=>[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join(""),b64=b=>btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
@@ -17,16 +18,38 @@ async function getDevice(){
   return {...k,id:hex(await crypto.subtle.digest("SHA-256",te.encode(k.pub.x+"."+k.pub.y)))};
  }finally{db.close();}
 }
-async function post(body){
- const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),8500);
- try{const r=await fetch(API,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body),cache:"no-store",signal:controller.signal});const value=await r.json();if(!value.ok)throw Error(value.error||"授权校验失败");return value;}finally{clearTimeout(timer);}
+class LicenseConnectionError extends Error {}
+async function post(endpoint,body){
+ const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),10000);
+ try{
+  let r,value;
+  try{r=await fetch(endpoint,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body),cache:"no-store",signal:controller.signal});value=await r.json();}
+  catch{throw new LicenseConnectionError("授权服务连接失败");}
+  if(r.status>=500)throw new LicenseConnectionError("授权服务暂时不可用");
+  if(!value||typeof value.ok!=="boolean")throw new LicenseConnectionError("授权服务返回异常");
+  if(!value.ok)throw Error(value.error||"授权校验失败");
+  return value;
+ }finally{clearTimeout(timer);}
 }
 async function call(action,code="",label="",target=""){
  if(!device)device=await getDevice();
- const c=await post({action:"challenge",pub:device.pub});
- const body=JSON.stringify([action,device.id,c.nonce,code,label,target]);
- const sig=b64(await crypto.subtle.sign({name:"ECDSA",hash:"SHA-256"},device.privateKey,te.encode(body)));
- return post({action,pub:device.pub,nonce:c.nonce,sig,code,label,target});
+ const endpoints=[activeAPI,...APIS.filter(x=>x!==activeAPI)];
+ let lastError;
+ for(const endpoint of endpoints){
+  let c;
+  try{c=await post(endpoint,{action:"challenge",pub:device.pub});}
+  catch(e){if(!(e instanceof LicenseConnectionError))throw e;lastError=e;continue;}
+  const body=JSON.stringify([action,device.id,c.nonce,code,label,target]);
+  const sig=b64(await crypto.subtle.sign({name:"ECDSA",hash:"SHA-256"},device.privateKey,te.encode(body)));
+  try{const result=await post(endpoint,{action,pub:device.pub,nonce:c.nonce,sig,code,label,target});activeAPI=endpoint;return result;}
+  catch(e){
+   if(!(e instanceof LicenseConnectionError))throw e;
+   // A signed write may already have succeeded. Never replay it automatically.
+   if(action!=="status"&&action!=="list")throw Error("授权操作结果未确认，请先重试联网校验或查看授权列表，勿重复提交。");
+   lastError=e;
+  }
+ }
+ throw lastError||new LicenseConnectionError("授权服务连接失败");
 }
 function cachedEnabled(){try{return localStorage.getItem("fc3d-license-enabled")==="1"}catch{return false}}
 function cacheState(s){try{localStorage.setItem("fc3d-license-enabled",s.enabled?"1":"0")}catch{}}
