@@ -29,6 +29,14 @@ jobs:
           node --check bozhong-formula.js
       - name: Test grouped directory navigation
         run: node test-directory.cjs
+      - name: Validate double-fly experiment and archive
+        env:
+          FULL_DOUBLE_FLY_TEST: '1'
+        run: |
+          node --check double-fly-lab.js
+          node --check double-fly-model.cjs
+          node --check sync-double-fly.cjs
+          node test-double-fly-lab.cjs
       - name: Validate statistical trend lab
         run: node test-stat-trend-lab.cjs
       - name: Test documented Bozhong formulas
