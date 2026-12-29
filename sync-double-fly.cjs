@@ -1,6 +1,6 @@
 /* Append official, already-published FC3D/PL3 draws; do not truncate historical pool. */
 const fs=require("node:fs");
-const {mergeRows,fingerprint,makeReport,MODEL_VERSION}=require("./double-fly-model.cjs");
+const {mergeRows,fingerprint,makeReport,withDirect,MODEL_VERSION,DIRECT_VERSION}=require("./double-fly-model.cjs");
 const pp="double-fly-history.json",rp="double-fly-lab.json";
 const read=p=>JSON.parse(fs.readFileSync(p,"utf8"));
 const write=(p,obj)=>{const tmp=p+".tmp";fs.writeFileSync(tmp,JSON.stringify(obj)+"\n");fs.renameSync(tmp,p)};
@@ -9,7 +9,8 @@ function run(pool,prior,fc,pl){
  const report={version:MODEL_VERSION,games:{}};
  for(const [game,rows] of Object.entries(games)){
   const old=prior?.games?.[game],key=fingerprint(rows);
-  report.games[game]=old?.key===key&&old?.version===MODEL_VERSION&&old?.pairs?.length===10?old:makeReport(rows);
+  const unchanged=old?.key===key&&old?.version===MODEL_VERSION&&old?.pairs?.length===10;
+  report.games[game]=unchanged?(old.directVersion===DIRECT_VERSION&&Object.keys(old.directByAnchor||{}).length===55?old:withDirect(rows,old)):makeReport(rows);
  }
  return {pool:{...pool,games},report};
 }
