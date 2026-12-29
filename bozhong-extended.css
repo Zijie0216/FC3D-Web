@@ -1,0 +1,10 @@
+#bz-formula-library{border-top:1px solid #d3dbe5;padding-top:14px;margin:20px 0;min-width:0}
+#bz-formula-library details{margin:9px 0;border:1px solid #ccd6e0;border-radius:10px;padding:9px 11px}
+#bz-formula-library summary{font-weight:750;cursor:pointer;padding:5px 0}
+#bz-formula-library .bzlib-items{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin-top:10px}
+#bz-formula-library .bzlib-item{display:flex;align-items:center;justify-content:space-between;gap:7px;min-width:0;background:#edf3f9;border:1px solid #d7e0e9;color:#213347;border-radius:7px;padding:8px}
+#bz-formula-library .bzlib-item div{min-width:0;overflow-wrap:anywhere}
+#bz-formula-library .bzlib-item b{font-size:13px;display:block}
+#bz-formula-library .bzlib-item small{font-size:11px;display:block;color:#526477;margin-top:4px}
+#bz-formula-library .bzlib-item strong{font-size:19px;font-variant-numeric:tabular-nums;color:#a21936;flex-shrink:0}
+@media(max-width:360px){#bz-formula-library .bzlib-items{grid-template-columns:1fr}}
