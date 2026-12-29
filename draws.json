@@ -15,11 +15,6 @@
       "recordsCount": 7855,
       "latestIssue": "2026348"
     },
-    "shanghai_official": {
-      "status": "ok",
-      "recordsCount": 100,
-      "latestIssue": "2026348"
-    },
     "cwl_official": {
       "status": "unavailable",
       "recordsCount": 0
@@ -27,16 +22,17 @@
     "ydniu_fc3d": {
       "status": "ok",
       "recordsCount": 30,
+      "latestIssue": "2026349"
+    },
+    "shanghai_official": {
+      "status": "ok",
+      "recordsCount": 100,
       "latestIssue": "2026348"
     },
     "archive": {
       "status": "ok",
       "recordsCount": 30,
       "latestIssue": "2026348"
-    },
-    "yiqicai": {
-      "status": "unavailable",
-      "recordsCount": 0
     },
     "eastmoney": {
       "status": "ok",
@@ -48,15 +44,19 @@
       "recordsCount": 10,
       "latestIssue": "2026348"
     },
+    "zhcw": {
+      "status": "unavailable",
+      "recordsCount": 0
+    },
     "8200": {
       "status": "unavailable",
       "recordsCount": 0
     },
-    "9011": {
+    "yiqicai": {
       "status": "unavailable",
       "recordsCount": 0
     },
-    "zhcw": {
+    "9011": {
       "status": "unavailable",
       "recordsCount": 0
     }
@@ -123,7 +123,20 @@
       ]
     }
   ],
-  "pendingDraws": [],
+  "pendingDraws": [
+    {
+      "issue": "2026349",
+      "candidates": [
+        {
+          "number": "902",
+          "date": "2026-12-29",
+          "sources": [
+            "ydniu_fc3d"
+          ]
+        }
+      ]
+    }
+  ],
   "updatedAt": "2026-12-28T21:21:27+08:00",
   "count": 1000,
   "draws": [
