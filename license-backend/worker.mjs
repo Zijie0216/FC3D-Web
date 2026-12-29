@@ -4,6 +4,7 @@ const hex=b=>[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join(
 const randomHex=n=>hex(crypto.getRandomValues(new Uint8Array(n)));
 const b64d=s=>Uint8Array.from(atob(s.replace(/-/g,"+").replace(/_/g,"/")),c=>c.charCodeAt(0));
 const codeNumber=()=>{const max=4290000000;let x;do{x=crypto.getRandomValues(new Uint32Array(1))[0]}while(x>=max);return String(x%10000000).padStart(7,"0")};
+const memberCode=()=>{const alphabet="23456789ABCDEFGHJKLMNPQRSTUVWXYZ";let s;do{const b=crypto.getRandomValues(new Uint8Array(10));s=[...b].map(x=>alphabet[x&31]).join("");}while(!/[0-9]/.test(s)||!/[A-Z]/.test(s));return s};
 const pubOK=p=>p&&p.kty==="EC"&&p.crv==="P-256"&&/^[A-Za-z0-9_-]{43}$/.test(p.x)&&/^[A-Za-z0-9_-]{43}$/.test(p.y);
 const keyID=async p=>hex(await crypto.subtle.digest("SHA-256",te.encode(p.x+"."+p.y)));
 const resp=(obj,status=200)=>new Response(JSON.stringify(obj),{status,headers:{"content-type":"application/json; charset=utf-8","cache-control":"no-store","access-control-allow-origin":SITE,"access-control-allow-methods":"GET, POST, OPTIONS","access-control-allow-headers":"content-type","vary":"Origin"}});
@@ -23,7 +24,7 @@ export class LicenseStore{
  cleanup(){this.sql.exec("DELETE FROM nonces WHERE expires<?",Date.now());this.sql.exec("DELETE FROM throttles WHERE bucket<?",Math.floor(Date.now()/600000)-144)}
  async mint(kind,label,ownerID){
   for(let tries=0;tries<160;tries++){
-   const code=codeNumber(),hash=await mac(this.env.CODE_PEPPER,"code:"+code);
+   const code=kind==="member"?memberCode():codeNumber(),hash=await mac(this.env.CODE_PEPPER,"code:"+code);
    if(this.dev(ownerID)?.role!=="owner"||this.dev(ownerID)?.active!==1)return {ok:false,error:"主设备已变更"};
    const id=randomHex(12),now=Date.now();
    const row=this.sql.exec("INSERT OR IGNORE INTO codes(hash,id,kind,state,label,created) VALUES(?,?,?,'unused',?,?) RETURNING id",hash,id,kind,label,now).toArray()[0];
@@ -55,9 +56,9 @@ export class LicenseStore{
   if(!consumed)return resp({ok:false,error:"验证已过期，请重试"},401);
   if(b.action==="status")return resp(this.state(id));
   if(b.action==="claim"){
-   if(!/^\d{7}$/.test(code))return resp({ok:false,error:"请输入7位数字"},400);
+   if(!/^\d{7}$/.test(code)&&!(/^[A-Za-z0-9]{10}$/.test(code)&&/[A-Za-z]/.test(code)&&/[0-9]/.test(code)))return resp({ok:false,error:"请输入10位数字字母成员授权码，或7位主设备码"},400);
    if(!this.rate("claim-ip:"+ip,8,600000)||!this.rate("claim-device:"+id,8,600000)||!this.rate("claim-global",100,600000))return resp({ok:false,error:"验证次数过多，请10分钟后重试"},429);
-   const hash=await mac(this.env.CODE_PEPPER,"code:"+code),bootstrap=await mac(this.env.CODE_PEPPER,"code:"+this.env.OWNER_BOOTSTRAP);
+   const hash=await mac(this.env.CODE_PEPPER,"code:"+code.toUpperCase()),bootstrap=await mac(this.env.CODE_PEPPER,"code:"+this.env.OWNER_BOOTSTRAP);
    // Synchronous transaction across code ownership, device role and owner state; never issue a used code again.
    const result=this.ctx.storage.transactionSync(()=>{
     if(!this.get("owner_ready")&&hash===bootstrap){

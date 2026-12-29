@@ -50,14 +50,14 @@ async function unlock(forceClose=false){
 }
 function display(s){verified=s;if(!s.unverified)cacheState(s);$("lic-device").textContent="本安装设备标识："+s.device;
  if(s.role==="owner"){admin.hidden=false;activate.hidden=true;close.hidden=!mayClose();msg.textContent="主设备已绑定："+(s.enabled?"访问授权已启用":"尚未启用访问限制");$("lic-enable").hidden=s.enabled;$("lic-disable").hidden=!s.enabled;open.textContent=s.enabled?"授权 ✓":"授权";}
- else{admin.hidden=true;activate.hidden=false;close.hidden=!mayClose();msg.textContent=s.role==="member"?"当前设备已授权。":s.enabled?"请输入主设备发放的7位授权码。":"授权尚未启用。可输入主设备码进行首次绑定。";}
+ else{admin.hidden=true;activate.hidden=false;close.hidden=!mayClose();msg.textContent=s.role==="member"?"当前设备已授权。":s.enabled?"请输入主设备发放的10位数字字母授权码。":"授权尚未启用。可输入主设备码进行首次绑定。";}
 }
 function keepPanel(){opened=true;screen.hidden=false;open.hidden=true;close.hidden=!mayClose();document.body.classList.add("license-panel-open");}
 async function refresh(force=false){
  if(busy)return;
  busy=true;
  try{const s=await call("status");connectionError="";display(s);
-  if(!allowed()){lock("当前设备未授权。请向主设备获取独立7位授权码。");}
+  if(!allowed()){lock("当前设备未授权。请向主设备获取独立10位数字字母授权码。");}
   else if(opened){keepPanel();}
   else await unlock();
  }catch(e){
@@ -90,7 +90,7 @@ async function list(){
 async function action(type){
  if(busy){msg.textContent="正在联网校验，请稍候再点击。";return;}
  busy=true;try{
-  if(type==="claim"){const code=$("lic-code").value.trim();if(!/^\d{7}$/.test(code))throw Error("请输入7位数字授权码");const s=await call("claim",code);$("lic-code").value="";display(s);if(s.role==="owner"){opened=true;screen.hidden=false;document.body.classList.add("license-panel-open");await list();}else{opened=false;document.body.classList.remove("license-panel-open");await unlock();}}
+  if(type==="claim"){const code=$("lic-code").value.trim().toUpperCase();if(!/^\d{7}$/.test(code)&&!(/^[A-Z0-9]{10}$/.test(code)&&/[A-Z]/.test(code)&&/[0-9]/.test(code)))throw Error("请输入10位数字字母混合授权码，或7位主设备码");const s=await call("claim",code);$("lic-code").value="";display(s);if(s.role==="owner"){opened=true;screen.hidden=false;document.body.classList.add("license-panel-open");await list();}else{opened=false;document.body.classList.remove("license-panel-open");await unlock();}}
   if(type==="generate"){const r=await call("generate","",$("lic-label").value.trim().slice(0,60));showCode(r.code,"新成员授权码");$("lic-label").value="";await list();}
   if(type==="rotate"){if(!await askConfirm("生成新的主设备恢复码后，之前未使用的恢复码将失效。","确认更换"))return;const r=await call("rotate");recoveryCreated=true;showCode(r.code,"新主设备恢复码");}
   if(type==="enable"){if(!await askConfirm((!recoveryCreated?"建议先生成并妥善保存主设备恢复码。\n":"")+"启用后未授权的设备将不能通过原APP和网页的正常入口进入。","确认启用"))return;const state=await call("enable");if(state.role!=="owner"||!state.enabled)throw Error("服务端未确认启用，请重试");display(state);msg.textContent="访问授权已启用。";opened=false;await unlock(true);}

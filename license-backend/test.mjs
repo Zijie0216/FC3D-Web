@@ -14,8 +14,8 @@ try{
  assert.equal((await call(second,"claim","0123456")).ok,false);
  assert.equal((await call(owner,"enable")).enabled,true);
  const codes=new Set();let first;
- for(let i=0;i<40;i++){const a=await call(owner,"generate","","测试设备"+i);assert(a.ok);assert(/^\d{7}$/.test(a.code));assert(!codes.has(a.code));codes.add(a.code);if(!first)first=a;}
- const results=await Promise.all([call(second,"claim",first.code),call(third,"claim",first.code)]);
+ for(let i=0;i<40;i++){const a=await call(owner,"generate","","测试设备"+i);assert(a.ok);assert(/^[2-9A-HJ-NP-Z]{10}$/.test(a.code));assert(/[A-Z]/.test(a.code)&&/[0-9]/.test(a.code));assert(!codes.has(a.code));codes.add(a.code);if(!first)first=a;}
+ const results=await Promise.all([call(second,"claim",first.code),call(third,"claim",first.code.toLowerCase())]);
  assert.equal(results.filter(x=>x.ok).length,1);
  const winner=results[0].ok?second:third,loser=results[0].ok?third:second;
  assert.equal((await call(winner,"status")).role,"member");assert.equal((await call(loser,"status")).role,"none");assert.equal((await call(winner,"generate")).ok,false);
