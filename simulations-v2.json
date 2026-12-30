@@ -1,6 +1,6 @@
 {
   "status": "unavailable",
-  "checkedAt": "2026-12-30T15:29:26+08:00",
+  "checkedAt": "2026-12-30T15:35:23+08:00",
   "draws": [
     {
       "issue": "2026345",
@@ -130,7 +130,7 @@
   "feeds": {
     "pinble_fc3d": {
       "status": "unavailable",
-      "checkedAt": "2026-12-30T15:29:26+08:00",
+      "checkedAt": "2026-12-30T15:35:23+08:00",
       "draws": [
         {
           "issue": "2026345",
@@ -384,7 +384,7 @@
         }
       ],
       "status": "unavailable",
-      "checkedAt": "2026-12-30T15:29:26+08:00",
+      "checkedAt": "2026-12-30T15:35:23+08:00",
       "lastSuccessAt": "2026-12-26T11:58:10+08:00"
     },
     "ydniu_fc3d": {
@@ -909,14 +909,19 @@
         }
       ],
       "status": "ok",
-      "checkedAt": "2026-12-30T15:29:26+08:00",
-      "lastSuccessAt": "2026-12-30T15:29:26+08:00"
+      "checkedAt": "2026-12-30T15:35:23+08:00",
+      "lastSuccessAt": "2026-12-30T15:35:23+08:00"
     },
     "ydniu_pl3": {
       "name": "一定牛",
       "source": "https://www.ydniu.com/",
       "game": "pl3",
       "draws": [
+        {
+          "issue": "2026350",
+          "num": "437",
+          "date": "2026-12-30"
+        },
         {
           "issue": "2026349",
           "num": "900",
@@ -1426,16 +1431,11 @@
           "issue": "2026251",
           "num": "035",
           "date": "2026-09-18"
-        },
-        {
-          "issue": "2026250",
-          "num": "957",
-          "date": "2026-09-17"
         }
       ],
       "status": "ok",
-      "checkedAt": "2026-12-30T15:29:26+08:00",
-      "lastSuccessAt": "2026-12-30T15:29:26+08:00"
+      "checkedAt": "2026-12-30T15:35:23+08:00",
+      "lastSuccessAt": "2026-12-30T15:35:23+08:00"
     },
     "lecai_fc3d": {
       "name": "乐彩网",
@@ -1474,8 +1474,8 @@
         }
       ],
       "status": "ok",
-      "checkedAt": "2026-12-30T15:29:26+08:00",
-      "lastSuccessAt": "2026-12-30T15:29:26+08:00"
+      "checkedAt": "2026-12-30T15:35:23+08:00",
+      "lastSuccessAt": "2026-12-30T15:35:23+08:00"
     },
     "lecai_pl3": {
       "name": "乐彩网",
@@ -1568,8 +1568,8 @@
         }
       ],
       "status": "ok",
-      "checkedAt": "2026-12-30T15:29:26+08:00",
-      "lastSuccessAt": "2026-12-30T15:29:26+08:00"
+      "checkedAt": "2026-12-30T15:35:23+08:00",
+      "lastSuccessAt": "2026-12-30T15:35:23+08:00"
     }
   }
 }
