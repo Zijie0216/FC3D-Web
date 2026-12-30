@@ -1,6 +1,6 @@
 {
-  "checkedAt": "2026-12-30T20:58:21+08:00",
-  "nextCheckAt": "2026-12-30T21:00:00+08:00",
+  "checkedAt": "2026-12-30T21:03:43+08:00",
+  "nextCheckAt": "2026-12-30T21:05:00+08:00",
   "latestIssue": "2026349",
   "latestConfirmedIssue": "2026349",
   "pendingIssue": null,
@@ -17,11 +17,12 @@
     "东方财富网",
     "乐彩网公开历史",
     "terry2010公开历史镜像",
+    "上海福彩官方历史公告",
     "一定牛正式开奖历史"
   ],
   "officialSourceStatus": "unavailable",
   "officialRecordsCount": 0,
-  "shanghaiSourceStatus": "unavailable",
+  "shanghaiSourceStatus": "ok",
   "sourceDiagnostics": {
     "primary": {
       "status": "ok",
@@ -37,24 +38,20 @@
       "status": "unavailable",
       "recordsCount": 0
     },
-    "9011": {
-      "status": "ok",
-      "recordsCount": 30,
-      "latestIssue": "2026346"
-    },
-    "archive": {
-      "status": "ok",
-      "recordsCount": 30,
-      "latestIssue": "2026349"
-    },
     "ydniu_fc3d": {
       "status": "ok",
       "recordsCount": 30,
       "latestIssue": "2026349"
     },
-    "zhcw": {
-      "status": "unavailable",
-      "recordsCount": 0
+    "shanghai_official": {
+      "status": "ok",
+      "recordsCount": 100,
+      "latestIssue": "2026349"
+    },
+    "archive": {
+      "status": "ok",
+      "recordsCount": 30,
+      "latestIssue": "2026349"
     },
     "yiqicai": {
       "status": "unavailable",
@@ -69,9 +66,14 @@
       "status": "unavailable",
       "recordsCount": 0
     },
-    "shanghai_official": {
+    "zhcw": {
       "status": "unavailable",
       "recordsCount": 0
+    },
+    "9011": {
+      "status": "ok",
+      "recordsCount": 30,
+      "latestIssue": "2026349"
     }
   },
   "officialArticleUrl": "https://www.cwl.gov.cn/ygkj/wqkjgg/fc3d/",
