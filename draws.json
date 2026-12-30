@@ -15,24 +15,29 @@
       "recordsCount": 7856,
       "latestIssue": "2026349"
     },
+    "eastmoney": {
+      "status": "ok",
+      "recordsCount": 5,
+      "latestIssue": "2026349"
+    },
     "cwl_official": {
       "status": "unavailable",
       "recordsCount": 0
+    },
+    "ydniu_fc3d": {
+      "status": "ok",
+      "recordsCount": 30,
+      "latestIssue": "2026350"
     },
     "9011": {
       "status": "ok",
       "recordsCount": 30,
       "latestIssue": "2026349"
     },
-    "eastmoney": {
-      "status": "ok",
-      "recordsCount": 5,
-      "latestIssue": "2026349"
-    },
     "lecai_fc3d": {
       "status": "ok",
       "recordsCount": 10,
-      "latestIssue": "2026349"
+      "latestIssue": "2026350"
     },
     "archive": {
       "status": "ok",
@@ -43,11 +48,6 @@
       "status": "ok",
       "recordsCount": 100,
       "latestIssue": "2026349"
-    },
-    "ydniu_fc3d": {
-      "status": "ok",
-      "recordsCount": 30,
-      "latestIssue": "2026350"
     },
     "yiqicai": {
       "status": "unavailable",
@@ -68,6 +68,13 @@
   "verificationUrl": "https://caipiao.eastmoney.com/Result/Category/fc3d?id=2014171&type=fc3d",
   "verification": "新增期至少两个实时来源一致；最近5期均保留双源核验记录（含未改变的既有已核验记录）；较早期可能为单源历史",
   "verifiedLatest": [
+    {
+      "issue": "2026350",
+      "sources": [
+        "lecai_fc3d",
+        "ydniu_fc3d"
+      ]
+    },
     {
       "issue": "2026349",
       "sources": [
@@ -115,37 +122,17 @@
         "shanghai_official",
         "ydniu_fc3d"
       ]
-    },
-    {
-      "issue": "2026345",
-      "sources": [
-        "9011",
-        "archive",
-        "eastmoney",
-        "lecai_fc3d",
-        "primary",
-        "shanghai_official",
-        "ydniu_fc3d"
-      ]
     }
   ],
-  "pendingDraws": [
-    {
-      "issue": "2026350",
-      "candidates": [
-        {
-          "number": "093",
-          "date": "2026-12-30",
-          "sources": [
-            "ydniu_fc3d"
-          ]
-        }
-      ]
-    }
-  ],
-  "updatedAt": "2026-12-29T21:21:24+08:00",
+  "pendingDraws": [],
+  "updatedAt": "2026-12-30T21:22:26+08:00",
   "count": 1000,
   "draws": [
+    {
+      "issue": "2026350",
+      "num": "093",
+      "date": "2026-12-30"
+    },
     {
       "issue": "2026349",
       "num": "902",
@@ -5140,11 +5127,6 @@
       "issue": "2024054",
       "num": "192",
       "date": "2024-03-04"
-    },
-    {
-      "issue": "2024053",
-      "num": "478",
-      "date": "2024-03-03"
     }
   ],
   "shanghaiSourceStatus": "ok"
