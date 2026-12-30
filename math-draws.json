@@ -198,7 +198,7 @@
       ],
       "status": "ok",
       "conflicts": [],
-      "checkedAt": "2026-12-31T01:39:53+08:00"
+      "checkedAt": "2026-12-31T01:43:08+08:00"
     },
     "dlt": {
       "draws": [
@@ -609,7 +609,7 @@
       ],
       "status": "ok",
       "conflicts": [],
-      "checkedAt": "2026-12-31T01:39:53+08:00"
+      "checkedAt": "2026-12-31T01:43:08+08:00"
     },
     "ssq": {
       "draws": [
@@ -2436,9 +2436,9 @@
       "sourceUrls": [
         "https://www.swlc.net.cn/lottery/ssq.html?limit=100&view=previous"
       ],
-      "status": "unavailable",
+      "status": "ok",
       "conflicts": [],
-      "checkedAt": "2026-12-31T01:39:53+08:00"
+      "checkedAt": "2026-12-31T01:43:08+08:00"
     }
   }
 }
