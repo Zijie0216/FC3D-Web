@@ -1,5 +1,5 @@
 {
-  "checkedAt": "2026-12-30T23:30:26+08:00",
+  "checkedAt": "2026-12-30T23:34:17+08:00",
   "nextCheckAt": "2026-12-30T23:35:00+08:00",
   "latestIssue": "2026350",
   "latestConfirmedIssue": "2026350",
@@ -17,41 +17,19 @@
     "东方财富网",
     "乐彩网公开历史",
     "terry2010公开历史镜像",
+    "上海福彩官方历史公告",
     "一定牛正式开奖历史"
   ],
   "officialSourceStatus": "unavailable",
   "officialRecordsCount": 0,
-  "shanghaiSourceStatus": "unavailable",
+  "shanghaiSourceStatus": "ok",
   "sourceDiagnostics": {
     "primary": {
       "status": "ok",
       "recordsCount": 7856,
       "latestIssue": "2026349"
     },
-    "eastmoney": {
-      "status": "ok",
-      "recordsCount": 5,
-      "latestIssue": "2026350"
-    },
-    "ydniu_fc3d": {
-      "status": "ok",
-      "recordsCount": 30,
-      "latestIssue": "2026350"
-    },
-    "archive": {
-      "status": "ok",
-      "recordsCount": 30,
-      "latestIssue": "2026350"
-    },
-    "yiqicai": {
-      "status": "unavailable",
-      "recordsCount": 0
-    },
     "cwl_official": {
-      "status": "unavailable",
-      "recordsCount": 0
-    },
-    "zhcw": {
       "status": "unavailable",
       "recordsCount": 0
     },
@@ -60,18 +38,42 @@
       "recordsCount": 10,
       "latestIssue": "2026350"
     },
+    "eastmoney": {
+      "status": "ok",
+      "recordsCount": 5,
+      "latestIssue": "2026350"
+    },
+    "archive": {
+      "status": "ok",
+      "recordsCount": 30,
+      "latestIssue": "2026350"
+    },
+    "ydniu_fc3d": {
+      "status": "ok",
+      "recordsCount": 30,
+      "latestIssue": "2026350"
+    },
+    "yiqicai": {
+      "status": "unavailable",
+      "recordsCount": 0
+    },
     "9011": {
       "status": "ok",
       "recordsCount": 30,
       "latestIssue": "2026350"
+    },
+    "zhcw": {
+      "status": "unavailable",
+      "recordsCount": 0
     },
     "8200": {
       "status": "unavailable",
       "recordsCount": 0
     },
     "shanghai_official": {
-      "status": "unavailable",
-      "recordsCount": 0
+      "status": "ok",
+      "recordsCount": 100,
+      "latestIssue": "2026350"
     }
   },
   "officialArticleUrl": "https://www.cwl.gov.cn/ygkj/wqkjgg/fc3d/",
