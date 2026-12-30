@@ -826,10 +826,18 @@
       ],
       "status": "ok",
       "conflicts": [],
-      "checkedAt": "2026-12-30T22:00:42+08:00"
+      "checkedAt": "2026-12-30T22:01:34+08:00"
     },
     "pl3": {
       "draws": [
+        {
+          "date": "2026-12-30",
+          "issue": "2026350",
+          "num": "574",
+          "sources": [
+            "甘肃体彩网"
+          ]
+        },
         {
           "date": "2026-12-29",
           "issue": "2026349",
@@ -1010,17 +1018,25 @@
           ]
         }
       ],
-      "count": 22,
+      "count": 23,
       "sourceUrls": [
         "https://www.gstc.org.cn/wanfa/pl3_history",
         "https://www.shsportslottery.com/pl3/kjgg.html"
       ],
       "status": "ok",
       "conflicts": [],
-      "checkedAt": "2026-12-30T22:00:42+08:00"
+      "checkedAt": "2026-12-30T22:01:34+08:00"
     },
     "pl5": {
       "draws": [
+        {
+          "date": "2026-12-30",
+          "issue": "2026350",
+          "num": "57459",
+          "sources": [
+            "甘肃体彩网"
+          ]
+        },
         {
           "date": "2026-12-29",
           "issue": "2026349",
@@ -1201,17 +1217,35 @@
           ]
         }
       ],
-      "count": 22,
+      "count": 23,
       "sourceUrls": [
         "https://www.gstc.org.cn/wanfa/pl5_history",
         "https://www.shsportslottery.com/pl5/kjgg.html"
       ],
       "status": "ok",
       "conflicts": [],
-      "checkedAt": "2026-12-30T22:00:42+08:00"
+      "checkedAt": "2026-12-30T22:01:34+08:00"
     },
     "dlt": {
       "draws": [
+        {
+          "back": [
+            8,
+            9
+          ],
+          "date": "2026-12-30",
+          "front": [
+            2,
+            5,
+            23,
+            32,
+            35
+          ],
+          "issue": "2026150",
+          "sources": [
+            "甘肃体彩网"
+          ]
+        },
         {
           "back": [
             6,
@@ -1593,14 +1627,14 @@
           ]
         }
       ],
-      "count": 21,
+      "count": 22,
       "sourceUrls": [
         "https://www.gstc.org.cn/wanfa/dlt_history",
         "https://www.shsportslottery.com/dlt/kjgg.html"
       ],
       "status": "ok",
       "conflicts": [],
-      "checkedAt": "2026-12-30T22:00:42+08:00"
+      "checkedAt": "2026-12-30T22:01:34+08:00"
     },
     "ssq": {
       "draws": [
@@ -3429,7 +3463,7 @@
       ],
       "status": "ok",
       "conflicts": [],
-      "checkedAt": "2026-12-30T22:00:42+08:00"
+      "checkedAt": "2026-12-30T22:01:34+08:00"
     }
   }
 }
