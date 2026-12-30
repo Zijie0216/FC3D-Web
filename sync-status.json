@@ -1,6 +1,6 @@
 {
-  "checkedAt": "2026-12-30T12:22:13+08:00",
-  "nextCheckAt": "2026-12-30T12:25:00+08:00",
+  "checkedAt": "2026-12-30T12:25:24+08:00",
+  "nextCheckAt": "2026-12-30T12:30:00+08:00",
   "latestIssue": "2026349",
   "latestConfirmedIssue": "2026349",
   "pendingIssue": null,
@@ -56,7 +56,7 @@
       "status": "unavailable",
       "recordsCount": 0
     },
-    "zhcw": {
+    "8200": {
       "status": "unavailable",
       "recordsCount": 0
     },
@@ -64,7 +64,7 @@
       "status": "unavailable",
       "recordsCount": 0
     },
-    "8200": {
+    "zhcw": {
       "status": "unavailable",
       "recordsCount": 0
     },
