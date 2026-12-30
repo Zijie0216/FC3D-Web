@@ -25,13 +25,9 @@
       "recordsCount": 30,
       "latestIssue": "2026350"
     },
-    "cwl_official": {
-      "status": "unavailable",
-      "recordsCount": 0
-    },
-    "9011": {
+    "shanghai_official": {
       "status": "ok",
-      "recordsCount": 30,
+      "recordsCount": 100,
       "latestIssue": "2026350"
     },
     "archive": {
@@ -44,9 +40,13 @@
       "recordsCount": 10,
       "latestIssue": "2026350"
     },
-    "shanghai_official": {
+    "cwl_official": {
+      "status": "unavailable",
+      "recordsCount": 0
+    },
+    "9011": {
       "status": "ok",
-      "recordsCount": 100,
+      "recordsCount": 30,
       "latestIssue": "2026350"
     },
     "yiqicai": {
