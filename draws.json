@@ -29,6 +29,11 @@
       "recordsCount": 30,
       "latestIssue": "2026350"
     },
+    "shanghai_official": {
+      "status": "ok",
+      "recordsCount": 100,
+      "latestIssue": "2026350"
+    },
     "archive": {
       "status": "ok",
       "recordsCount": 30,
@@ -42,11 +47,6 @@
     "yiqicai": {
       "status": "unavailable",
       "recordsCount": 0
-    },
-    "shanghai_official": {
-      "status": "ok",
-      "recordsCount": 100,
-      "latestIssue": "2026350"
     },
     "zhcw": {
       "status": "unavailable",
