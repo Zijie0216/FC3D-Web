@@ -20,7 +20,7 @@
       "recordsCount": 5,
       "latestIssue": "2026350"
     },
-    "archive": {
+    "ydniu_fc3d": {
       "status": "ok",
       "recordsCount": 30,
       "latestIssue": "2026350"
@@ -29,14 +29,14 @@
       "status": "unavailable",
       "recordsCount": 0
     },
+    "archive": {
+      "status": "ok",
+      "recordsCount": 30,
+      "latestIssue": "2026350"
+    },
     "lecai_fc3d": {
       "status": "ok",
       "recordsCount": 10,
-      "latestIssue": "2026350"
-    },
-    "ydniu_fc3d": {
-      "status": "ok",
-      "recordsCount": 30,
       "latestIssue": "2026350"
     },
     "yiqicai": {
