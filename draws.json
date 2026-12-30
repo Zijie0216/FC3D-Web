@@ -1,5 +1,5 @@
 {
-  "source": "多源历史数据（9011历史档案、19981独立档案、东方财富网、乐彩网公开历史、terry2010公开历史镜像、上海福彩官方历史公告、一定牛正式开奖历史）",
+  "source": "多源历史数据（9011历史档案、19981独立档案、东方财富网、乐彩网公开历史、terry2010公开历史镜像、一定牛正式开奖历史）",
   "yiqicaiSourceUrl": "https://www.yiqicai.com/kj/fc3dkj/",
   "yiqicaiSourceStatus": "unavailable",
   "yiqicaiRecordsCount": 0,
@@ -15,13 +15,19 @@
       "recordsCount": 7856,
       "latestIssue": "2026349"
     },
-    "cwl_official": {
-      "status": "unavailable",
-      "recordsCount": 0
-    },
     "eastmoney": {
       "status": "ok",
       "recordsCount": 5,
+      "latestIssue": "2026349"
+    },
+    "9011": {
+      "status": "ok",
+      "recordsCount": 30,
+      "latestIssue": "2026346"
+    },
+    "lecai_fc3d": {
+      "status": "ok",
+      "recordsCount": 10,
       "latestIssue": "2026349"
     },
     "ydniu_fc3d": {
@@ -29,35 +35,28 @@
       "recordsCount": 30,
       "latestIssue": "2026349"
     },
-    "shanghai_official": {
-      "status": "ok",
-      "recordsCount": 100,
-      "latestIssue": "2026349"
-    },
     "archive": {
       "status": "ok",
       "recordsCount": 30,
       "latestIssue": "2026349"
     },
-    "lecai_fc3d": {
-      "status": "ok",
-      "recordsCount": 10,
-      "latestIssue": "2026349"
+    "cwl_official": {
+      "status": "unavailable",
+      "recordsCount": 0
     },
     "yiqicai": {
       "status": "unavailable",
       "recordsCount": 0
     },
-    "9011": {
-      "status": "ok",
-      "recordsCount": 30,
-      "latestIssue": "2026346"
+    "zhcw": {
+      "status": "unavailable",
+      "recordsCount": 0
     },
     "8200": {
       "status": "unavailable",
       "recordsCount": 0
     },
-    "zhcw": {
+    "shanghai_official": {
       "status": "unavailable",
       "recordsCount": 0
     }
@@ -75,7 +74,6 @@
         "eastmoney",
         "lecai_fc3d",
         "primary",
-        "shanghai_official",
         "ydniu_fc3d"
       ]
     },
@@ -86,7 +84,6 @@
         "eastmoney",
         "lecai_fc3d",
         "primary",
-        "shanghai_official",
         "ydniu_fc3d"
       ]
     },
@@ -97,7 +94,6 @@
         "eastmoney",
         "lecai_fc3d",
         "primary",
-        "shanghai_official",
         "ydniu_fc3d"
       ]
     },
@@ -109,7 +105,6 @@
         "eastmoney",
         "lecai_fc3d",
         "primary",
-        "shanghai_official",
         "ydniu_fc3d"
       ]
     },
@@ -121,7 +116,6 @@
         "eastmoney",
         "lecai_fc3d",
         "primary",
-        "shanghai_official",
         "ydniu_fc3d"
       ]
     }
@@ -5131,5 +5125,5 @@
       "date": "2024-03-03"
     }
   ],
-  "shanghaiSourceStatus": "ok"
+  "shanghaiSourceStatus": "unavailable"
 }
