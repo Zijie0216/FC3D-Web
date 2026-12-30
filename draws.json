@@ -34,6 +34,11 @@
       "recordsCount": 10,
       "latestIssue": "2026350"
     },
+    "archive": {
+      "status": "ok",
+      "recordsCount": 30,
+      "latestIssue": "2026350"
+    },
     "yiqicai": {
       "status": "unavailable",
       "recordsCount": 0
@@ -50,11 +55,6 @@
     "8200": {
       "status": "unavailable",
       "recordsCount": 0
-    },
-    "archive": {
-      "status": "ok",
-      "recordsCount": 30,
-      "latestIssue": "2026350"
     },
     "shanghai_official": {
       "status": "ok",
