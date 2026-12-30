@@ -1,6 +1,6 @@
 {
-  "checkedAt": "2026-12-31T06:37:24+08:00",
-  "nextCheckAt": "2026-12-31T06:40:00+08:00",
+  "checkedAt": "2026-12-31T06:40:27+08:00",
+  "nextCheckAt": "2026-12-31T06:45:00+08:00",
   "latestIssue": "2026350",
   "latestConfirmedIssue": "2026350",
   "pendingIssue": null,
@@ -43,12 +43,12 @@
       "recordsCount": 30,
       "latestIssue": "2026350"
     },
-    "9011": {
+    "archive": {
       "status": "ok",
       "recordsCount": 30,
       "latestIssue": "2026350"
     },
-    "archive": {
+    "9011": {
       "status": "ok",
       "recordsCount": 30,
       "latestIssue": "2026350"
@@ -58,11 +58,12 @@
       "recordsCount": 10,
       "latestIssue": "2026350"
     },
-    "yiqicai": {
-      "status": "unavailable",
-      "recordsCount": 0
+    "shanghai_official": {
+      "status": "ok",
+      "recordsCount": 100,
+      "latestIssue": "2026350"
     },
-    "8200": {
+    "yiqicai": {
       "status": "unavailable",
       "recordsCount": 0
     },
@@ -70,10 +71,9 @@
       "status": "unavailable",
       "recordsCount": 0
     },
-    "shanghai_official": {
-      "status": "ok",
-      "recordsCount": 100,
-      "latestIssue": "2026350"
+    "8200": {
+      "status": "unavailable",
+      "recordsCount": 0
     }
   },
   "officialArticleUrl": "https://www.cwl.gov.cn/ygkj/wqkjgg/fc3d/",
