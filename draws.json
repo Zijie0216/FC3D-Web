@@ -24,20 +24,15 @@
       "status": "unavailable",
       "recordsCount": 0
     },
-    "archive": {
-      "status": "ok",
-      "recordsCount": 30,
-      "latestIssue": "2026349"
-    },
     "shanghai_official": {
       "status": "ok",
       "recordsCount": 100,
       "latestIssue": "2026349"
     },
-    "9011": {
+    "archive": {
       "status": "ok",
       "recordsCount": 30,
-      "latestIssue": "2026346"
+      "latestIssue": "2026349"
     },
     "ydniu_fc3d": {
       "status": "ok",
@@ -56,6 +51,11 @@
     "8200": {
       "status": "unavailable",
       "recordsCount": 0
+    },
+    "9011": {
+      "status": "ok",
+      "recordsCount": 30,
+      "latestIssue": "2026346"
     },
     "zhcw": {
       "status": "unavailable",
