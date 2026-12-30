@@ -1,5 +1,5 @@
 {
-  "checkedAt": "2026-12-31T07:08:25+08:00",
+  "checkedAt": "2026-12-31T07:09:23+08:00",
   "nextCheckAt": "2026-12-31T07:10:00+08:00",
   "latestIssue": "2026350",
   "latestConfirmedIssue": "2026350",
@@ -38,9 +38,9 @@
       "status": "unavailable",
       "recordsCount": 0
     },
-    "shanghai_official": {
+    "ydniu_fc3d": {
       "status": "ok",
-      "recordsCount": 100,
+      "recordsCount": 30,
       "latestIssue": "2026350"
     },
     "9011": {
@@ -48,19 +48,19 @@
       "recordsCount": 30,
       "latestIssue": "2026350"
     },
-    "ydniu_fc3d": {
+    "archive": {
       "status": "ok",
       "recordsCount": 30,
+      "latestIssue": "2026350"
+    },
+    "shanghai_official": {
+      "status": "ok",
+      "recordsCount": 100,
       "latestIssue": "2026350"
     },
     "lecai_fc3d": {
       "status": "ok",
       "recordsCount": 10,
-      "latestIssue": "2026350"
-    },
-    "archive": {
-      "status": "ok",
-      "recordsCount": 30,
       "latestIssue": "2026350"
     },
     "yiqicai": {
