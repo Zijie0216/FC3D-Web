@@ -1,6 +1,6 @@
 {
   "status": "unavailable",
-  "checkedAt": "2027-01-01T00:56:20+08:00",
+  "checkedAt": "2027-01-01T00:57:25+08:00",
   "draws": [
     {
       "issue": "2026345",
@@ -130,7 +130,7 @@
   "feeds": {
     "pinble_fc3d": {
       "status": "unavailable",
-      "checkedAt": "2027-01-01T00:56:20+08:00",
+      "checkedAt": "2027-01-01T00:57:25+08:00",
       "draws": [
         {
           "issue": "2026345",
@@ -384,7 +384,7 @@
         }
       ],
       "status": "unavailable",
-      "checkedAt": "2027-01-01T00:56:20+08:00",
+      "checkedAt": "2027-01-01T00:57:25+08:00",
       "lastSuccessAt": "2026-12-26T11:58:10+08:00"
     },
     "ydniu_fc3d": {
@@ -915,8 +915,8 @@
         }
       ],
       "status": "ok",
-      "checkedAt": "2027-01-01T00:56:20+08:00",
-      "lastSuccessAt": "2027-01-01T00:56:20+08:00"
+      "checkedAt": "2027-01-01T00:57:25+08:00",
+      "lastSuccessAt": "2027-01-01T00:57:25+08:00"
     },
     "ydniu_pl3": {
       "name": "一定牛",
@@ -1446,8 +1446,8 @@
         }
       ],
       "status": "ok",
-      "checkedAt": "2027-01-01T00:56:20+08:00",
-      "lastSuccessAt": "2027-01-01T00:56:20+08:00"
+      "checkedAt": "2027-01-01T00:57:25+08:00",
+      "lastSuccessAt": "2027-01-01T00:57:25+08:00"
     },
     "lecai_fc3d": {
       "name": "乐彩网",
@@ -1496,8 +1496,8 @@
         }
       ],
       "status": "ok",
-      "checkedAt": "2027-01-01T00:56:20+08:00",
-      "lastSuccessAt": "2027-01-01T00:56:20+08:00"
+      "checkedAt": "2027-01-01T00:57:25+08:00",
+      "lastSuccessAt": "2027-01-01T00:57:25+08:00"
     },
     "lecai_pl3": {
       "name": "乐彩网",
@@ -1602,8 +1602,8 @@
         }
       ],
       "status": "ok",
-      "checkedAt": "2027-01-01T00:56:20+08:00",
-      "lastSuccessAt": "2027-01-01T00:56:20+08:00"
+      "checkedAt": "2027-01-01T00:57:25+08:00",
+      "lastSuccessAt": "2027-01-01T00:57:25+08:00"
     }
   }
 }
