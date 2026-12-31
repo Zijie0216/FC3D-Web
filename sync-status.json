@@ -1,5 +1,5 @@
 {
-  "checkedAt": "2027-01-01T03:08:24+08:00",
+  "checkedAt": "2027-01-01T03:09:18+08:00",
   "nextCheckAt": "2027-01-01T03:10:00+08:00",
   "latestIssue": "2026351",
   "latestConfirmedIssue": "2026351",
@@ -15,6 +15,7 @@
     "9011历史档案",
     "19981独立档案",
     "东方财富网",
+    "乐彩网公开历史",
     "terry2010公开历史镜像",
     "上海福彩官方历史公告",
     "一定牛正式开奖历史"
@@ -33,11 +34,12 @@
       "recordsCount": 5,
       "latestIssue": "2026351"
     },
-    "cwl_official": {
-      "status": "unavailable",
-      "recordsCount": 0
+    "ydniu_fc3d": {
+      "status": "ok",
+      "recordsCount": 30,
+      "latestIssue": "2026351"
     },
-    "lecai_fc3d": {
+    "cwl_official": {
       "status": "unavailable",
       "recordsCount": 0
     },
@@ -51,6 +53,11 @@
       "recordsCount": 30,
       "latestIssue": "2026351"
     },
+    "lecai_fc3d": {
+      "status": "ok",
+      "recordsCount": 10,
+      "latestIssue": "2026351"
+    },
     "shanghai_official": {
       "status": "ok",
       "recordsCount": 100,
@@ -59,11 +66,6 @@
     "yiqicai": {
       "status": "unavailable",
       "recordsCount": 0
-    },
-    "ydniu_fc3d": {
-      "status": "ok",
-      "recordsCount": 30,
-      "latestIssue": "2026351"
     },
     "zhcw": {
       "status": "unavailable",
