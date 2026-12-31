@@ -1,6 +1,6 @@
 {
-  "checkedAt": "2026-12-31T18:10:35+08:00",
-  "nextCheckAt": "2026-12-31T18:15:00+08:00",
+  "checkedAt": "2026-12-31T18:16:26+08:00",
+  "nextCheckAt": "2026-12-31T18:20:00+08:00",
   "latestIssue": "2026350",
   "latestConfirmedIssue": "2026350",
   "pendingIssue": null,
@@ -17,29 +17,16 @@
     "东方财富网",
     "乐彩网公开历史",
     "terry2010公开历史镜像",
+    "上海福彩官方历史公告",
     "一定牛正式开奖历史"
   ],
   "officialSourceStatus": "unavailable",
   "officialRecordsCount": 0,
-  "shanghaiSourceStatus": "unavailable",
+  "shanghaiSourceStatus": "ok",
   "sourceDiagnostics": {
     "primary": {
       "status": "ok",
       "recordsCount": 7857,
-      "latestIssue": "2026350"
-    },
-    "cwl_official": {
-      "status": "unavailable",
-      "recordsCount": 0
-    },
-    "eastmoney": {
-      "status": "ok",
-      "recordsCount": 5,
-      "latestIssue": "2026350"
-    },
-    "archive": {
-      "status": "ok",
-      "recordsCount": 30,
       "latestIssue": "2026350"
     },
     "ydniu_fc3d": {
@@ -47,16 +34,30 @@
       "recordsCount": 30,
       "latestIssue": "2026350"
     },
+    "eastmoney": {
+      "status": "ok",
+      "recordsCount": 5,
+      "latestIssue": "2026350"
+    },
     "lecai_fc3d": {
       "status": "ok",
       "recordsCount": 10,
       "latestIssue": "2026350"
     },
+    "archive": {
+      "status": "ok",
+      "recordsCount": 30,
+      "latestIssue": "2026350"
+    },
+    "cwl_official": {
+      "status": "unavailable",
+      "recordsCount": 0
+    },
     "yiqicai": {
       "status": "unavailable",
       "recordsCount": 0
     },
-    "8200": {
+    "zhcw": {
       "status": "unavailable",
       "recordsCount": 0
     },
@@ -65,13 +66,14 @@
       "recordsCount": 30,
       "latestIssue": "2026350"
     },
-    "zhcw": {
+    "8200": {
       "status": "unavailable",
       "recordsCount": 0
     },
     "shanghai_official": {
-      "status": "unavailable",
-      "recordsCount": 0
+      "status": "ok",
+      "recordsCount": 100,
+      "latestIssue": "2026350"
     }
   },
   "officialArticleUrl": "https://www.cwl.gov.cn/ygkj/wqkjgg/fc3d/",
