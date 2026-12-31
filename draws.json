@@ -10,9 +10,28 @@
   "officialSourceStatus": "unavailable",
   "officialRecordsCount": 0,
   "sourceDiagnostics": {
+    "primary": {
+      "status": "ok",
+      "recordsCount": 7857,
+      "latestIssue": "2026350"
+    },
+    "cwl_official": {
+      "status": "unavailable",
+      "recordsCount": 0
+    },
     "eastmoney": {
       "status": "ok",
       "recordsCount": 5,
+      "latestIssue": "2026350"
+    },
+    "lecai_fc3d": {
+      "status": "ok",
+      "recordsCount": 10,
+      "latestIssue": "2026350"
+    },
+    "9011": {
+      "status": "ok",
+      "recordsCount": 30,
       "latestIssue": "2026350"
     },
     "ydniu_fc3d": {
@@ -25,26 +44,7 @@
       "recordsCount": 100,
       "latestIssue": "2026350"
     },
-    "cwl_official": {
-      "status": "unavailable",
-      "recordsCount": 0
-    },
     "archive": {
-      "status": "ok",
-      "recordsCount": 30,
-      "latestIssue": "2026350"
-    },
-    "primary": {
-      "status": "ok",
-      "recordsCount": 7857,
-      "latestIssue": "2026350"
-    },
-    "lecai_fc3d": {
-      "status": "ok",
-      "recordsCount": 10,
-      "latestIssue": "2026350"
-    },
-    "9011": {
       "status": "ok",
       "recordsCount": 30,
       "latestIssue": "2026350"
