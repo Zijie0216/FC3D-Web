@@ -1,6 +1,6 @@
 {
-  "checkedAt": "2027-01-01T00:39:43+08:00",
-  "nextCheckAt": "2027-01-01T00:40:00+08:00",
+  "checkedAt": "2027-01-01T00:41:25+08:00",
+  "nextCheckAt": "2027-01-01T00:45:00+08:00",
   "latestIssue": "2026351",
   "latestConfirmedIssue": "2026351",
   "pendingIssue": null,
@@ -12,7 +12,6 @@
   "verifiedLatestCount": 5,
   "schedule": "北京时间17:00模拟试机号与关注码同步；21:25后福彩3D及排列三正式开奖核验，目标21:40前刷新；后台每5分钟检查，网页每分钟读取，实际发布可能延迟。",
   "sources": [
-    "9011历史档案",
     "19981独立档案",
     "东方财富网",
     "乐彩网公开历史",
@@ -29,16 +28,26 @@
       "recordsCount": 7857,
       "latestIssue": "2026350"
     },
-    "cwl_official": {
-      "status": "unavailable",
-      "recordsCount": 0
+    "eastmoney": {
+      "status": "ok",
+      "recordsCount": 5,
+      "latestIssue": "2026351"
+    },
+    "ydniu_fc3d": {
+      "status": "ok",
+      "recordsCount": 30,
+      "latestIssue": "2026351"
     },
     "lecai_fc3d": {
       "status": "ok",
       "recordsCount": 10,
       "latestIssue": "2026351"
     },
-    "ydniu_fc3d": {
+    "cwl_official": {
+      "status": "unavailable",
+      "recordsCount": 0
+    },
+    "archive": {
       "status": "ok",
       "recordsCount": 30,
       "latestIssue": "2026351"
@@ -48,30 +57,19 @@
       "recordsCount": 100,
       "latestIssue": "2026351"
     },
-    "archive": {
-      "status": "ok",
-      "recordsCount": 30,
-      "latestIssue": "2026351"
-    },
-    "9011": {
-      "status": "ok",
-      "recordsCount": 30,
-      "latestIssue": "2026351"
-    },
     "yiqicai": {
       "status": "unavailable",
       "recordsCount": 0
-    },
-    "eastmoney": {
-      "status": "ok",
-      "recordsCount": 5,
-      "latestIssue": "2026351"
     },
     "zhcw": {
       "status": "unavailable",
       "recordsCount": 0
     },
     "8200": {
+      "status": "unavailable",
+      "recordsCount": 0
+    },
+    "9011": {
       "status": "unavailable",
       "recordsCount": 0
     }
