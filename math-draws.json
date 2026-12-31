@@ -207,7 +207,7 @@
       ],
       "status": "ok",
       "conflicts": [],
-      "checkedAt": "2026-12-31T22:23:31+08:00"
+      "checkedAt": "2026-12-31T22:26:04+08:00"
     },
     "dlt": {
       "draws": [
@@ -618,10 +618,28 @@
       ],
       "status": "ok",
       "conflicts": [],
-      "checkedAt": "2026-12-31T22:23:31+08:00"
+      "checkedAt": "2026-12-31T22:26:04+08:00"
     },
     "ssq": {
       "draws": [
+        {
+          "back": [
+            8
+          ],
+          "date": "2026-12-31",
+          "front": [
+            5,
+            15,
+            16,
+            17,
+            22,
+            31
+          ],
+          "issue": "2026151",
+          "sources": [
+            "上海福彩"
+          ]
+        },
         {
           "back": [
             3
@@ -2441,13 +2459,13 @@
           ]
         }
       ],
-      "count": 101,
+      "count": 102,
       "sourceUrls": [
         "https://www.swlc.net.cn/lottery/ssq.html?limit=100&view=previous"
       ],
       "status": "ok",
       "conflicts": [],
-      "checkedAt": "2026-12-31T22:23:31+08:00"
+      "checkedAt": "2026-12-31T22:26:04+08:00"
     }
   }
 }
