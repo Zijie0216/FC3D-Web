@@ -1,5 +1,5 @@
 {
-  "source": "多源历史数据（9011历史档案、19981独立档案、东方财富网、terry2010公开历史镜像、上海福彩官方历史公告、一定牛正式开奖历史）",
+  "source": "多源历史数据（19981独立档案、东方财富网、乐彩网公开历史、terry2010公开历史镜像、上海福彩官方历史公告、一定牛正式开奖历史）",
   "yiqicaiSourceUrl": "https://www.yiqicai.com/kj/fc3dkj/",
   "yiqicaiSourceStatus": "unavailable",
   "yiqicaiRecordsCount": 0,
@@ -15,21 +15,21 @@
       "recordsCount": 7857,
       "latestIssue": "2026350"
     },
+    "cwl_official": {
+      "status": "unavailable",
+      "recordsCount": 0
+    },
     "ydniu_fc3d": {
       "status": "ok",
       "recordsCount": 30,
       "latestIssue": "2026350"
     },
-    "cwl_official": {
-      "status": "unavailable",
-      "recordsCount": 0
-    },
-    "archive": {
+    "shanghai_official": {
       "status": "ok",
-      "recordsCount": 30,
+      "recordsCount": 100,
       "latestIssue": "2026350"
     },
-    "9011": {
+    "archive": {
       "status": "ok",
       "recordsCount": 30,
       "latestIssue": "2026350"
@@ -39,11 +39,12 @@
       "recordsCount": 5,
       "latestIssue": "2026350"
     },
-    "yiqicai": {
-      "status": "unavailable",
-      "recordsCount": 0
+    "lecai_fc3d": {
+      "status": "ok",
+      "recordsCount": 10,
+      "latestIssue": "2026350"
     },
-    "zhcw": {
+    "yiqicai": {
       "status": "unavailable",
       "recordsCount": 0
     },
@@ -51,14 +52,13 @@
       "status": "unavailable",
       "recordsCount": 0
     },
-    "lecai_fc3d": {
+    "zhcw": {
       "status": "unavailable",
       "recordsCount": 0
     },
-    "shanghai_official": {
-      "status": "ok",
-      "recordsCount": 100,
-      "latestIssue": "2026350"
+    "9011": {
+      "status": "unavailable",
+      "recordsCount": 0
     }
   },
   "officialArticleUrl": "https://www.cwl.gov.cn/ygkj/wqkjgg/fc3d/",
@@ -70,9 +70,9 @@
     {
       "issue": "2026350",
       "sources": [
-        "9011",
         "archive",
         "eastmoney",
+        "lecai_fc3d",
         "primary",
         "shanghai_official",
         "ydniu_fc3d"
@@ -81,9 +81,9 @@
     {
       "issue": "2026349",
       "sources": [
-        "9011",
         "archive",
         "eastmoney",
+        "lecai_fc3d",
         "primary",
         "shanghai_official",
         "ydniu_fc3d"
@@ -92,9 +92,9 @@
     {
       "issue": "2026348",
       "sources": [
-        "9011",
         "archive",
         "eastmoney",
+        "lecai_fc3d",
         "primary",
         "shanghai_official",
         "ydniu_fc3d"
@@ -103,9 +103,9 @@
     {
       "issue": "2026347",
       "sources": [
-        "9011",
         "archive",
         "eastmoney",
+        "lecai_fc3d",
         "primary",
         "shanghai_official",
         "ydniu_fc3d"
@@ -114,9 +114,9 @@
     {
       "issue": "2026346",
       "sources": [
-        "9011",
         "archive",
         "eastmoney",
+        "lecai_fc3d",
         "primary",
         "shanghai_official",
         "ydniu_fc3d"
