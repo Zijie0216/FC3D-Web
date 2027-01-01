@@ -65,6 +65,8 @@ jobs:
           node --check bozhong-distribution-core.js
           node --check bozhong-distribution.js
           node test-bozhong-extended.cjs
+          node --check bozhong-next.js
+          node test-bozhong-next.cjs
       - name: Test classic yin-yang Hetu five-element model
         run: |
           node <<'JS'
