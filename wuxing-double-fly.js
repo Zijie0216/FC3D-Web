@@ -111,4 +111,4 @@ function classicUI(m){
 }
 const classicFiveElement=createClassicFiveElement();
 if(typeof module!=='undefined'&&module.exports)module.exports=classicFiveElement;
-if(typeof document!=='undefined'&&document.getElementById('wuxing-double-fly'))classicUI(classicFiveElement);
+if(typeof document!=='undefined'&&document.getElementById('wuxing-run-triple'))classicUI(classicFiveElement);
