@@ -29,14 +29,14 @@
       "recordsCount": 30,
       "latestIssue": "2026351"
     },
-    "archive": {
+    "9011": {
       "status": "ok",
       "recordsCount": 30,
       "latestIssue": "2026351"
     },
-    "9011": {
+    "shanghai_official": {
       "status": "ok",
-      "recordsCount": 30,
+      "recordsCount": 100,
       "latestIssue": "2026351"
     },
     "lecai_fc3d": {
@@ -44,9 +44,9 @@
       "recordsCount": 10,
       "latestIssue": "2026351"
     },
-    "shanghai_official": {
+    "archive": {
       "status": "ok",
-      "recordsCount": 100,
+      "recordsCount": 30,
       "latestIssue": "2026351"
     },
     "yiqicai": {
