@@ -7,10 +7,10 @@ for(const [p,n] of Object.entries(M.base.pair)){assert.equal(n,pool.filter(x=>ex
  for(const [game,rows] of Object.entries(h.games)){
   assert.ok(rows.length>=1301);
   for(const a of M.D){
-   const p=M.predict(rows,a);assert.equal(p.seed,rows[0].num);assert.equal(p.anchorCoverage,271);
+   const p=M.predict(rows,a);assert.equal(p.seed,rows[0].num);assert.equal(p.anchorCoverage,271);assert.equal(p.comparisonTraining,1000);
    assert.equal(p.doubles.length,10);assert.equal(new Set(p.doubles.map(x=>x.num)).size,10);
    assert.equal(p.selectedCoverage,pool.filter(x=>p.selected.some(pair=>exact(x,pair))).length);
-   assert.equal(p.picks.length,10);assert.equal(new Set(p.picks.map(x=>x.num)).size,10);assert.equal(new Set(p.flys).size,10);
+   assert.equal(p.picks.length,10);assert.equal(new Set(p.picks.map(x=>x.num)).size,10);assert.equal(p.selected.length,1);assert.notEqual(p.companion,a);assert.equal(p.selectedCoverage,54);
    assert.ok(p.picks.every(x=>[...x.fly,a].sort().join('')===[...x.num].sort().join('')&&exact(x.num,x.pair)&&p.selected.includes(x.pair)));
    assert.deepEqual(p,M.predict([...rows].reverse(),a));
    const counts=M.historyPairs(rows,a);assert.equal(counts.n,1000);
@@ -30,13 +30,19 @@ for(const [p,n] of Object.entries(M.base.pair)){assert.equal(n,pool.filter(x=>ex
  const events={},ctx=vm.createContext({document:{getElementById:el,addEventListener(){}},window:{addEventListener(k,f){events[k]=f}},location:{hash:'#wuxing'},draws:rows.slice(0,50),fetch:async()=>({ok:true,json:async()=>h}),setInterval(){},setTimeout,console});
  vm.runInContext(fs.readFileSync('direct-format.js','utf8'),ctx);vm.runInContext(fs.readFileSync('wuxing-1000.js','utf8'),ctx);
  await new Promise(r=>setTimeout(r,100));
- assert.ok(el('wuxing-1000-result').innerHTML.includes(rows[0].issue+'期 '+rows[0].num));
- assert.match(el('wuxing-1000-result').innerHTML,/271\/1000/);
+ assert.equal(el("wuxing-last").value,rows[0].issue+"期 "+rows[0].num);
+ assert.match(el('wuxing-1000-result').innerHTML,/适配独胆/);
+ assert.match(el('wuxing-1000-result').innerHTML,/适配双胆/);
  assert.match(el('wuxing-1000-result').innerHTML,/复制10组直选/);
- assert.equal(el('wuxing-1000-test').disabled,false);
- await el('wuxing-1000-test').events.click();
- assert.match(el('wuxing-1000-backtest').textContent,/实际回测 1000期/);
- el('wuxing-dan').value='x';el('wuxing-dan').events.input();assert.equal(el('wuxing-1000-test').disabled,true);
+ assert.doesNotMatch(el('wuxing-1000-result').innerHTML,/1000注|回测|旧版|理论覆盖/);
+ el('wuxing-dan').value='9';el('wuxing-dan').events.input();assert.match(el('wuxing-1000-result').innerHTML,/适配双胆/);
+ el('wuxing-dan').value='x';el('wuxing-dan').events.input();assert.match(el('wuxing-1000-result').textContent,/请输入/);
+ el('wuxing-game').value='pl3';el('wuxing-dan').value='0';el('wuxing-game').events.change();
+ await new Promise(r=>setTimeout(r,100));
+ assert.equal(el('wuxing-last').value,h.games.pl3[0].issue+'期 '+h.games.pl3[0].num);
+ assert.match(el('wuxing-1000-result').innerHTML,/适配双胆/);
+ const html=fs.readFileSync('index.html','utf8').match(/<section class="panel" id="wuxing-double-fly"[\s\S]*?<\/section>/)[0];
+ assert.doesNotMatch(html,/1000期历史回测|旧版12组|wuxing-run-triple|wuxing-1000-backtest/);
  assert.equal(M.predict(rows,'x'),null);
  console.log('Exhaustive double-dan enumeration, 20 x 1000 chronological tests, actual UI rendering, invalid input and 10-code copy passed.');
 })().catch(e=>{console.error(e);process.exitCode=1});
