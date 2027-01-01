@@ -68,7 +68,7 @@ if(typeof module!=="undefined"&&module.exports)module.exports=wuxing1000;
 if(typeof document!=="undefined"&&document.getElementById("wuxing-1000-result"))(()=>{
  const M=wuxing1000,$=id=>document.getElementById(id),out=$("wuxing-1000-result");
  let archived=null,loading=false,lastKey="",failed=false;
- const game=()=>$("wuxing-game").value;
+ const game=()=>$("wuxing-new-game").value;
  function live(){return game()==="fc3d"?(typeof draws!=="undefined"?draws:[]):(typeof publishedPl3!=="undefined"?publishedPl3?.draws||[]:[])}
  function getRows(){return M.normalize([...live(),...(archived?.games?.[game()]||[])])}
  async function refreshArchive(){
@@ -78,9 +78,9 @@ if(typeof document!=="undefined"&&document.getElementById("wuxing-1000-result"))
   finally{loading=false;render()}
  }
  function render(force=false){
-  if(location.hash!=="#wuxing")return;
-  const a=$("wuxing-dan").value.trim(),rows=getRows(),seed=rows[0]?.num,key=[game(),a,Boolean(archived),failed,rows.map(r=>r.issue+":"+r.num).join(",")].join("|");
-  $("wuxing-last").value=rows.length?rows[0].issue+"期 "+seed:"";
+  if(location.hash!=="#wuxing-new")return;
+  const a=$("wuxing-new-dan").value.trim(),rows=getRows(),seed=rows[0]?.num,key=[game(),a,Boolean(archived),failed,rows.map(r=>r.issue+":"+r.num).join(",")].join("|");
+  $("wuxing-new-last").value=rows.length?rows[0].issue+"期 "+seed:"";
   if(!force&&key===lastKey)return;lastKey=key;
   if(!/^\d$/.test(a)){out.textContent="请输入0–9的独胆。";return}
   if(!archived||rows.length<301){out.textContent=failed?"正式开奖历史暂未同步，请重试。":"正在获取正式开奖历史…";return}
@@ -88,10 +88,10 @@ if(typeof document!=="undefined"&&document.getElementById("wuxing-1000-result"))
   const codes=p.picks.map(x=>x.num);
   out.innerHTML='<div class="wuxing-number-grid" style="grid-template-columns:repeat(2,minmax(0,1fr))"><span><small>适配独胆</small>'+p.companion+'</span><span><small>适配双胆</small>'+p.selected[0]+'</span></div><h3>直选 · 10组</h3><div class="wuxing-number-grid direct-five-grid">'+codes.map(n=>'<span>'+n+'</span>').join("")+'</div>'+directFormat.panel(codes)+'<p class="hint">历史统计参考，非中奖保证。</p>';
  }
- $("wuxing-dan").addEventListener("input",()=>{render(true);if(!archived)refreshArchive()});
- $("wuxing-run-dan").addEventListener("click",()=>{render(true);if(!archived||failed)refreshArchive()});
- $("wuxing-game").addEventListener("change",()=>{render(true);refreshArchive()});
- function refresh(){if(location.hash==="#wuxing"){render();refreshArchive()}}
+ $("wuxing-new-dan").addEventListener("input",()=>{render(true);if(!archived)refreshArchive()});
+ $("wuxing-new-run-dan").addEventListener("click",()=>{render(true);if(!archived||failed)refreshArchive()});
+ $("wuxing-new-game").addEventListener("change",()=>{render(true);refreshArchive()});
+ function refresh(){if(location.hash==="#wuxing-new"){render();refreshArchive()}}
  for(const e of ["hashchange","fc3d:data-updated","fc3d:extras-updated"])window.addEventListener(e,refresh);
  setInterval(refresh,60000);Promise.resolve().then(refresh);
 })();
