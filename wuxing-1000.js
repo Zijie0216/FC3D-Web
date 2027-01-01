@@ -32,20 +32,41 @@ const wuxing1000=(()=>{
  }
  const lift=(h,n,b,prior=50)=>(h+prior*b)/((n+prior)*b);
  const byScore=(a,b)=>b.score-a.score||a.num.localeCompare(b.num);
+ // A double-anchor is tested against all 1,000 possible three-digit outcomes.
+ // Historical occurrence counts are attached to those same outcomes, not treated as more possible codes.
+ // This test scores the two-digit event BEFORE choosing any three-digit picks.
+ function testDoublePool(anchor,ranked,t){
+  if(ranked.length!==1000||ranked.some((c,i)=>c.num!==pool[i].num||!Number.isFinite(c.score)||c.score<=0))return null;
+  const mass=ranked.reduce((sum,c)=>sum+c.score,0);
+  const observedTotal=ranked.reduce((sum,c)=>sum+(t.observed[c.num]||0),0);
+  if(!Number.isFinite(mass)||mass<=0||observedTotal!==t.longN)return null;
+  const results=D.map(d=>{
+   const num=pair(anchor,d),matches=[];let tested=0,observedHits=0,weightedMass=0;
+   for(const c of ranked){
+    tested++;
+    if(!c.pairs.includes(num))continue;
+    matches.push(c.num);observedHits+=t.observed[c.num]||0;weightedMass+=c.score;
+   }
+   const coverage=matches.length,historical=t.ps[num]||0,baseRate=coverage/tested,weighted=weightedMass/mass;
+   const verified=tested===1000&&coverage===(anchor===d?28:54)&&coverage===base.pair[num]&&observedHits===(t.longPairs[num]||0);
+   return {num,companion:d,tested,coverage,observedHits,observedTotal,historical,verified,matches,score:verified?.65*weighted/baseRate+.20*lift(historical,t.n,baseRate)+.15*lift(observedHits,observedTotal,baseRate):0,relation:rel(anchor,d)};
+  });
+  return results.every(x=>x.verified)?results.sort(byScore):null;
+ }
  function predictPrepared(rows,anchor,seed=rows[0]?.num){
   if(!/^\d$/.test(anchor)||!/^\d{3}$/.test(seed||"")||rows.length<301)return null;
   const t=train(rows),weights=t.pos.map((m,p)=>D.map(y=>{const x=seed[p],g=E[+x],r=trans(x,y);return .5*((m.joint[g+"|"+r]||0)+3)/((m.group[g]||0)+30)+.3*((m.r[r]||0)+3)/(m.n+30)+.2*(m.d[+y]+3)/(m.n+30)}));
   const ranked=pool.map(p=>({num:p.num,pairs:p.pairs,score:weights[0][p.digits[0]]*weights[1][p.digits[1]]*weights[2][p.digits[2]]*Math.pow(["sum","span","route"].reduce((v,k,i)=>v*lift(t.forms[k][p.shape[i]]||0,t.n,base[k][p.shape[i]]/1000),1),.15)*Math.pow(lift(t.observed[p.num]||0,t.longN,.001,1000),.15)}));
-  const mass=ranked.reduce((s,c)=>s+c.score,0);
-  const doubles=D.map(d=>{const num=pair(anchor,d),coverage=base.pair[num],historical=t.ps[num]||0,weighted=ranked.reduce((s,c)=>s+(c.pairs.includes(num)?c.score:0),0)/mass;
-   return {num,companion:d,coverage,historical,score:.65*weighted/(coverage/1000)+.20*lift(historical,t.n,coverage/1000)+.15*lift(t.longPairs[num]||0,t.longN,coverage/1000),relation:rel(anchor,d)}});
-  doubles.sort(byScore);
-  // Select the best distinct companion, then require that exact double anchor in every ordered number.
-  const best=doubles.find(x=>x.companion!==anchor),selected=[best.num],allowed=new Set(selected);
-  const candidates=ranked.filter(c=>c.num.includes(anchor)&&c.pairs.some(p=>allowed.has(p))).sort(byScore);
+  const doubles=testDoublePool(anchor,ranked,t);
+  if(!doubles)return null;
+  // Select only a verified distinct double-anchor; subsequently rank only its tested matching outcomes.
+  const best=doubles.find(x=>x.companion!==anchor&&x.verified&&x.tested===1000);
+  if(!best)return null;
+  const selected=[best.num],admitted=new Set(best.matches);
+  const candidates=ranked.filter(c=>admitted.has(c.num)).sort(byScore);
   const picks=candidates.slice(0,10).map(c=>({num:c.num,fly:c.num.replace(anchor,"").split("").sort().join(""),pair:best.num,score:c.score}));
-  const flys=picks.map(c=>c.fly),selectedCoverage=pool.filter(c=>c.pairs.some(p=>allowed.has(p))).length;
-  return {seed,anchor,latest:rows[0],doubles,companion:best.companion,selected,selectedCoverage,picks,flys,candidateCount:candidates.length,anchorCoverage:pool.filter(c=>c.num.includes(anchor)).length,training:t.n,comparisonTraining:t.longN};
+  const flys=picks.map(c=>c.fly),selectedCoverage=best.coverage;
+  return {seed,anchor,latest:rows[0],doubles,companion:best.companion,selected,selectedCoverage,picks,flys,candidateCount:candidates.length,anchorCoverage:pool.filter(c=>c.num.includes(anchor)).length,training:t.n,comparisonTraining:t.longN,testedPossibilities:best.tested};
  }
  function predict(rows,anchor,seed){return predictPrepared(normalize(rows),anchor,seed)}
  function historyPairs(rows,anchor,limit=1000){const h=normalize(rows).slice(0,limit),counts=Object.fromEntries(D.map(d=>[pair(anchor,d),0]));for(const r of h)for(const p of pairs(r.num))if(p in counts)counts[p]++;return {n:h.length,counts}}

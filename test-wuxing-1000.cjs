@@ -8,13 +8,19 @@ for(const [p,n] of Object.entries(M.base.pair)){assert.equal(n,pool.filter(x=>ex
   assert.ok(rows.length>=1301);
   for(const a of M.D){
    const p=M.predict(rows,a);assert.equal(p.seed,rows[0].num);assert.equal(p.anchorCoverage,271);assert.equal(p.comparisonTraining,1000);
-   assert.equal(p.doubles.length,10);assert.equal(new Set(p.doubles.map(x=>x.num)).size,10);
+   assert.equal(p.doubles.length,10);assert.equal(p.testedPossibilities,1000);assert.equal(new Set(p.doubles.map(x=>x.num)).size,10);
    assert.equal(p.selectedCoverage,pool.filter(x=>p.selected.some(pair=>exact(x,pair))).length);
    assert.equal(p.picks.length,10);assert.equal(new Set(p.picks.map(x=>x.num)).size,10);assert.equal(p.selected.length,1);assert.notEqual(p.companion,a);assert.equal(p.selectedCoverage,54);
    assert.ok(p.picks.every(x=>[...x.fly,a].sort().join('')===[...x.num].sort().join('')&&exact(x.num,x.pair)&&p.selected.includes(x.pair)));
    assert.deepEqual(p,M.predict([...rows].reverse(),a));
    const counts=M.historyPairs(rows,a);assert.equal(counts.n,1000);
    for(const [pair,v] of Object.entries(counts.counts))assert.equal(v,rows.slice(0,1000).filter(r=>exact(r.num,pair)).length);
+   // Independent full 000–999 inclusion check for every candidate before ranking the selected double anchor.
+   for(const c of p.doubles){assert.equal(c.tested,1000);assert.equal(c.verified,true);assert.equal(c.observedTotal,1000);assert.equal(c.observedHits,counts.counts[c.num]);assert.deepEqual(c.matches,pool.filter(x=>exact(x,c.num)));assert.equal(c.coverage,c.matches.length);}
+   const best=p.doubles.filter(c=>c.companion!==a).sort((x,y)=>y.score-x.score||x.num.localeCompare(y.num))[0];
+   assert.equal(p.selected[0],best.num);assert.ok(p.picks.every(x=>best.matches.includes(x.num)));
+   console.log("1000 注双胆样本",game,a,"10 candidate pairs verified; selected",best.num,"matched",best.coverage,"history",best.observedHits);
+
    const r=await M.backtest(rows,a,1000);assert.equal(r.n,1000);
    assert.ok(r.directHits<=r.groupHits&&r.directHits<=r.doubleHits&&r.doubleHits<=r.danHits);
    console.log(game,a,r.danHits,r.doubleHits,r.directHits,r.groupHits,r.n,r.doubleExpected.toFixed(2));
