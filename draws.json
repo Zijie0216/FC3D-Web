@@ -19,7 +19,7 @@
       "status": "unavailable",
       "recordsCount": 0
     },
-    "archive": {
+    "9011": {
       "status": "ok",
       "recordsCount": 30,
       "latestIssue": "2026351"
@@ -29,12 +29,21 @@
       "recordsCount": 100,
       "latestIssue": "2026351"
     },
-    "lecai_fc3d": {
+    "archive": {
       "status": "ok",
-      "recordsCount": 10,
-      "latestIssue": "2027001"
+      "recordsCount": 30,
+      "latestIssue": "2026351"
+    },
+    "eastmoney": {
+      "status": "ok",
+      "recordsCount": 5,
+      "latestIssue": "2026351"
     },
     "yiqicai": {
+      "status": "unavailable",
+      "recordsCount": 0
+    },
+    "zhcw": {
       "status": "unavailable",
       "recordsCount": 0
     },
@@ -43,21 +52,12 @@
       "recordsCount": 30,
       "latestIssue": "2027001"
     },
-    "eastmoney": {
+    "lecai_fc3d": {
       "status": "ok",
-      "recordsCount": 5,
-      "latestIssue": "2026351"
+      "recordsCount": 10,
+      "latestIssue": "2027001"
     },
     "8200": {
-      "status": "unavailable",
-      "recordsCount": 0
-    },
-    "9011": {
-      "status": "ok",
-      "recordsCount": 30,
-      "latestIssue": "2026351"
-    },
-    "zhcw": {
       "status": "unavailable",
       "recordsCount": 0
     }
