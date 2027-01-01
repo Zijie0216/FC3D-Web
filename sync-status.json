@@ -1,6 +1,6 @@
 {
-  "checkedAt": "2027-01-01T10:24:21+08:00",
-  "nextCheckAt": "2027-01-01T10:25:00+08:00",
+  "checkedAt": "2027-01-01T10:25:21+08:00",
+  "nextCheckAt": "2027-01-01T10:30:00+08:00",
   "latestIssue": "2026351",
   "latestConfirmedIssue": "2026351",
   "pendingIssue": null,
@@ -34,10 +34,9 @@
       "recordsCount": 5,
       "latestIssue": "2026351"
     },
-    "shanghai_official": {
-      "status": "ok",
-      "recordsCount": 100,
-      "latestIssue": "2026351"
+    "cwl_official": {
+      "status": "unavailable",
+      "recordsCount": 0
     },
     "9011": {
       "status": "ok",
@@ -49,9 +48,10 @@
       "recordsCount": 30,
       "latestIssue": "2026351"
     },
-    "cwl_official": {
-      "status": "unavailable",
-      "recordsCount": 0
+    "shanghai_official": {
+      "status": "ok",
+      "recordsCount": 100,
+      "latestIssue": "2026351"
     },
     "archive": {
       "status": "ok",
