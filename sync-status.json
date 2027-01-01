@@ -1,6 +1,6 @@
 {
-  "checkedAt": "2027-01-01T16:22:18+08:00",
-  "nextCheckAt": "2027-01-01T16:25:00+08:00",
+  "checkedAt": "2027-01-01T16:25:17+08:00",
+  "nextCheckAt": "2027-01-01T16:30:00+08:00",
   "latestIssue": "2026351",
   "latestConfirmedIssue": "2026351",
   "pendingIssue": null,
@@ -17,12 +17,11 @@
     "东方财富网",
     "乐彩网公开历史",
     "terry2010公开历史镜像",
-    "上海福彩官方历史公告",
     "一定牛正式开奖历史"
   ],
   "officialSourceStatus": "unavailable",
   "officialRecordsCount": 0,
-  "shanghaiSourceStatus": "ok",
+  "shanghaiSourceStatus": "unavailable",
   "sourceDiagnostics": {
     "primary": {
       "status": "ok",
@@ -39,6 +38,10 @@
       "recordsCount": 30,
       "latestIssue": "2026351"
     },
+    "cwl_official": {
+      "status": "unavailable",
+      "recordsCount": 0
+    },
     "archive": {
       "status": "ok",
       "recordsCount": 30,
@@ -53,7 +56,12 @@
       "status": "unavailable",
       "recordsCount": 0
     },
-    "cwl_official": {
+    "9011": {
+      "status": "ok",
+      "recordsCount": 30,
+      "latestIssue": "2026351"
+    },
+    "8200": {
       "status": "unavailable",
       "recordsCount": 0
     },
@@ -61,19 +69,9 @@
       "status": "unavailable",
       "recordsCount": 0
     },
-    "8200": {
+    "shanghai_official": {
       "status": "unavailable",
       "recordsCount": 0
-    },
-    "9011": {
-      "status": "ok",
-      "recordsCount": 30,
-      "latestIssue": "2026351"
-    },
-    "shanghai_official": {
-      "status": "ok",
-      "recordsCount": 100,
-      "latestIssue": "2026351"
     }
   },
   "officialArticleUrl": "https://www.cwl.gov.cn/ygkj/wqkjgg/fc3d/",
