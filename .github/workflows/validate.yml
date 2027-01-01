@@ -27,6 +27,8 @@ jobs:
           node --check wuxing-double-fly.js
           node --check sw.js
           node --check bozhong-formula.js
+      - name: Validate five-element 1000-number enumeration and chronological audit
+        run: node test-wuxing-1000.cjs
       - name: Test direct-number five-column formatting
         run: node test-direct-format.cjs
       - name: Test grouped directory navigation
