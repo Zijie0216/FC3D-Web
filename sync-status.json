@@ -1,5 +1,5 @@
 {
-  "checkedAt": "2027-01-01T10:00:21+08:00",
+  "checkedAt": "2027-01-01T10:03:21+08:00",
   "nextCheckAt": "2027-01-01T10:05:00+08:00",
   "latestIssue": "2026351",
   "latestConfirmedIssue": "2026351",
@@ -12,7 +12,6 @@
   "verifiedLatestCount": 5,
   "schedule": "北京时间17:00模拟试机号与关注码同步；21:25后福彩3D及排列三正式开奖核验，目标21:40前刷新；后台每5分钟检查，网页每分钟读取，实际发布可能延迟。",
   "sources": [
-    "9011历史档案",
     "19981独立档案",
     "东方财富网",
     "乐彩网公开历史",
@@ -34,12 +33,11 @@
       "recordsCount": 5,
       "latestIssue": "2026351"
     },
-    "ydniu_fc3d": {
-      "status": "ok",
-      "recordsCount": 30,
-      "latestIssue": "2026351"
+    "cwl_official": {
+      "status": "unavailable",
+      "recordsCount": 0
     },
-    "9011": {
+    "ydniu_fc3d": {
       "status": "ok",
       "recordsCount": 30,
       "latestIssue": "2026351"
@@ -49,14 +47,15 @@
       "recordsCount": 30,
       "latestIssue": "2026351"
     },
+    "shanghai_official": {
+      "status": "ok",
+      "recordsCount": 100,
+      "latestIssue": "2026351"
+    },
     "lecai_fc3d": {
       "status": "ok",
       "recordsCount": 10,
       "latestIssue": "2026351"
-    },
-    "cwl_official": {
-      "status": "unavailable",
-      "recordsCount": 0
     },
     "yiqicai": {
       "status": "unavailable",
@@ -70,10 +69,9 @@
       "status": "unavailable",
       "recordsCount": 0
     },
-    "shanghai_official": {
-      "status": "ok",
-      "recordsCount": 100,
-      "latestIssue": "2026351"
+    "9011": {
+      "status": "unavailable",
+      "recordsCount": 0
     }
   },
   "officialArticleUrl": "https://www.cwl.gov.cn/ygkj/wqkjgg/fc3d/",
