@@ -39,14 +39,14 @@
       "recordsCount": 10,
       "latestIssue": "2027001"
     },
-    "archive": {
-      "status": "ok",
-      "recordsCount": 30,
-      "latestIssue": "2027001"
-    },
     "shanghai_official": {
       "status": "ok",
       "recordsCount": 100,
+      "latestIssue": "2027001"
+    },
+    "archive": {
+      "status": "ok",
+      "recordsCount": 30,
       "latestIssue": "2027001"
     },
     "yiqicai": {
