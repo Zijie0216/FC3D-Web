@@ -1,12 +1,17 @@
 const assert=require('node:assert/strict'),fs=require('node:fs');
 const html=fs.readFileSync('index.html','utf8'),js=fs.readFileSync('directory.js','utf8'),sw=fs.readFileSync('sw.js','utf8');
+const crypto=require('node:crypto'),sha=s=>crypto.createHash('sha256').update(s).digest('hex');
+const oldPanel=html.match(/<section class="panel" id="wuxing-double-fly"[\s\S]*?<\/section>/)[0];
+assert.equal(sha(oldPanel),"7322a3c49ad6713d040d45c73ee21ea4fe062ea187973656d2ca45360a87a75b","old panel must remain restored");
+assert.equal(sha(fs.readFileSync('wuxing-double-fly.js')),"5978ab354bd0af845a6bb0c372f3bd1971bd478b7117edfee27897e7205e6f67","old calculator must remain restored");
 const sections=[...html.matchAll(/<section\b[^>]*\bdata-view="([^"]+)"[^>]*>/g)].map(m=>m[1]);
 const parseCards=s=>[...s.matchAll(/<button\b[^>]*\bclass="directory-card"[^>]*>/g)].map(m=>{const attrs=Object.fromEntries([...m[0].matchAll(/([\w-]+)="([^"]*)"/g)].map(a=>[a[1],a[2]]));return {open:attrs["data-open"],title:attrs["data-title"],parentGroup:attrs["data-parent-group"]}});
 const defs=parseCards(html),primaryDefs=parseCards(html.match(/<section id="function-directory"[\s\S]*?<\/section>/)[0]);
 const legacy=["next-demo","probability-lab","stat-trend-lab","latest","daily","gold","structure","charts","simulation","wuxing","dan","shrink","kill","stats","backtest","model","review","settings","riddle","bozhong"];
-assert.equal(primaryDefs.length,16);
-assert.equal(defs.length,24);
+assert.equal(primaryDefs.length,17);
+assert.equal(defs.length,25);
 assert.deepEqual(primaryDefs.slice(0,2).map(({open,title})=>({open,title})),[{open:'wuxing',title:'双飞定胆'},{open:'double-fly-lab',title:'12胆定直'}]);
+assert.equal(primaryDefs[2].open,'wuxing-new');
 assert.ok(legacy.every(v=>defs.some(d=>d.open===v)));
 assert.ok(html.includes('data-view="internal-only" aria-hidden="true" hidden><h2>组合观察</h2>'));
 assert.ok(html.includes('id="insights"'));
@@ -30,7 +35,7 @@ let env=make("#home");verify(env,"home");
 assert.equal(env.dom["directory-page-label"].textContent,"第 1 / 2 页");
 assert.equal(env.primary.filter(x=>!x.hidden).length,9);
 env.dom["directory-next"].click();
-assert.equal(env.primary.filter(x=>!x.hidden).length,7);
+assert.equal(env.primary.filter(x=>!x.hidden).length,8);
 assert.equal(env.dom["directory-page-label"].textContent,"第 2 / 2 页");
 const groups={"calc-menu":["structure","dan","shrink"],"trend-menu":["charts","stats"],"review-menu":["backtest","model","review"]};
 for(const [group,ids] of Object.entries(groups))for(const id of ids){
@@ -43,4 +48,4 @@ for(const [group,ids] of Object.entries(groups))for(const id of ids){
 }
 for(const d of defs){env=make("#"+d.open);verify(env,d.open);if(d.parentGroup){env.dom["back-to-directory"].click();verify(env,d.parentGroup);}}
 env=make("#unknown");verify(env,"home");
-console.log("Grouped app navigation, 16 primary cards, all 20 legacy routes and back navigation passed.");
+console.log("Grouped app navigation, 17 primary cards, all 20 legacy routes and back navigation passed.");
