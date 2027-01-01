@@ -15,6 +15,16 @@
       "recordsCount": 7858,
       "latestIssue": "2026351"
     },
+    "eastmoney": {
+      "status": "ok",
+      "recordsCount": 5,
+      "latestIssue": "2026351"
+    },
+    "ydniu_fc3d": {
+      "status": "ok",
+      "recordsCount": 30,
+      "latestIssue": "2027001"
+    },
     "cwl_official": {
       "status": "unavailable",
       "recordsCount": 0
@@ -29,19 +39,10 @@
       "recordsCount": 30,
       "latestIssue": "2026351"
     },
-    "ydniu_fc3d": {
-      "status": "ok",
-      "recordsCount": 30,
-      "latestIssue": "2027001"
-    },
-    "yiqicai": {
-      "status": "unavailable",
-      "recordsCount": 0
-    },
     "lecai_fc3d": {
       "status": "ok",
       "recordsCount": 10,
-      "latestIssue": "2026351"
+      "latestIssue": "2027001"
     },
     "zhcw": {
       "status": "unavailable",
@@ -52,14 +53,13 @@
       "recordsCount": 30,
       "latestIssue": "2026351"
     },
-    "8200": {
+    "yiqicai": {
       "status": "unavailable",
       "recordsCount": 0
     },
-    "eastmoney": {
-      "status": "ok",
-      "recordsCount": 5,
-      "latestIssue": "2026351"
+    "8200": {
+      "status": "unavailable",
+      "recordsCount": 0
     }
   },
   "officialArticleUrl": "https://www.cwl.gov.cn/ygkj/wqkjgg/fc3d/",
@@ -68,6 +68,13 @@
   "verificationUrl": "https://caipiao.eastmoney.com/Result/Category/fc3d?id=2014171&type=fc3d",
   "verification": "新增期至少两个实时来源一致；最近5期均保留双源核验记录（含未改变的既有已核验记录）；较早期可能为单源历史",
   "verifiedLatest": [
+    {
+      "issue": "2027001",
+      "sources": [
+        "lecai_fc3d",
+        "ydniu_fc3d"
+      ]
+    },
     {
       "issue": "2026351",
       "sources": [
@@ -115,37 +122,17 @@
         "shanghai_official",
         "ydniu_fc3d"
       ]
-    },
-    {
-      "issue": "2026347",
-      "sources": [
-        "9011",
-        "archive",
-        "eastmoney",
-        "lecai_fc3d",
-        "primary",
-        "shanghai_official",
-        "ydniu_fc3d"
-      ]
     }
   ],
-  "pendingDraws": [
-    {
-      "issue": "2027001",
-      "candidates": [
-        {
-          "number": "700",
-          "date": "2027-01-01",
-          "sources": [
-            "ydniu_fc3d"
-          ]
-        }
-      ]
-    }
-  ],
-  "updatedAt": "2026-12-31T21:23:27+08:00",
+  "pendingDraws": [],
+  "updatedAt": "2027-01-01T21:21:20+08:00",
   "count": 1000,
   "draws": [
+    {
+      "issue": "2027001",
+      "num": "700",
+      "date": "2027-01-01"
+    },
     {
       "issue": "2026351",
       "num": "032",
@@ -5140,11 +5127,6 @@
       "issue": "2024056",
       "num": "542",
       "date": "2024-03-06"
-    },
-    {
-      "issue": "2024055",
-      "num": "589",
-      "date": "2024-03-05"
     }
   ],
   "shanghaiSourceStatus": "ok"

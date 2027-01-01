@@ -1,26 +1,13 @@
 {
-  "checkedAt": "2027-01-01T21:20:22+08:00",
+  "checkedAt": "2027-01-01T21:21:20+08:00",
   "nextCheckAt": "2027-01-01T21:25:00+08:00",
-  "latestIssue": "2026351",
-  "latestConfirmedIssue": "2026351",
-  "pendingIssue": "2027001",
-  "pendingDraws": [
-    {
-      "issue": "2027001",
-      "candidates": [
-        {
-          "number": "700",
-          "date": "2027-01-01",
-          "sources": [
-            "ydniu_fc3d"
-          ]
-        }
-      ]
-    }
-  ],
-  "status": "waiting_for_confirmation",
-  "latestDrawDate": "2026-12-31",
-  "latestNumber": "032",
+  "latestIssue": "2027001",
+  "latestConfirmedIssue": "2027001",
+  "pendingIssue": null,
+  "pendingDraws": [],
+  "status": "ok",
+  "latestDrawDate": "2027-01-01",
+  "latestNumber": "700",
   "count": 1000,
   "verifiedLatestCount": 5,
   "schedule": "北京时间17:00模拟试机号与关注码同步；21:25后福彩3D及排列三正式开奖核验，目标21:40前刷新；后台每5分钟检查，网页每分钟读取，实际发布可能延迟。",
@@ -42,6 +29,16 @@
       "recordsCount": 7858,
       "latestIssue": "2026351"
     },
+    "eastmoney": {
+      "status": "ok",
+      "recordsCount": 5,
+      "latestIssue": "2026351"
+    },
+    "ydniu_fc3d": {
+      "status": "ok",
+      "recordsCount": 30,
+      "latestIssue": "2027001"
+    },
     "cwl_official": {
       "status": "unavailable",
       "recordsCount": 0
@@ -56,19 +53,10 @@
       "recordsCount": 30,
       "latestIssue": "2026351"
     },
-    "ydniu_fc3d": {
-      "status": "ok",
-      "recordsCount": 30,
-      "latestIssue": "2027001"
-    },
-    "yiqicai": {
-      "status": "unavailable",
-      "recordsCount": 0
-    },
     "lecai_fc3d": {
       "status": "ok",
       "recordsCount": 10,
-      "latestIssue": "2026351"
+      "latestIssue": "2027001"
     },
     "zhcw": {
       "status": "unavailable",
@@ -79,14 +67,13 @@
       "recordsCount": 30,
       "latestIssue": "2026351"
     },
-    "8200": {
+    "yiqicai": {
       "status": "unavailable",
       "recordsCount": 0
     },
-    "eastmoney": {
-      "status": "ok",
-      "recordsCount": 5,
-      "latestIssue": "2026351"
+    "8200": {
+      "status": "unavailable",
+      "recordsCount": 0
     }
   },
   "officialArticleUrl": "https://www.cwl.gov.cn/ygkj/wqkjgg/fc3d/",
