@@ -215,7 +215,9 @@ jobs:
             const before=history.slice(1),after=history;
             assert.notEqual(f.historyKey(before),f.historyKey(after));
             assert.equal(+m.demoTarget(before[0]),+after[0].issue);
-            assert.equal(+m.demoTarget(after[0]),+after[0].issue+1);
+            const expected=after[0].date.endsWith("-12-31")?String(Number(after[0].issue.slice(0,4))+1)+"001":String(Number(after[0].issue)+1);
+            assert.equal(m.demoTarget(after[0]),expected);
+            assert.equal(m.demoTarget({issue:"2026351",date:"2026-12-31"}),"2027001");
             for(const h of [before,after]){
               const d=m.demoModel(h);
               assert.equal(d.groups.length,7);
