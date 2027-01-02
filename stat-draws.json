@@ -848,9 +848,9 @@
       "sourceUrls": [
         "https://www.swlc.net.cn/lottery/3d.html?limit=100&view=previous"
       ],
-      "status": "ok",
+      "status": "unavailable",
       "conflicts": [],
-      "checkedAt": "2027-01-02T15:15:05+08:00"
+      "checkedAt": "2027-01-02T15:19:49+08:00"
     },
     "pl3": {
       "draws": [
@@ -1068,7 +1068,7 @@
       ],
       "status": "ok",
       "conflicts": [],
-      "checkedAt": "2027-01-02T15:15:05+08:00"
+      "checkedAt": "2027-01-02T15:19:49+08:00"
     },
     "pl5": {
       "draws": [
@@ -1286,7 +1286,7 @@
       ],
       "status": "ok",
       "conflicts": [],
-      "checkedAt": "2027-01-02T15:15:05+08:00"
+      "checkedAt": "2027-01-02T15:19:49+08:00"
     },
     "dlt": {
       "draws": [
@@ -1697,7 +1697,7 @@
       ],
       "status": "ok",
       "conflicts": [],
-      "checkedAt": "2027-01-02T15:15:05+08:00"
+      "checkedAt": "2027-01-02T15:19:49+08:00"
     },
     "ssq": {
       "draws": [
@@ -3542,9 +3542,9 @@
       "sourceUrls": [
         "https://www.swlc.net.cn/lottery/ssq.html?limit=100&view=previous"
       ],
-      "status": "ok",
+      "status": "unavailable",
       "conflicts": [],
-      "checkedAt": "2027-01-02T15:15:05+08:00"
+      "checkedAt": "2027-01-02T15:19:49+08:00"
     }
   }
 }
